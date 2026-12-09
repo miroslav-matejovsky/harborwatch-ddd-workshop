@@ -1,0 +1,30 @@
+---
+title: Aggregates & Invariants
+order: 7
+oneSentence: A cluster of things that must change together to keep a business rule true, with one root that guards the rules. An invariant is a business rule that must be true at all times and immediately.
+plain: A consistency boundary with one guardian.
+whyItMatters:
+  - Invariants are business rules, and POs and domain experts define them.
+  - '"Must this be true instantly, or is a short delay acceptable?" decides where boundaries go, and it is a business question.'
+  - It explains why some requests that sound simple are hard, like blocking incident closure on a warning in another context.
+  - It turns vague expectations into testable acceptance criteria.
+analogy: An incident folder with a single custodian. You hand pages to the custodian, who checks they fit the rules before filing them.
+misconceptions:
+  - myth: An aggregate is a group of related tables, or everything about a vessel.
+    reality: It exists to protect invariants (§10).
+  - myth: Bigger aggregates are safer.
+    reality: Bigger means more contention, slower changes and more coupling.
+  - myth: Every rule must be enforced instantly.
+    reality: Many can be eventual. Deciding which is a business call.
+prompts:
+  - Name a rule in your area that must always hold. What breaks if it is false for 5 seconds? For 5 minutes?
+  - What exactly are the incident closure conditions?
+  - Who may reopen a closed incident, and for how long after closure?
+takeaway: Aggregates protect the rules that must always be true. Keep boundaries small, with one guardian each; everything else works together through events.
+timing: { sixty: About 5 minutes, ninety: About 10 minutes }
+sources: ['10', '6.4', '6.6', '6.7', '8', '12', '17']
+---
+
+**The double-click scenario.** Two operators press *Acknowledge* at 09:15:02 and 09:15:03. Result: one transition and one *NavigationWarningAcknowledged* event; the second operator sees that it was already acknowledged. **Acknowledging is not resolving:** the vessel is still inside RA-07, so the warning stays active.
+
+**The cross-boundary trap.** *"An incident cannot be closed while the related warning is still active"* spans two aggregates in two contexts. Either the incident keeps its own record of the warning's resolution, or closure needs an explicit confirmation, or closure is allowed and flagged for review. All three are business choices.

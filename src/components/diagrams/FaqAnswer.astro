@@ -1,0 +1,37 @@
+---
+/** One prepared FAQ answer (evaluation/30), used by backup slides and /faq. */
+import Source from '@/components/content/Source.astro';
+import { get } from '@/lib/content/data';
+
+interface Props {
+  id: string;
+  headingLevel?: 2 | 3 | 4;
+}
+const { id, headingLevel = 3 } = Astro.props;
+const faq = await get('faq', id);
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<div class="faq-answer">
+  <H class="q">“{faq.data.question}”</H>
+  <p class="a">
+    {faq.data.answer}
+    {faq.data.sources.map((s) => (
+      <>
+        {' '}
+        <Source section={s} />
+      </>
+    ))}
+  </p>
+</div>
+
+<style>
+  .q {
+    margin: 0 0 0.4em;
+    font-size: 1.15em;
+    font-weight: 800;
+  }
+  .a {
+    margin: 0;
+  }
+</style>

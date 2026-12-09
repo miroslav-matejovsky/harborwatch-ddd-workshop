@@ -1,0 +1,117 @@
+# Example requirements (§15) and the Requirement A walk-through (evaluation/21).
+- id: req-a
+  label: Requirement A
+  text: As a maritime traffic operator, I want to be notified when a monitored vessel enters an active restricted area so that I can assess the situation.
+  primary: navigation-safety
+  supporting: [vessel-tracking, geographic-area-management, operational-visualization]
+  notInvolved:
+    - context: incident-management
+      why: A warning is not an incident.
+  highlights:
+    - phrase: notified
+      question: Is the notification a navigation warning (a domain fact) plus a presentation policy? Through which channel?
+      contexts: [navigation-safety, operational-visualization]
+    - phrase: monitored vessel
+      question: Does it include unidentified tracks? Is an unidentified object entering a restricted area more urgent, or less?
+      contexts: [navigation-safety, vessel-tracking]
+    - phrase: enters
+      question: The estimated position is inside? With what uncertainty? Or approaching, meaning a predicted entry within N minutes?
+      contexts: [navigation-safety]
+    - phrase: active
+      question: Within the validity period, by whose clock? Only published revisions?
+      contexts: [geographic-area-management, navigation-safety]
+    - phrase: restricted area
+      question: Which area classifications count? All of them, or only those configured for a rule?
+      contexts: [geographic-area-management, navigation-safety]
+    - phrase: assess the situation
+      question: What must be visible? The area, the warning, the track quality, the age of the information, camera availability?
+      contexts: [operational-visualization]
+  aggregate: NavigationWarning
+  inputs: [TrackStateUpdated, RestrictedAreaPublished, AreaRestrictionModified, AreaRestrictionExpired]
+  policy: raise-warning-on-entry
+  produces: [NavigationWarningRaised]
+  criteria:
+    - id: AC1
+      title: Raise
+      given: restricted area RA-07 (revision 2) is active from 08:00 to 16:00, and monitored vessel Northern Star (track T-204) is outside it
+      when: T-204's estimated position is updated to inside RA-07 at 09:14
+      then: a navigation warning is raised for the monitored vessel, referencing RA-07 revision 2 and T-204, and the warning appears in the maritime traffic operator's view with its severity and the age of the underlying track information
+      inSixty: true
+    - id: AC2
+      title: Inactive area
+      given: RA-07's validity period ended at 16:00
+      when: T-204 is inside RA-07 at 16:05
+      then: no navigation warning is raised
+    - id: AC3
+      title: No duplicates
+      given: a warning is already active for Northern Star and RA-07
+      when: further track updates place T-204 inside RA-07
+      then: no additional warning is raised
+      inSixty: true
+    - id: AC4
+      title: Unidentified object
+      given: track T-311 has no confirmed registered vessel identity
+      when: it enters RA-07
+      then: '[PO decision: a warning is raised for the unidentified monitored object with severity X?]'
+      decision: true
+      inSixty: true
+    - id: AC5
+      title: Stale information
+      given: T-204's latest information is older than the acceptable age
+      when: the restrictions are evaluated
+      then: '[PO decision], and the information age is shown'
+      decision: true
+    - id: AC6
+      title: Acknowledging is not resolving
+      given: the warning has been acknowledged
+      when: T-204 remains inside RA-07
+      then: the warning stays active (acknowledged) and is not resolved
+      inSixty: true
+    - id: AC7
+      title: Resolution
+      given: an active warning
+      when: 'T-204 is estimated to be outside RA-07 [PO decision: continuously for at least N seconds, to avoid flicker at the boundary]'
+      then: the warning is resolved
+      decision: true
+    - id: AC8
+      title: The area expires while the vessel is inside
+      given: an active warning
+      when: RA-07's restriction expires
+      then: '[PO decision: the warning is resolved with the reason "restriction expired"?]'
+      decision: true
+  rewritten: As a maritime traffic operator, I want a navigation warning to be raised when a monitored vessel, identified or not, is estimated to be inside, or predicted to enter within N minutes, a restricted area that is active at that time, so that I can assess the situation.
+  notes:
+    - The context is named (Navigation Safety).
+    - The terms are precise and come from the context's language.
+    - The open decisions are explicit instead of hidden in a developer's assumptions.
+    - The criteria describe observable behavior, not implementation.
+- id: req-b
+  label: Requirement B
+  text: As a surveillance operator, I want to request a visual observation of a selected maritime object so that I can gather additional information.
+  primary: visual-surveillance
+  supporting: [vessel-tracking, device-management, device-health]
+  highlights:
+    - phrase: selected maritime object
+      question: It becomes a Visual Subject in Visual Surveillance. Where does its position come from? (Tracking.)
+      contexts: [visual-surveillance, vessel-tracking]
+    - phrase: request a visual observation
+      question: Which camera is eligible? Available (Device Health) and authorized and capable (Device Management, access control).
+      contexts: [visual-surveillance, device-health, device-management]
+  notes:
+    - '"Available" means different things in different contexts.'
+    - 'Hot spot: what happens if CAM-E2 becomes unavailable during the session?'
+- id: req-c
+  label: Requirement C
+  text: As a harbor coordinator, I want to register an operational incident and assign responsibility so that the response can be coordinated and traced.
+  primary: incident-management
+  supporting: [identity-access, navigation-safety, operational-visualization]
+  highlights:
+    - phrase: register an operational incident
+      question: Can an incident be opened from a warning? Must every warning become an incident? (No.) Who may open one?
+      contexts: [incident-management, identity-access]
+    - phrase: assign responsibility
+      question: One assignee, or several roles?
+      contexts: [incident-management]
+  notes:
+    - Identity & Access supplies the authorization, but the rule of who may open an incident is an incident policy.
+    - 'Invariant: the closure conditions must be satisfied before closing.'

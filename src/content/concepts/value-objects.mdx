@@ -1,0 +1,31 @@
+---
+title: Value Objects
+order: 6
+oneSentence: Describes something by its values, such as a position, a time period or a severity level. It has no identity of its own, it is replaced rather than changed, and it is always valid.
+plain: A well-defined value.
+whyItMatters:
+  - 'Many "what counts as valid" rules live in values, and POs define those rules: units, ranges, precision, allowed levels.'
+  - They remove whole classes of errors, such as mixed-up units or periods that end before they start.
+  - 'They make acceptance criteria sharper: "a validity period must end after it starts".'
+analogy: 'A wind reading: "045°, 12 knots". Nobody tracks which 12 knots it was. When the wind changes, you take a new reading.'
+misconceptions:
+  - myth: It's just a field or a number.
+    reality: 'It carries rules: units, ranges, validity.'
+  - myth: Too small to matter.
+    reality: Many operational errors start with confusion over units or time.
+  - myth: Immutable means the data can't change.
+    reality: The entity changes by swapping in a new value.
+  - myth: Everything should have an ID.
+    reality: Giving values identities adds complexity without adding meaning.
+prompts:
+  - Which values in our domain have hidden rules (units, precision, time zones)?
+  - Which warning severity levels exist, and who decides them?
+  - Whose clock decides whether a validity period is "active"?
+takeaway: Value objects make "valid" explicit. Define the rules once (units, ranges, periods) and every part of the model benefits.
+timing: { sixty: About 2 minutes, ninety: About 5 minutes }
+sources: ['6.2', '6.3', '6.4', '6.9', '6.11', '10.5', '12']
+---
+
+RA-07's **Validity Period** (08:00–16:00, explicit time zone) can't end before it starts and can answer *"is it active at 09:14?"*. When the restriction is extended, RA-07 gets a **new** period; the old one doesn't "become" the new one.
+
+Whether something is an entity or a value depends on the context: in Geographic Area Management RA-07 is an entity with revisions; in Navigation Safety the published revision 2 may be treated as an unchanging snapshot.

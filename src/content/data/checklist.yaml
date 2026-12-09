@@ -1,0 +1,8 @@
+# PO checklist for any new requirement (evaluation/21, /31).
+- { id: c1, number: 1, short: Context, text: 'Which context is primary? Which ones support it?' }
+- { id: c2, number: 2, short: Terms, text: "Which terms are ambiguous? Replace them with the context's terms." }
+- { id: c3, number: 3, short: Invariants, text: 'Which business rules must always hold?' }
+- { id: c4, number: 4, short: Events, text: 'Which facts (events) result, and who needs them?' }
+- { id: c5, number: 5, short: Policies, text: 'Which reaction rules (policies) apply?' }
+- { id: c6, number: 6, short: Freshness, text: "How fresh must the information be, and what happens if it isn't?" }
+- { id: c7, number: 7, short: Open decisions, text: 'Which decisions are still open, and who owns each?' }

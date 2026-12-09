@@ -1,0 +1,125 @@
+---
+/** Inventory #15 (static view): the NavigationWarning lifecycle. The playable version is the LifecycleGame island. */
+interface Props {
+  highlight?: 'raised' | 'acknowledged' | 'resolved' | undefined;
+}
+const { highlight } = Astro.props;
+---
+
+<figure class="sm">
+  <svg viewBox="0 0 760 330" role="img" aria-labelledby="wsm-title wsm-desc">
+    <title id="wsm-title">NavigationWarning lifecycle</title>
+    <desc id="wsm-desc">
+      raise leads to Raised. acknowledge moves Raised to Acknowledged; acknowledging again changes nothing. When the
+      resolution conditions are satisfied, Raised or Acknowledged moves to Resolved. Whether Raised may go to Resolved
+      without an acknowledgment is a business decision.
+    </desc>
+    <defs>
+      <marker
+        id="wsm-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="8"
+        markerHeight="8"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+      </marker>
+    </defs>
+    <g class="edges" fill="none" stroke="currentColor" stroke-width="3" marker-end="url(#wsm-arrow)">
+      <path d="M20 90 H100"></path>
+      <path d="M300 90 H450"></path>
+      <path d="M200 125 V230 H300" stroke-dasharray="8 6"></path>
+      <path d="M550 125 V230 H460"></path>
+      <path d="M600 55 C 700 0, 720 110, 652 100"></path>
+    </g>
+    <g class="labels" font-size="20">
+      <text x="24" y="78">
+        raise
+      </text>
+      <text x="320" y="78">
+        acknowledge
+      </text>
+      <text x="40" y="190">
+        conditions
+      </text>
+      <text x="40" y="212">
+        satisfied
+      </text>
+      <text x="40" y="236" class="decision">
+        (your decision)
+      </text>
+      <text x="565" y="190">
+        conditions satisfied
+      </text>
+      <text x="620" y="24">
+        acknowledge again:
+      </text>
+      <text x="620" y="46">
+        no change, no event
+      </text>
+    </g>
+    <g class="states">
+      <g class:list={['state', highlight === 'raised' && 'is-on']}>
+        <rect x="100" y="55" width="200" height="70" rx="16"></rect>
+        <text x="200" y="98" text-anchor="middle">
+          Raised
+        </text>
+      </g>
+      <g class:list={['state', highlight === 'acknowledged' && 'is-on']}>
+        <rect x="450" y="55" width="200" height="70" rx="16"></rect>
+        <text x="550" y="98" text-anchor="middle">
+          Acknowledged
+        </text>
+      </g>
+      <g class:list={['state', 'end', highlight === 'resolved' && 'is-on']}>
+        <rect x="300" y="195" width="160" height="70" rx="16"></rect>
+        <text x="380" y="238" text-anchor="middle">
+          Resolved
+        </text>
+      </g>
+    </g>
+    <text x="380" y="310" text-anchor="middle" font-size="18" class="note">
+      Acknowledged is still active: acknowledging is not resolving.
+    </text>
+  </svg>
+</figure>
+
+<style>
+  .sm {
+    margin: 0;
+    color: var(--color-ink);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .labels text,
+  .note {
+    fill: var(--color-ink);
+  }
+  .decision {
+    font-style: italic;
+    fill: var(--color-accent);
+    font-weight: 700;
+  }
+  .state rect {
+    fill: var(--color-surface);
+    stroke: var(--color-ctx-safety-border);
+    stroke-width: 4;
+  }
+  .state text {
+    fill: var(--color-ink);
+    font-size: 26px;
+    font-weight: 800;
+  }
+  .state.end rect {
+    stroke-width: 7;
+  }
+  .state.is-on rect {
+    fill: var(--color-ctx-safety-surface);
+    stroke-width: 7;
+  }
+</style>

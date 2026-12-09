@@ -1,0 +1,77 @@
+# Subdomains (§5) and their mapping to bounded contexts (problem space vs. solution space).
+- id: maritime-awareness
+  name: Maritime Awareness
+  section: '5.1'
+  class: core
+  why: Building a coherent picture from uncertain sources is the product's promise.
+  implication: Deep modeling, top talent.
+  contexts: [vessel-registry, sensor-observation, operational-visualization]
+  mapping: 'Not 1:1. Candidates are Vessel Registry, Sensor Observation and Operational Visualization, possibly part of Geographic Area Management. Open question: which contexts deliver the core "awareness" capability?'
+  mismatch: true
+- id: navigation-safety
+  name: Navigation Safety
+  section: '5.2'
+  class: core
+  why: The quality of warnings (the right warnings, few false alarms) differentiates the product.
+  implication: Deep modeling, intensive PO and domain-expert collaboration.
+  contexts: [navigation-safety, geographic-area-management]
+  mapping: Close to 1:1, with Geographic Area Management supplying the areas.
+- id: vessel-tracking
+  name: Vessel Tracking
+  section: '5.3'
+  class: core-or-supporting
+  why: Depends on strategy. If tracking quality is a selling point, it is core. If a commodity tracker is bought, it is supporting, protected behind a translation layer.
+  implication: A strategic decision to make explicitly.
+  contexts: [vessel-tracking]
+  mapping: '1:1.'
+- id: visual-surveillance
+  name: Visual Surveillance
+  section: '5.4'
+  class: supporting
+  why: Needed and specific, but not a differentiator.
+  implication: Pragmatic.
+  contexts: [visual-surveillance]
+  mapping: '1:1.'
+- id: maritime-communications
+  name: Maritime Communications
+  section: '5.5'
+  class: supporting
+  why: Needed and specific, but not a differentiator.
+  implication: Pragmatic.
+  contexts: [communications]
+  mapping: '1:1.'
+- id: incident-management
+  name: Incident Management
+  section: '5.6'
+  class: supporting
+  why: Essential to operations, but similar to incident handling elsewhere.
+  implication: Pragmatic; could even be adopted.
+  contexts: [incident-management]
+  mapping: '1:1.'
+- id: infrastructure-management
+  name: Infrastructure Management
+  section: '5.7'
+  class: supporting
+  why: Needed for operations.
+  implication: Pragmatic.
+  contexts: [device-management, device-health]
+  mapping: One subdomain, two contexts.
+  mismatch: true
+- id: identity-access-management
+  name: Identity & Access Management
+  section: '5.8'
+  class: generic
+  why: A solved problem.
+  implication: Buy or adopt a standard.
+  contexts: [identity-access]
+  mapping: No context listed in §6. Probably an external product.
+  mismatch: true
+- id: audit-compliance
+  name: Audit & Compliance Support
+  section: '5.9'
+  class: generic
+  why: Critical, but does not differentiate.
+  implication: Standard solution, with care over retention and tamper protection.
+  contexts: [audit]
+  mapping: No context listed in §6. Cross-cutting, possibly external.
+  mismatch: true

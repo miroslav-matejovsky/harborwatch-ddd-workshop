@@ -1,0 +1,47 @@
+---
+/** Context-map relationship patterns in plain language (evaluation/13), for /contexts and a backup slide. */
+import { list } from '@/lib/content/data';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const patterns = await list('patterns');
+---
+
+<table class="data-table patterns">
+  <thead>
+    <tr>
+      <th scope="col">Pattern</th>
+      <th scope="col">In plain words</th>
+      {!compact && <th scope="col">Fits when</th>}
+      <th scope="col">What it means for POs</th>
+    </tr>
+  </thead>
+  <tbody>
+    {patterns.map((p) => (
+      <tr>
+        <th scope="row">
+          <span class="code">{p.data.code}</span> {p.data.name}
+        </th>
+        <td>{p.data.plain}</td>
+        {!compact && <td>{p.data.fits}</td>}
+        <td>{p.data.forPOs}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .code {
+    display: inline-block;
+    min-width: 2.6em;
+    padding: 0 0.3em;
+    border-radius: 0.3em;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    text-align: center;
+  }
+</style>

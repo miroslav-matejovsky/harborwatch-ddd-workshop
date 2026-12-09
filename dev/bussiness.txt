@@ -1,0 +1,1290 @@
+HARBORWATCH
+Fictional Maritime Situational Awareness and Harbor Operations Platform
+Domain-Driven Design Case Study
+
+1. BUSINESS CONTEXT
+
+HarborWatch is a fictional software platform designed to support maritime situational awareness, navigation safety, and operational coordination in commercial harbors and coastal waters.
+
+Modern harbors are complex operational environments where commercial vessels, passenger ships, service boats, fishing vessels, and recreational traffic share limited navigable space.
+
+Harbor authorities must maintain awareness of vessel movements, environmental conditions, restricted areas, infrastructure availability, and operational incidents.
+
+Information originates from multiple independent sources, including coastal sensors, vessel identification systems, surveillance cameras, weather stations, communication systems, and human operators.
+
+These sources provide different observations of the maritime environment. Their information may be incomplete, delayed, inconsistent, or uncertain.
+
+HarborWatch helps authorized operators transform this information into a coherent operational picture and coordinate appropriate responses.
+
+The platform does not autonomously control vessels or replace the professional judgment of maritime operators.
+
+Its primary purpose is to support informed human decisions through reliable information, clear operational responsibilities, and traceable workflows.
+
+HarborWatch is developed by a fictional software company serving harbor authorities, port operators, and maritime infrastructure organizations.
+
+The company wants to evolve HarborWatch from a single integrated application into a modular product platform.
+
+Domain-Driven Design is selected as the principal methodology for understanding the business domain, identifying bounded contexts, establishing explicit ownership, and guiding long-term software evolution.
+
+
+2. BUSINESS OBJECTIVES
+
+HarborWatch has six primary business objectives.
+
+2.1 Maritime Situational Awareness
+
+Provide operators with a coherent understanding of relevant vessel movements, environmental conditions, and operational restrictions.
+
+2.2 Navigation Safety
+
+Identify situations that may require operator attention, such as vessels approaching restricted areas or potentially conflicting movements.
+
+2.3 Operational Coordination
+
+Support collaboration between operators responsible for monitoring, surveillance, communication, and incident handling.
+
+2.4 Infrastructure Awareness
+
+Provide visibility into the operational availability of monitoring equipment and supporting infrastructure.
+
+2.5 Operational Traceability
+
+Maintain records of significant observations, warnings, acknowledgments, decisions, and incident lifecycle transitions.
+
+2.6 Product Evolution
+
+Enable individual business capabilities to evolve without requiring coordinated changes across the entire platform.
+
+
+3. BUSINESS ACTORS
+
+HarborWatch supports several fictional business roles.
+
+3.1 Maritime Traffic Operator
+
+Monitors vessel movements and navigation conditions.
+
+Responsibilities:
+- Observe maritime traffic.
+- Review navigation warnings.
+- Investigate potentially unsafe situations.
+- Request additional information.
+- Coordinate operational responses.
+
+3.2 Surveillance Operator
+
+Performs visual observations of maritime areas and objects.
+
+Responsibilities:
+- Select available surveillance cameras.
+- Request camera orientation changes.
+- Observe vessels and harbor infrastructure.
+- Report relevant visual observations.
+- Identify unavailable surveillance equipment.
+
+3.3 Communications Operator
+
+Supports communication with vessels and other authorized parties.
+
+Responsibilities:
+- Select communication endpoints.
+- Establish communication sessions.
+- Maintain communication availability.
+- Record relevant communication metadata.
+- Report communication failures.
+
+3.4 Harbor Coordinator
+
+Coordinates operational activities across the harbor.
+
+Responsibilities:
+- Review operational restrictions.
+- Coordinate responses to incidents.
+- Assign operational responsibilities.
+- Monitor incident progress.
+- Review significant operational decisions.
+
+3.5 Infrastructure Technician
+
+Maintains monitoring and communication equipment.
+
+Responsibilities:
+- Register equipment.
+- Configure supported device properties.
+- Monitor device health.
+- Investigate equipment failures.
+- Restore equipment availability.
+
+3.6 System Administrator
+
+Manages access and platform configuration.
+
+Responsibilities:
+- Manage user accounts.
+- Assign authorized roles.
+- Configure organizational settings.
+- Review security-related events.
+- Maintain access-control policies.
+
+
+4. BUSINESS DOMAIN
+
+The overall business domain is:
+
+Maritime Situational Awareness and Harbor Operations Support.
+
+The domain consists of several related but independently understandable business problems.
+
+These problems are not necessarily solved by the same business model.
+
+For example:
+
+A sensor reports a physical observation.
+
+A tracking capability maintains an estimated movement state.
+
+A navigation safety capability evaluates operational conditions.
+
+A surveillance capability supports visual verification.
+
+A communications capability manages communication sessions.
+
+An incident management capability coordinates the operational response.
+
+Although these capabilities participate in the same end-to-end workflow, they have different responsibilities, business rules, terminology, and lifecycle requirements.
+
+HarborWatch therefore uses Domain-Driven Design to identify explicit boundaries between these models.
+
+
+5. PROPOSED SUBDOMAINS
+
+The following subdomains represent an illustrative strategic decomposition.
+
+Their classification reflects the fictional company's assumed business strategy and is not an inherent property of the technology.
+
+5.1 Maritime Awareness
+
+Classification: Core Domain
+
+Purpose:
+Maintain a meaningful operational understanding of maritime activity.
+
+Key capabilities:
+- Represent relevant maritime objects.
+- Maintain operational awareness of vessel movements.
+- Associate movement information with geographical areas.
+- Provide information needed by operational monitoring.
+- Expose maritime state changes to authorized consumers.
+
+5.2 Navigation Safety
+
+Classification: Core Domain
+
+Purpose:
+Evaluate navigation-related conditions and identify situations requiring attention.
+
+Key capabilities:
+- Evaluate configured navigation rules.
+- Detect relevant geographical conditions.
+- Generate navigation warnings.
+- Maintain warning lifecycle.
+- Support operator acknowledgment.
+
+5.3 Vessel Tracking
+
+Classification: Core or Supporting Domain
+
+Purpose:
+Maintain estimated movement states for observed maritime objects.
+
+Key capabilities:
+- Associate observations with tracked objects.
+- Maintain movement estimates.
+- Represent tracking uncertainty.
+- Manage track lifecycle.
+- Publish tracking state changes.
+
+Whether tracking is Core depends on the fictional company's competitive strategy.
+
+5.4 Visual Surveillance
+
+Classification: Supporting Domain
+
+Purpose:
+Support visual observation of maritime objects and infrastructure.
+
+Key capabilities:
+- Request visual observations.
+- Select suitable surveillance resources.
+- Manage observation sessions.
+- Record operator observations.
+- Report surveillance availability.
+
+5.5 Maritime Communications
+
+Classification: Supporting Domain
+
+Purpose:
+Support communication between authorized operators and maritime parties.
+
+Key capabilities:
+- Manage communication endpoints.
+- Establish communication sessions.
+- Track communication availability.
+- Associate communication references with operational activities.
+
+5.6 Incident Management
+
+Classification: Supporting Domain
+
+Purpose:
+Coordinate the lifecycle of operational incidents.
+
+Key capabilities:
+- Register incidents.
+- Assign responsible operators.
+- Record operational actions.
+- Track incident status.
+- Resolve and close incidents.
+
+5.7 Infrastructure Management
+
+Classification: Supporting Domain
+
+Purpose:
+Maintain information about physical monitoring and communication equipment.
+
+Key capabilities:
+- Register devices.
+- Maintain device configuration.
+- Monitor device availability.
+- Record equipment faults.
+- Coordinate maintenance activities.
+
+5.8 Identity and Access Management
+
+Classification: Generic Domain
+
+Purpose:
+Control access to HarborWatch capabilities.
+
+Key capabilities:
+- Authenticate users.
+- Manage permissions.
+- Support role-based access control.
+- Enforce authorization policies.
+
+5.9 Audit and Compliance Support
+
+Classification: Generic Domain
+
+Purpose:
+Maintain traceability of relevant system and operator activities.
+
+Key capabilities:
+- Record auditable actions.
+- Preserve relevant timestamps.
+- Support authorized audit queries.
+- Apply retention policies.
+- Protect audit records from unauthorized modification.
+
+
+6. BOUNDED CONTEXTS
+
+HarborWatch is organized around bounded contexts.
+
+A bounded context defines the boundary within which a particular domain model, terminology, and set of business rules are consistent.
+
+Bounded contexts are logical modeling boundaries.
+
+They are not automatically microservices, deployment units, databases, teams, or products.
+
+The proposed contexts are:
+
+6.1 Vessel Registry Context
+
+Responsibility:
+Maintain registered vessel information.
+
+Primary concepts:
+- Registered Vessel
+- Vessel Identifier
+- Vessel Characteristics
+- Registration Record
+
+Example business rule:
+A registered vessel must have an identifier that is unique within the registry's defined identification scope.
+
+The registry does not own the vessel's current observed position.
+
+6.2 Sensor Observation Context
+
+Responsibility:
+Represent observations received from monitoring equipment.
+
+Primary concepts:
+- Sensor
+- Observation
+- Observation Source
+- Measurement Timestamp
+- Measurement Quality
+- Measurement Uncertainty
+
+Example business rule:
+Every accepted observation must identify its source and observation time.
+
+An observation does not automatically represent a confirmed vessel identity.
+
+6.3 Vessel Tracking Context
+
+Responsibility:
+Maintain estimated movement states of tracked maritime objects.
+
+Primary concepts:
+- Track
+- Track Identifier
+- Estimated Position
+- Estimated Velocity
+- Track Quality
+- Track Lifecycle
+
+Example business rule:
+A track may exist without a confirmed registered vessel identity.
+
+A track represents an estimated state, not an unquestionable physical truth.
+
+6.4 Navigation Safety Context
+
+Responsibility:
+Evaluate navigation conditions and manage navigation warnings.
+
+Primary concepts:
+- Monitored Vessel
+- Navigation Rule
+- Restricted Area
+- Navigation Warning
+- Warning Severity
+- Warning Acknowledgment
+
+Example business rule:
+A warning can be acknowledged only when it is in a state that permits acknowledgment.
+
+Acknowledgment does not necessarily mean that the underlying unsafe condition has disappeared.
+
+6.5 Visual Surveillance Context
+
+Responsibility:
+Support visual observation activities.
+
+Primary concepts:
+- Visual Observation Request
+- Surveillance Resource
+- Observation Session
+- Visual Subject
+- Operator Observation
+
+Example business rule:
+An observation session can use only a surveillance resource that is available and authorized for the requested operation.
+
+6.6 Communications Context
+
+Responsibility:
+Manage operational communication sessions.
+
+Primary concepts:
+- Communication Endpoint
+- Communication Party
+- Communication Session
+- Communication Channel
+- Session Status
+
+Example business rule:
+A communication session must reference a valid communication endpoint.
+
+The communications context does not determine whether a navigation incident is resolved.
+
+6.7 Incident Management Context
+
+Responsibility:
+Manage operational incidents from registration through closure.
+
+Primary concepts:
+- Incident
+- Incident Participant
+- Incident Status
+- Assigned Operator
+- Operational Action
+- Resolution
+
+Example business rule:
+An incident cannot be closed unless its mandatory closure conditions are satisfied.
+
+The exact conditions are defined by the fictional harbor's operational policies.
+
+6.8 Operational Visualization Context
+
+Responsibility:
+Present relevant information to authorized operators.
+
+Primary concepts:
+- Operational View
+- Display Layer
+- View Configuration
+- Selected Object
+- Operator Workspace
+
+Example business rule:
+An operator can access only information permitted by their assigned authorization.
+
+This context composes information from other contexts but does not automatically own their business rules.
+
+6.9 Device Management Context
+
+Responsibility:
+Maintain the inventory and configuration of physical equipment.
+
+Primary concepts:
+- Device
+- Device Identifier
+- Device Configuration
+- Device Capability
+- Device Assignment
+
+Example business rule:
+A device configuration must satisfy the supported capabilities of its device type.
+
+6.10 Device Health Context
+
+Responsibility:
+Maintain the operational health state of monitored equipment.
+
+Primary concepts:
+- Health Observation
+- Device Health State
+- Equipment Fault
+- Availability Status
+- Health Transition
+
+Example business rule:
+A device's operational health must be evaluated using defined health criteria.
+
+A healthy device does not necessarily imply that its measurements are accurate.
+
+6.11 Geographic Area Management Context
+
+Responsibility:
+Maintain geographically defined areas relevant to harbor operations.
+
+Primary concepts:
+- Geographic Area
+- Area Boundary
+- Area Classification
+- Area Validity Period
+- Area Revision
+
+Example business rule:
+A time-limited area restriction must have a defined period of validity.
+
+This context owns area definitions.
+
+Navigation Safety owns the interpretation of those definitions for navigation-related rules.
+
+
+7. ONE VESSEL, MULTIPLE DOMAIN MODELS
+
+A central HarborWatch design principle is that one real-world object may have different representations in different bounded contexts.
+
+Consider a fictional vessel named Northern Star.
+
+Vessel Registry represents Northern Star as a Registered Vessel.
+
+Its relevant properties may include:
+- Registry identifier
+- Vessel name
+- Vessel type
+- Physical characteristics
+
+Sensor Observation does not necessarily know Northern Star.
+
+It may represent a Sensor Observation containing:
+- Observation identifier
+- Sensor identifier
+- Measurement timestamp
+- Observed position
+- Measurement quality
+
+Vessel Tracking may represent the observed object as Track T-204.
+
+Its relevant properties may include:
+- Track identifier
+- Estimated position
+- Estimated velocity
+- Track quality
+- Lifecycle state
+
+Navigation Safety may represent the same physical vessel as a Monitored Vessel.
+
+Its relevant properties may include:
+- Monitoring reference
+- Relevant movement state
+- Applicable navigation restrictions
+- Active navigation warnings
+
+Visual Surveillance may represent it as a Visual Subject.
+
+Its relevant properties may include:
+- Subject reference
+- Requested observation
+- Associated surveillance session
+- Visual observation status
+
+Communications may represent it as a Communication Party.
+
+Its relevant properties may include:
+- Party reference
+- Available communication identity
+- Associated communication sessions
+
+Incident Management may represent it as an Incident Participant.
+
+Its relevant properties may include:
+- Incident reference
+- Participant reference
+- Operational role in the incident
+
+These representations are related but are not interchangeable.
+
+No single context must own every property associated with the real-world vessel.
+
+The objective is to preserve the meaning and consistency of each context's model.
+
+
+8. END-TO-END BUSINESS SCENARIO
+
+Scenario:
+A Vessel Enters a Temporarily Restricted Harbor Area.
+
+The fictional harbor authority has established a temporary restriction in a designated geographical area.
+
+The restriction is valid between specified times.
+
+A vessel approaches the restricted area.
+
+HarborWatch must support detection, assessment, operator awareness, visual observation, communication, and incident coordination.
+
+Step 1: Area Definition
+
+An authorized harbor coordinator creates a restricted area.
+
+Geographic Area Management records:
+- Area identifier
+- Geographical boundary
+- Classification
+- Validity period
+- Revision
+
+The context publishes a business event:
+
+RestrictedAreaPublished
+
+Step 2: Sensor Observation
+
+A coastal sensor reports an observation.
+
+Sensor Observation records:
+- Observation identifier
+- Source
+- Timestamp
+- Position
+- Measurement quality
+
+The context makes the accepted observation available to downstream consumers.
+
+An illustrative event is:
+
+SensorObservationAccepted
+
+Step 3: Tracking
+
+Vessel Tracking receives relevant observation information.
+
+It associates the observation with an existing track or establishes a new track according to its own tracking rules.
+
+The resulting track has an estimated position and movement state.
+
+The context publishes:
+
+TrackStateUpdated
+
+Step 4: Navigation Safety Evaluation
+
+Navigation Safety receives the relevant movement information.
+
+It evaluates the vessel's estimated movement against the applicable geographical restriction.
+
+The evaluation considers the restriction's validity period and the information available to the context.
+
+When the configured business conditions are satisfied, the context raises a warning.
+
+The context publishes:
+
+NavigationWarningRaised
+
+Step 5: Operational Visualization
+
+Operational Visualization receives the warning and relevant movement information.
+
+It presents:
+- The monitored vessel
+- The restricted area
+- The navigation warning
+- Available contextual information
+
+The operator can inspect the situation.
+
+The visualization context does not independently decide whether the warning is valid.
+
+Step 6: Visual Observation
+
+The operator requests visual verification.
+
+Visual Surveillance creates a Visual Observation Request.
+
+It selects an eligible surveillance resource according to the fictional business rules.
+
+A visual observation session is established.
+
+The operator records the observation outcome.
+
+The context publishes:
+
+VisualObservationRecorded
+
+Step 7: Communication
+
+The operator requests communication with the vessel.
+
+Communications creates a Communication Session.
+
+The session is associated with the relevant communication party.
+
+Communication metadata may be recorded according to applicable policies.
+
+The context publishes:
+
+CommunicationSessionStarted
+
+Step 8: Incident Registration
+
+The harbor coordinator determines that the situation requires formal incident management.
+
+Incident Management creates an Incident.
+
+The incident references the relevant warning, vessel information, and operational evidence using context-appropriate identifiers.
+
+The context publishes:
+
+IncidentOpened
+
+Step 9: Operational Resolution
+
+The vessel leaves the restricted area.
+
+Navigation Safety evaluates the updated situation.
+
+The warning may transition to a resolved state when its business conditions are satisfied.
+
+The incident remains independently managed.
+
+The responsible operator records the operational outcome.
+
+Incident Management closes the incident after its closure conditions are satisfied.
+
+The context publishes:
+
+IncidentClosed
+
+
+9. DOMAIN EVENTS
+
+HarborWatch uses domain events to express meaningful changes within bounded contexts.
+
+Illustrative events include:
+
+Geographic Area Management:
+- RestrictedAreaPublished
+- AreaRestrictionModified
+- AreaRestrictionExpired
+
+Sensor Observation:
+- SensorObservationAccepted
+- SensorObservationRejected
+
+Vessel Tracking:
+- TrackCreated
+- TrackStateUpdated
+- TrackLost
+- TrackTerminated
+
+Navigation Safety:
+- NavigationWarningRaised
+- NavigationWarningAcknowledged
+- NavigationWarningResolved
+
+Visual Surveillance:
+- VisualObservationRequested
+- VisualObservationStarted
+- VisualObservationRecorded
+- VisualObservationCompleted
+
+Communications:
+- CommunicationSessionStarted
+- CommunicationSessionEnded
+- CommunicationEndpointUnavailable
+
+Incident Management:
+- IncidentOpened
+- IncidentAssigned
+- IncidentStatusChanged
+- IncidentResolved
+- IncidentClosed
+
+Device Health:
+- DeviceFaultDetected
+- DeviceAvailabilityChanged
+- DeviceRecovered
+
+These names are illustrative.
+
+They do not imply that every domain event must be published externally.
+
+Internal domain events and integration events may have different contracts, lifecycle guarantees, and consumers.
+
+An integration event should expose only the information necessary for cross-context collaboration.
+
+
+10. AGGREGATES AND BUSINESS INVARIANTS
+
+Aggregates define consistency boundaries within a domain model.
+
+An aggregate is not simply a collection of related database tables.
+
+Its purpose is to protect business invariants during state changes.
+
+10.1 Track Aggregate
+
+Aggregate root:
+Track
+
+Responsibilities:
+- Maintain track identity.
+- Control track lifecycle.
+- Apply valid state transitions.
+- Maintain relevant movement-state information.
+
+Illustrative invariant:
+A terminated track cannot accept ordinary movement updates without an explicitly defined reactivation process.
+
+10.2 Navigation Warning Aggregate
+
+Aggregate root:
+NavigationWarning
+
+Responsibilities:
+- Maintain warning identity.
+- Maintain warning status.
+- Control acknowledgment.
+- Record relevant lifecycle transitions.
+
+Illustrative invariant:
+A warning cannot be acknowledged twice as two independent state transitions.
+
+Repeated acknowledgment requests must be handled consistently.
+
+10.3 Incident Aggregate
+
+Aggregate root:
+Incident
+
+Responsibilities:
+- Maintain incident identity.
+- Control incident lifecycle.
+- Assign operational responsibility.
+- Record resolution information.
+
+Illustrative invariant:
+A closed incident cannot return to an active state unless an explicit reopening policy permits it.
+
+10.4 Communication Session Aggregate
+
+Aggregate root:
+CommunicationSession
+
+Responsibilities:
+- Maintain session identity.
+- Control session lifecycle.
+- Associate communication endpoints.
+- Record session state.
+
+Illustrative invariant:
+A completed communication session cannot be modified as though it were still active.
+
+10.5 Geographic Area Aggregate
+
+Aggregate root:
+GeographicArea
+
+Responsibilities:
+- Maintain geographical identity.
+- Manage boundary revisions.
+- Control validity periods.
+- Enforce area-definition rules.
+
+Illustrative invariant:
+A published area revision must have a valid geographical definition and an internally consistent validity period.
+
+
+11. CONTEXT MAPPING
+
+Bounded contexts collaborate through explicit relationships.
+
+HarborWatch does not assume that all contexts share one database or one universal domain model.
+
+Illustrative relationships:
+
+Sensor Observation -> Vessel Tracking
+
+Sensor Observation supplies observation information.
+
+Vessel Tracking interprets that information according to its own model.
+
+Vessel Tracking -> Navigation Safety
+
+Vessel Tracking supplies estimated movement information.
+
+Navigation Safety evaluates movement against navigation rules.
+
+Geographic Area Management -> Navigation Safety
+
+Geographic Area Management supplies published area definitions.
+
+Navigation Safety interprets those definitions in the context of navigation safety.
+
+Navigation Safety -> Operational Visualization
+
+Navigation Safety supplies warning information.
+
+Operational Visualization presents it to authorized operators.
+
+Navigation Safety -> Incident Management
+
+Incident Management may use warning references as supporting information.
+
+It does not automatically treat every warning as an incident.
+
+Visual Surveillance -> Incident Management
+
+Incident Management may reference recorded visual observations.
+
+It does not own the surveillance session lifecycle.
+
+Communications -> Incident Management
+
+Incident Management may reference communication sessions.
+
+It does not own communication endpoints or session state.
+
+Device Health -> Operational Visualization
+
+Device Health supplies equipment availability information.
+
+Operational Visualization presents the relevant status.
+
+The exact context-map relationship patterns, such as Customer-Supplier, Conformist, Published Language, or Anti-Corruption Layer, must be selected based on actual collaboration and dependency requirements.
+
+They cannot be determined solely from the direction of information flow.
+
+
+12. CONSISTENCY AND RELIABILITY
+
+HarborWatch distinguishes between consistency inside an aggregate and consistency across bounded contexts.
+
+Within an aggregate, business invariants must be protected during state transitions.
+
+Across bounded contexts, information may propagate asynchronously.
+
+For example:
+
+Navigation Safety raises a warning.
+
+Operational Visualization receives the warning.
+
+Incident Management may later create an incident.
+
+These actions do not necessarily belong to one distributed transaction.
+
+The platform must explicitly define:
+- Required delivery guarantees.
+- Event ordering assumptions.
+- Duplicate-message handling.
+- Idempotency requirements.
+- Failure recovery.
+- Data freshness expectations.
+- Time synchronization requirements.
+- Operational monitoring.
+
+For safety-relevant information, the platform must not silently assume that delayed information is current.
+
+The business must define acceptable information age, uncertainty handling, and behavior during partial failures.
+
+The appropriate consistency model depends on the specific operational requirement.
+
+
+13. UBIQUITOUS LANGUAGE
+
+HarborWatch uses a ubiquitous language within each bounded context.
+
+The objective is to align business terminology with the domain model.
+
+Examples:
+
+Observation:
+A measurement or report produced by an observation source.
+
+Track:
+A maintained estimate of an object's movement state.
+
+Registered Vessel:
+A vessel represented by registry information.
+
+Monitored Vessel:
+A vessel representation used for navigation-related evaluation.
+
+Restricted Area:
+A geographical area subject to defined operational restrictions.
+
+Navigation Warning:
+A domain notification indicating that configured navigation conditions require attention.
+
+Visual Observation:
+A recorded result of an authorized visual surveillance activity.
+
+Communication Session:
+A bounded interaction using a communication capability.
+
+Incident:
+A formally managed operational situation requiring coordinated handling.
+
+Acknowledgment:
+An explicit recognition of a warning or notification.
+
+Resolution:
+A business-defined transition indicating that the conditions for resolution have been satisfied.
+
+These terms must not be treated as universally interchangeable.
+
+For example:
+
+An observation is not a track.
+
+A track is not necessarily an identified vessel.
+
+A warning is not necessarily an incident.
+
+Acknowledging a warning does not necessarily resolve it.
+
+Resolving a navigation warning does not automatically close an incident.
+
+The meaning of each term is governed by its bounded context.
+
+
+14. PRODUCT OWNERSHIP
+
+Product Owners are responsible for expressing business outcomes, clarifying business rules, and supporting decisions about domain boundaries.
+
+For HarborWatch, Product Owners participate in:
+
+Domain discovery:
+Understanding the business problems the platform must solve.
+
+Ubiquitous language:
+Establishing precise terminology with domain experts.
+
+Business rules:
+Clarifying conditions, constraints, exceptions, and lifecycle transitions.
+
+Capability prioritization:
+Determining which business capabilities provide the greatest strategic value.
+
+Boundary decisions:
+Identifying where responsibilities and business models should remain independent.
+
+Acceptance criteria:
+Defining observable business behavior rather than prescribing implementation details.
+
+Cross-context coordination:
+Clarifying the business contracts required between capabilities.
+
+Product evolution:
+Evaluating how new requirements affect existing domain models and responsibilities.
+
+Product ownership does not automatically imply technical ownership of a bounded context.
+
+Product boundaries, team boundaries, and bounded-context boundaries are related architectural concerns, but they are not necessarily identical.
+
+
+15. EXAMPLE PRODUCT REQUIREMENTS
+
+Requirement A:
+
+"As a maritime traffic operator, I want to be notified when a monitored vessel enters an active restricted area so that I can assess the situation."
+
+Primary context:
+Navigation Safety
+
+Supporting contexts:
+Vessel Tracking
+Geographic Area Management
+Operational Visualization
+
+Requirement B:
+
+"As a surveillance operator, I want to request a visual observation of a selected maritime object so that I can gather additional information."
+
+Primary context:
+Visual Surveillance
+
+Supporting contexts:
+Vessel Tracking
+Device Management
+Device Health
+
+Requirement C:
+
+"As a harbor coordinator, I want to register an operational incident and assign responsibility so that the response can be coordinated and traced."
+
+Primary context:
+Incident Management
+
+Supporting contexts:
+Identity and Access Management
+Navigation Safety
+Operational Visualization
+
+Requirement D:
+
+"As an infrastructure technician, I want to identify unavailable monitoring equipment so that maintenance activities can be prioritized."
+
+Primary context:
+Device Health
+
+Supporting contexts:
+Device Management
+Operational Visualization
+
+Requirement E:
+
+"As a communications operator, I want to establish a communication session with an authorized communication party so that operational information can be exchanged."
+
+Primary context:
+Communications
+
+Supporting contexts:
+Identity and Access Management
+Incident Management
+
+Each requirement should be refined through domain discovery.
+
+A user story is not sufficient evidence for defining an aggregate, bounded context, or service boundary.
+
+
+16. EVENT STORMING WORKSHOP
+
+HarborWatch provides a practical environment for Event Storming.
+
+Workshop scenario:
+
+A vessel enters a temporarily restricted harbor area.
+
+Participants:
+- Product Owners
+- Maritime domain experts
+- Software architects
+- Developers
+- Quality engineers
+- Operations representatives
+
+Workshop activities:
+
+1. Identify significant business events.
+
+2. Arrange events according to the business process.
+
+3. Identify commands that cause state transitions.
+
+4. Identify actors initiating commands.
+
+5. Identify business policies reacting to events.
+
+6. Identify aggregates responsible for enforcing invariants.
+
+7. Identify external systems and information sources.
+
+8. Identify ambiguous terminology.
+
+9. Identify business decisions and unresolved questions.
+
+10. Propose candidate bounded contexts.
+
+Example commands:
+- PublishRestrictedArea
+- RequestVisualObservation
+- AcknowledgeNavigationWarning
+- StartCommunicationSession
+- OpenIncident
+- AssignIncident
+- ResolveIncident
+- CloseIncident
+
+Example events:
+- RestrictedAreaPublished
+- NavigationWarningRaised
+- VisualObservationRecorded
+- CommunicationSessionStarted
+- IncidentOpened
+- IncidentAssigned
+- IncidentResolved
+- IncidentClosed
+
+Example policies:
+- When a relevant navigation condition is detected, evaluate whether a warning must be raised.
+- When an operator requests visual observation, verify resource eligibility.
+- When an incident is assigned, update its responsibility information.
+- When incident closure is requested, verify closure conditions.
+
+The workshop outcome is a shared understanding of business behavior.
+
+The initial context boundaries are hypotheses that must be validated through further modeling and implementation feedback.
+
+
+17. ARCHITECTURAL PRINCIPLES
+
+HarborWatch follows these architectural principles.
+
+Principle 1:
+Business responsibilities define model boundaries.
+
+Principle 2:
+Each bounded context maintains its own ubiquitous language.
+
+Principle 3:
+A real-world entity may have multiple context-specific representations.
+
+Principle 4:
+Business invariants determine aggregate consistency boundaries.
+
+Principle 5:
+Cross-context collaboration uses explicit contracts.
+
+Principle 6:
+No context may modify another context's internal domain state directly.
+
+Principle 7:
+Integration contracts should minimize exposure of internal models.
+
+Principle 8:
+User interfaces may compose information from multiple contexts without owning their business rules.
+
+Principle 9:
+Deployment boundaries are architectural decisions separate from domain boundaries.
+
+Principle 10:
+Reliability, security, observability, and failure recovery are explicit architectural requirements.
+
+Principle 11:
+Domain boundaries should be validated against changing business requirements.
+
+Principle 12:
+Architecture should support long-term product evolution rather than merely optimize the next feature delivery.
+
+
+18. EXPECTED BUSINESS BENEFITS
+
+Applying DDD to HarborWatch is expected to improve:
+
+Business clarity:
+Teams develop a shared understanding of responsibilities and terminology.
+
+Product prioritization:
+Investment decisions can be aligned with strategically important capabilities.
+
+Change isolation:
+Changes within one business model are less likely to force unrelated model changes.
+
+Team coordination:
+Explicit boundaries make cross-team dependencies easier to understand.
+
+Quality:
+Business invariants and acceptance criteria become more precise.
+
+Reliability:
+Failure scenarios and consistency expectations can be defined at meaningful business boundaries.
+
+Maintainability:
+Models remain focused on their specific responsibilities.
+
+Evolution:
+New maritime capabilities can be introduced without requiring one universal model to absorb every new requirement.
+
+These are intended outcomes, not automatic consequences of adopting DDD.
+
+Their achievement depends on effective domain discovery, appropriate boundaries, disciplined integration, and continuous validation.
+
+
+19. CENTRAL CASE STUDY QUESTION
+
+HarborWatch supports a single operational journey:
+
+Observe a vessel.
+Maintain its movement estimate.
+Evaluate navigation conditions.
+Notify an operator.
+Request visual verification.
+Establish communication.
+Coordinate an incident.
+Record the outcome.
+
+The journey appears unified from the operator's perspective.
+
+However, it involves several distinct business responsibilities.
+
+The central architectural challenge is determining which responsibilities belong together, which must remain independent, and how their models collaborate.
+
+Domain-Driven Design provides the methods and vocabulary for making those decisions explicitly.
+
+The objective is not to maximize the number of bounded contexts.
+
+The objective is to identify boundaries that preserve business meaning, protect invariants, reduce unnecessary coupling, and support sustainable product evolution.
+
+
+20. FINAL MESSAGE
+
+HarborWatch demonstrates that a complex software product should not be modeled as one universal representation of the real world.
+
+A vessel can be a registered entity, an observed object, a track, a monitored subject, a communication party, or an incident participant.
+
+Each representation exists for a different business purpose.
+
+Each bounded context defines the terminology, responsibilities, rules, and consistency requirements relevant to that purpose.
+
+Product Owners contribute the business knowledge required to establish these distinctions.
+
+Software architects and engineers translate the resulting models into appropriate technical boundaries.
+
+The most important principle is:
+
+"One real world does not require one universal software model."
+
+Domain-Driven Design enables multiple coherent models to collaborate while preserving their individual business meaning.
+
+HarborWatch is an entirely fictional educational case study. Its scenarios, domain models, event names, bounded contexts, business rules, and architectural principles are illustrative and do not describe any specific commercial maritime system.

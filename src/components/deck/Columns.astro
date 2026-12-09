@@ -1,0 +1,16 @@
+---
+/** Two (or three) columns on a slide: comparisons, before/after. */
+interface Props {
+  count?: 2 | 3;
+  ratio?: string;
+  class?: string;
+}
+const { count = 2, ratio, class: className } = Astro.props;
+---
+
+<div
+  class:list={['slide-columns', className]}
+  style={`grid-template-columns: ${ratio ?? `repeat(${count}, minmax(0, 1fr))`};`}
+>
+  <slot />
+</div>

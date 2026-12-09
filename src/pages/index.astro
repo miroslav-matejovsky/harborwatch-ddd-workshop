@@ -1,0 +1,313 @@
+---
+/** Landing page (plan step 10): what this is, and the way in for presenters and for readers. */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import HarborMap from '@/components/harbor/HarborMap.astro';
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { routeUrl, type Route } from '@/lib/content/links';
+import { list } from '@/lib/content/data';
+import { getCollection } from 'astro:content';
+
+const contextCount = (await list('contexts')).filter((c) => c.data.inSection6).length;
+// The session agenda comes from the deck's section data (60-minute variant).
+const agenda = (await getCollection('deck'))
+  .filter((d) => d.data.variant === '60')
+  .sort((a, b) => a.data.order - b.data.order)
+  .filter((d) => d.data.minutes > 0);
+const agendaMinutes = agenda.reduce((sum, d) => sum + d.data.minutes, 0);
+const modes: { route: Route; icon: IconName; title: string; text: string }[] = [
+  {
+    route: '/story',
+    icon: 'story',
+    title: 'The story',
+    text: 'Follow Northern Star through HarborWatch in about 10 minutes. The best pre-read and post-read.',
+  },
+  {
+    route: '/deck',
+    icon: 'presentation',
+    title: 'The deck',
+    text: 'The 60-minute presenter-led session, with speaker notes, a presenter view and backup slides.',
+  },
+  {
+    route: '/glossary',
+    icon: 'search',
+    title: 'Glossary',
+    text: 'What each term means in each context, the domain events and the ten DDD concepts in plain words.',
+  },
+  {
+    route: '/contexts',
+    icon: 'map',
+    title: 'Contexts',
+    text: `The ${contextCount} bounded contexts, the lens switcher, the candidate context map and the subdomains.`,
+  },
+  {
+    route: '/event-storming',
+    icon: 'sticky',
+    title: 'Event Storming',
+    text: 'Run the 09:14 scenario with your team: events, commands, policies, hot spots and the disruptions.',
+  },
+  {
+    route: '/cheat-sheet',
+    icon: 'printer',
+    title: 'Cheat sheet',
+    text: 'One printable page: eight takeaways, the key distinctions and a checklist for every requirement.',
+  },
+];
+---
+
+<ReferenceLayout
+  title="HarborWatch"
+  description="Domain-Driven Design for Product Owners, taught with one fictional harbor-monitoring product."
+  wide
+>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Domain-Driven Design for Product Owners</p>
+      <h1>One world, many models</h1>
+      <p class="lede">
+        At 09:14, <em>Northern Star</em> crosses into a restricted area in Port Vellmar. Which part of the product
+        knows? Learn DDD's language, boundaries and rules through one fictional harbor-monitoring product: HarborWatch.
+      </p>
+      <p class="actions">
+        <LinkButton href={routeUrl('/story')} variant="primary" icon="story">
+          Read the story
+        </LinkButton>
+        <LinkButton href={routeUrl('/deck')} icon="presentation">
+          Open the deck
+        </LinkButton>
+      </p>
+    </div>
+    <div class="hero-art">
+      <HarborMap
+        id="landing-harbor"
+        layers={['area', 'equipment', 'track', 'vessel', 'warning']}
+        vessel={{ x: 600, y: 295, label: 'Northern Star' }}
+      />
+    </div>
+  </section>
+
+  <section class="message" aria-labelledby="message-title">
+    <h2 id="message-title" class="sr-only">
+      The core message
+    </h2>
+    <blockquote>
+      <p>One real world does not require one universal software model.</p>
+    </blockquote>
+    <p class="corollary">
+      Most of the important DDD decisions are business decisions: which words mean what, where the boundaries go, which
+      rules must always hold, and how old information may be. <strong>They belong to you.</strong>
+    </p>
+  </section>
+
+  <h2 class="sr-only">Ways in</h2>
+  <ul class="modes">
+    {modes.map((m) => (
+      <li>
+        <a href={routeUrl(m.route)} class="mode">
+          <Icon name={m.icon} size="1.6em" />
+          <span class="mode-title">{m.title}</span>
+          <span class="mode-text">{m.text}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <section class="paths" aria-labelledby="paths-title">
+    <h2 id="paths-title">Where to start</h2>
+    <div class="path-grid">
+      <div>
+        <h3>Presenting the session</h3>
+        <ol>
+          <li>
+            Open the <a href={routeUrl('/deck')}>deck</a> on the projector and press <kbd>P</kbd> for the presenter view
+            on your own screen.
+          </li>
+          <li>
+            Press <kbd>T</kbd> for the high-contrast projector theme, <kbd>O</kbd> for the overview and backup slides.
+          </li>
+          <li>
+            Send the <a href={routeUrl('/story')}>story</a> as a pre-read and the{' '}
+            <a href={routeUrl('/cheat-sheet')}>cheat sheet</a> afterwards.
+          </li>
+        </ol>
+      </div>
+      <div>
+        <h3>The session ({agendaMinutes} minutes)</h3>
+        <ol class="agenda">
+          {agenda.map((d) => (
+            <li>
+              <span>{d.data.title}</span>
+              <span class="mins">{d.data.minutes} min</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        <h3>Reading on your own</h3>
+        <ol>
+          <li>
+            Read the <a href={routeUrl('/story')}>story</a> (about 10 minutes).
+          </li>
+          <li>
+            Look up words in the <a href={routeUrl('/glossary')}>glossary</a> and contexts in the{' '}
+            <a href={routeUrl('/contexts')}>contexts explorer</a>.
+          </li>
+          <li>
+            Walk your team through the <a href={routeUrl('/event-storming')}>Event Storming board</a>, then check the{' '}
+            <a href={routeUrl('/faq')}>FAQ</a>.
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</ReferenceLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 2.5rem;
+    align-items: center;
+    margin: 1.5rem 0 3rem;
+  }
+  .eyebrow {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-size: 0.85rem;
+  }
+  h1 {
+    margin: 0.3rem 0 0.6rem;
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: 1.2rem;
+    color: var(--color-muted);
+    max-width: 38rem;
+  }
+  .actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .modes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+  }
+  .mode {
+    display: grid;
+    gap: 0.4rem;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--duration-fast),
+      border-color var(--duration-fast);
+  }
+  .mode:hover {
+    border-color: var(--color-ink);
+    transform: translateY(-2px);
+  }
+  .mode-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+  .mode-text {
+    color: var(--color-muted);
+  }
+  .message {
+    margin: 0 0 2.5rem;
+    padding: 1.4rem 1.6rem;
+    border-left: 0.4rem solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  }
+  .message blockquote {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .message blockquote p {
+    margin: 0;
+  }
+  .corollary {
+    margin: 0.6rem 0 0;
+    max-width: 62ch;
+    color: var(--color-muted);
+    font-size: 1.1rem;
+  }
+  .corollary strong {
+    color: var(--color-ink);
+  }
+  .agenda {
+    margin: 0;
+  }
+  .agenda li {
+    margin-bottom: 0.15rem;
+  }
+  .agenda li span:first-child {
+    margin-right: 0.4rem;
+  }
+  .mins {
+    color: var(--color-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+  .paths {
+    margin-top: 3rem;
+  }
+  .paths h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+  .path-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+  }
+  .path-grid h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .path-grid ol {
+    list-style: decimal;
+    padding-left: 1.3rem;
+  }
+  .path-grid ol.agenda {
+    list-style: none;
+    padding-left: 0;
+  }
+  .path-grid li {
+    margin-bottom: 0.4rem;
+  }
+  kbd {
+    border: 1px solid var(--color-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 0.35em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  @media (max-width: 52rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

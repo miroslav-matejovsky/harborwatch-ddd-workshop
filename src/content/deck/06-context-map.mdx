@@ -1,0 +1,31 @@
+---
+order: 6
+section: context-map
+title: Context Map
+minutes: 2
+variant: '60'
+---
+import ContextMap from '@/components/diagrams/ContextMap.astro';
+import PatternTable from '@/components/diagrams/PatternTable.astro';
+
+<Slide id="context-map" eyebrow="Context Mapping" title="Who depends on whom" layout="diagram" story="epilogue-map">
+  <ContextMap showList={false} caption={false} />
+  <p style="margin: 0; font-size: var(--text-deck-xs); color: var(--color-muted);">Candidate relationships, hypotheses for discussion (§11). U = upstream supplier, D = downstream consumer. Full list and patterns on /contexts.</p>
+  <Notes>
+    - Arrows point from supplier (upstream, U) to consumer (downstream, D). The tags name the kind of relationship.
+    - **Example:** Vessel Tracking supplies Navigation Safety with track updates; Navigation Safety supplies Incident Management and Visualization with warnings.
+    - Every arrow is a contract. When the supplier changes, the consumer feels it.
+    - **Why it matters to you:** upstream/downstream is where roadmap negotiations happen. If your context is downstream, you depend on another PO's priorities.
+    - **Transition:** "Let's zoom into a single context and look at the building blocks inside."
+  </Notes>
+</Slide>
+
+<Slide id="context-map-patterns" density="dense" eyebrow="Context Mapping" title="Relationship patterns in plain words" variant="90" minutes={4}>
+  <PatternTable compact />
+  <Notes>
+    - Extended session only. These are the vocabulary for the arrows on the map.
+    - The ones POs feel most: Customer–Supplier (you negotiate priorities), Conformist (you accept their model), Anti-Corruption Layer (you pay to protect your language).
+    - **Question to the room:** "Which of these describes your team's relationship with its most important supplier today?"
+    - **Transition:** "Now, inside a context."
+  </Notes>
+</Slide>

@@ -1,0 +1,29 @@
+---
+order: 4
+act: IV
+title: Look and talk
+scenario: [s6-visual, s7-communication]
+concepts: [bounded-contexts, ubiquitous-language]
+live: true
+---
+import LensSwitcher from '@/components/interactive/LensSwitcher.astro';
+
+<Step id="act-4-look" time="09:17" title="Take a look" concept="ubiquitous-language" scene="x: 625; y: 262; context: visual-surveillance; label: Visual Subject; rail: s6-visual">
+The operator asks for a camera view. <Ctx id="visual-surveillance" /> assigns <Id ref="cam-e2" /> and opens an observation session. Here, <Id ref="northern-star" /> is a <Term id="visual-subject" text="Visual Subject" />.
+
+Is the camera **available**? <Ctx id="device-health" /> says it's working; Visual Surveillance also checks it's authorized for this operation. The same word, two different questions.
+</Step>
+
+<Step id="act-4-talk" time="09:19" title="Make contact" concept="bounded-contexts" scene="context: communications; label: Communication Party; rail: s7-communication">
+The operator calls the vessel on the radio. <Ctx id="communications" /> starts session <Id ref="com-881" />. Now <Id ref="northern-star" /> is a <Term id="communication-party" text="Communication Party" />, and the session has a lifecycle of its own.
+</Step>
+
+<Step id="act-4-lenses" title="One vessel, many models" concept="bounded-contexts">
+Five minutes in, and <Id ref="northern-star" /> has had five names. Pick a lens and see what each context knows:
+
+<Figure>
+  <LensSwitcher />
+</Figure>
+
+Nobody owns "the vessel". Each context owns its own representation, for its own purpose.
+</Step>

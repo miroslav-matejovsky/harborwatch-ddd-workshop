@@ -1,0 +1,106 @@
+# Event Storming board layout for the Port Vellmar scenario (plan step 15).
+# Rows: 0 actors and read models · 1 commands · 2 events · 3 policies · 4 aggregates · 5 external systems
+#       6–7 hot spots · 8 disruption events · 9 disruption hot spots. Boundaries span rows 0–5.
+# `step` is the board step (1–8) at which the sticky appears; `ref` points into the matching collection.
+
+# Step 1–2: events (scattered in step 1, in timeline order from step 2)
+- { id: e-area-published, kind: event, ref: RestrictedAreaPublished, step: 1, col: 0, row: 2 }
+- { id: e-observation-accepted, kind: event, ref: SensorObservationAccepted, step: 1, col: 1, row: 2 }
+- { id: e-track-created, kind: event, ref: TrackCreated, step: 1, col: 2, row: 2 }
+- { id: e-track-updated, kind: event, ref: TrackStateUpdated, step: 1, col: 3, row: 2 }
+- { id: e-warning-raised, kind: event, ref: NavigationWarningRaised, step: 1, col: 4, row: 2 }
+- { id: e-warning-acknowledged, kind: event, ref: NavigationWarningAcknowledged, step: 1, col: 5, row: 2 }
+- { id: e-visual-requested, kind: event, ref: VisualObservationRequested, step: 1, col: 6, row: 2 }
+- { id: e-visual-started, kind: event, ref: VisualObservationStarted, step: 1, col: 7, row: 2 }
+- { id: e-visual-recorded, kind: event, ref: VisualObservationRecorded, step: 1, col: 8, row: 2 }
+- { id: e-visual-completed, kind: event, ref: VisualObservationCompleted, step: 1, col: 9, row: 2 }
+- { id: e-session-started, kind: event, ref: CommunicationSessionStarted, step: 1, col: 10, row: 2 }
+- { id: e-incident-opened, kind: event, ref: IncidentOpened, step: 1, col: 11, row: 2 }
+- { id: e-incident-assigned, kind: event, ref: IncidentAssigned, step: 1, col: 12, row: 2 }
+- { id: e-session-ended, kind: event, ref: CommunicationSessionEnded, step: 1, col: 13, row: 2 }
+- { id: e-warning-resolved, kind: event, ref: NavigationWarningResolved, step: 1, col: 14, row: 2 }
+- { id: e-incident-resolved, kind: event, ref: IncidentResolved, step: 1, col: 15, row: 2 }
+- { id: e-incident-closed, kind: event, ref: IncidentClosed, step: 1, col: 16, row: 2 }
+
+# Step 3: commands, actors and the read model they look at
+- { id: c-publish-area, kind: command, ref: PublishRestrictedArea, step: 3, col: 0, row: 1 }
+- { id: c-acknowledge, kind: command, ref: AcknowledgeNavigationWarning, step: 3, col: 5, row: 1 }
+- { id: c-request-visual, kind: command, ref: RequestVisualObservation, step: 3, col: 6, row: 1 }
+- { id: c-start-session, kind: command, ref: StartCommunicationSession, step: 3, col: 10, row: 1 }
+- { id: c-open-incident, kind: command, ref: OpenIncident, step: 3, col: 11, row: 1 }
+- { id: c-assign-incident, kind: command, ref: AssignIncident, step: 3, col: 12, row: 1 }
+- { id: c-resolve-incident, kind: command, ref: ResolveIncident, step: 3, col: 15, row: 1 }
+- { id: c-close-incident, kind: command, ref: CloseIncident, step: 3, col: 16, row: 1 }
+- { id: a-coordinator-1, kind: actor, ref: harbor-coordinator, step: 3, col: 0, row: 0 }
+- { id: rm-operator-view, kind: read-model, label: 'Operator view: monitored vessels with active warnings', step: 3, col: 4, row: 0 }
+- { id: a-traffic-operator, kind: actor, ref: maritime-traffic-operator, step: 3, col: 5, row: 0 }
+- { id: a-surveillance-operator, kind: actor, ref: surveillance-operator, step: 3, col: 6, row: 0 }
+- { id: a-communications-operator, kind: actor, ref: communications-operator, step: 3, col: 10, row: 0 }
+- { id: a-coordinator-2, kind: actor, ref: harbor-coordinator, step: 3, col: 11, row: 0 }
+- { id: a-coordinator-3, kind: actor, ref: harbor-coordinator, step: 3, col: 15, row: 0 }
+
+# Step 4: policies
+- { id: p-evaluate, kind: policy, ref: evaluate-navigation-condition, step: 4, col: 3, row: 3 }
+- { id: p-eligibility, kind: policy, ref: verify-resource-eligibility, step: 4, col: 6, row: 3 }
+- { id: p-responsibility, kind: policy, ref: update-responsibility, step: 4, col: 12, row: 3 }
+- { id: p-resolve-outside, kind: policy, ref: resolve-warning-when-outside, step: 4, col: 14, row: 3 }
+- { id: p-record-resolved, kind: policy, ref: record-resolved-warning, step: 4, col: 15, row: 3 }
+- { id: p-closure, kind: policy, ref: verify-closure-conditions, step: 4, col: 16, row: 3 }
+
+# Step 5: aggregates
+- { id: g-area, kind: aggregate, label: GeographicArea, step: 5, col: 0, row: 4 }
+- { id: g-track, kind: aggregate, label: Track, step: 5, col: 2, row: 4, span: 2 }
+- { id: g-warning-1, kind: aggregate, label: NavigationWarning, step: 5, col: 4, row: 4, span: 2 }
+- { id: g-session-1, kind: aggregate, label: CommunicationSession, step: 5, col: 10, row: 4 }
+- { id: g-incident-1, kind: aggregate, label: Incident, step: 5, col: 11, row: 4, span: 2 }
+- { id: g-session-2, kind: aggregate, label: CommunicationSession, step: 5, col: 13, row: 4 }
+- { id: g-warning-2, kind: aggregate, label: NavigationWarning, step: 5, col: 14, row: 4 }
+- { id: g-incident-2, kind: aggregate, label: Incident, step: 5, col: 15, row: 4, span: 2 }
+
+# Step 6: external systems and information sources
+- { id: x-sensor, kind: external, label: Coastal sensor CS-03, step: 6, col: 1, row: 5 }
+- { id: x-registry, kind: external, label: External vessel registry source, step: 6, col: 2, row: 5 }
+- { id: x-camera, kind: external, label: Camera CAM-E2, step: 6, col: 7, row: 5 }
+- { id: x-radio, kind: external, label: Radio endpoint, step: 6, col: 10, row: 5 }
+
+# Step 7: hot spots
+- { id: h-11, kind: hotspot, ref: hs-11, step: 7, col: 0, row: 6 }
+- { id: h-12, kind: hotspot, ref: hs-12, step: 7, col: 0, row: 7 }
+- { id: h-1, kind: hotspot, ref: hs-1, step: 7, col: 2, row: 6 }
+- { id: h-3, kind: hotspot, ref: hs-3, step: 7, col: 3, row: 6 }
+- { id: h-5, kind: hotspot, ref: hs-5, step: 7, col: 3, row: 7 }
+- { id: h-2, kind: hotspot, ref: hs-2, step: 7, col: 4, row: 6 }
+- { id: h-4, kind: hotspot, ref: hs-4, step: 7, col: 4, row: 7 }
+- { id: h-6, kind: hotspot, ref: hs-6, step: 7, col: 5, row: 6 }
+- { id: h-15, kind: hotspot, ref: hs-15, step: 7, col: 5, row: 7 }
+- { id: h-13, kind: hotspot, ref: hs-13, step: 7, col: 7, row: 6 }
+- { id: h-14, kind: hotspot, ref: hs-14, step: 7, col: 10, row: 6 }
+- { id: h-8, kind: hotspot, ref: hs-8, step: 7, col: 11, row: 6 }
+- { id: h-7, kind: hotspot, ref: hs-7, step: 7, col: 14, row: 6 }
+- { id: h-16, kind: hotspot, ref: hs-16, step: 7, col: 14, row: 7 }
+- { id: h-9, kind: hotspot, ref: hs-9, step: 7, col: 16, row: 6 }
+- { id: h-10, kind: hotspot, ref: hs-10, step: 7, col: 16, row: 7 }
+
+# Step 8: candidate context boundaries (hypotheses)
+- { id: b-areas, kind: boundary, context: geographic-area-management, step: 8, col: 0, row: 0, span: 1, rows: 6 }
+- { id: b-sensor, kind: boundary, context: sensor-observation, step: 8, col: 1, row: 0, span: 1, rows: 6 }
+- { id: b-tracking, kind: boundary, context: vessel-tracking, step: 8, col: 2, row: 0, span: 2, rows: 6 }
+- { id: b-safety-1, kind: boundary, context: navigation-safety, step: 8, col: 4, row: 0, span: 2, rows: 6 }
+- { id: b-visual, kind: boundary, context: visual-surveillance, step: 8, col: 6, row: 0, span: 4, rows: 6 }
+- { id: b-comms-1, kind: boundary, context: communications, step: 8, col: 10, row: 0, span: 1, rows: 6 }
+- { id: b-incidents-1, kind: boundary, context: incident-management, step: 8, col: 11, row: 0, span: 2, rows: 6 }
+- { id: b-comms-2, kind: boundary, context: communications, step: 8, col: 13, row: 0, span: 1, rows: 6 }
+- { id: b-safety-2, kind: boundary, context: navigation-safety, step: 8, col: 14, row: 0, span: 1, rows: 6 }
+- { id: b-incidents-2, kind: boundary, context: incident-management, step: 8, col: 15, row: 0, span: 2, rows: 6 }
+
+# Disruption variant (toggle): extra events and the hot spots they raise
+- { id: d-rejected, kind: event, ref: SensorObservationRejected, step: 2, col: 1, row: 8, disruption: true }
+- { id: d-fault, kind: event, ref: DeviceFaultDetected, step: 2, col: 2, row: 8, disruption: true }
+- { id: d-track-lost, kind: event, ref: TrackLost, step: 2, col: 3, row: 8, disruption: true }
+- { id: d-area-modified, kind: event, ref: AreaRestrictionModified, step: 2, col: 5, row: 8, disruption: true }
+- { id: d-availability, kind: event, ref: DeviceAvailabilityChanged, step: 2, col: 7, row: 8, disruption: true }
+- { id: d-endpoint, kind: event, ref: CommunicationEndpointUnavailable, step: 2, col: 10, row: 8, disruption: true }
+- { id: d-area-expired, kind: event, ref: AreaRestrictionExpired, step: 2, col: 14, row: 8, disruption: true }
+- { id: d-h-19, kind: hotspot, ref: hs-19, step: 7, col: 1, row: 9, disruption: true }
+- { id: d-h-17, kind: hotspot, ref: hs-17, step: 7, col: 2, row: 9, disruption: true }
+- { id: d-h-18, kind: hotspot, ref: hs-18, step: 7, col: 3, row: 9, disruption: true }

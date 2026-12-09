@@ -1,0 +1,56 @@
+---
+/** Inventory #6: what each context owns and explicitly does not own (§6). */
+import ContextChip from '@/components/ui/ContextChip.astro';
+import { list } from '@/lib/content/data';
+
+interface Props {
+  only?: string[];
+  compact?: boolean;
+}
+const { only, compact = false } = Astro.props;
+const contexts = (await list('contexts')).filter((c) => c.data.inSection6 && (!only || only.includes(c.id)));
+---
+
+<figure class:list={['ownership', compact && 'is-compact']}>
+  <figcaption class="sr-only">What each bounded context owns and what it explicitly does not own.</figcaption>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Context</th>
+        <th scope="col">Owns</th>
+        <th scope="col">
+          Does <em>not</em> own
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {contexts.map((c) => (
+        <tr>
+          <th scope="row">
+            <ContextChip id={c.id} size="sm" />
+          </th>
+          <td>{c.data.owns.join('; ')}</td>
+          <td class="not">{c.data.doesNotOwn.join('; ')}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .ownership {
+    margin: 0;
+    overflow-x: auto;
+  }
+  th[scope='row'] {
+    white-space: nowrap;
+  }
+  .not {
+    color: var(--color-muted);
+  }
+  .is-compact :global(td),
+  .is-compact :global(th) {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.92em;
+  }
+</style>

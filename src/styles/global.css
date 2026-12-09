@@ -1,0 +1,332 @@
+@import 'tailwindcss';
+
+/*
+ * HarborWatch design tokens (plan step 07, evaluation/32).
+ * Only token values should change when branding arrives (decision #9); components never use raw hex values.
+ */
+
+@custom-variant projector (&:where([data-theme='projector'], [data-theme='projector'] *));
+
+@theme {
+  --font-sans: var(--font-atkinson), 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Neutrals */
+  --color-paper: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-sunken: #ece8df;
+  --color-ink: #12202e;
+  --color-muted: #4b5a69;
+  --color-line: #cfc9bd;
+  --color-line-strong: #8e877a;
+  --color-accent: #0a5876;
+  --color-accent-strong: #073f55;
+  --color-accent-soft: #dceef4;
+  --color-water: #cfe6ee;
+  --color-water-deep: #a9d2df;
+  --color-land: #e6dfcf;
+  --color-quay: #b8ad97;
+
+  /* Context families: never used for meaning alone (always with an icon and a name) */
+  --color-ctx-observe-surface: #e2f2f6;
+  --color-ctx-observe-border: #0f6f86;
+  --color-ctx-observe-ink: #0b3f4d;
+  --color-ctx-safety-surface: #fde9e5;
+  --color-ctx-safety-border: #c2402f;
+  --color-ctx-safety-ink: #7a1f14;
+  --color-ctx-ops-surface: #efeafd;
+  --color-ctx-ops-border: #6a3fc9;
+  --color-ctx-ops-ink: #3d1f80;
+  --color-ctx-infra-surface: #e4f4e8;
+  --color-ctx-infra-border: #1f7a3f;
+  --color-ctx-infra-ink: #124d27;
+  --color-ctx-present-surface: #e9edf2;
+  --color-ctx-present-border: #475569;
+  --color-ctx-present-ink: #1e293b;
+  --color-ctx-generic-surface: #f1f1f1;
+  --color-ctx-generic-border: #6f6f6f;
+  --color-ctx-generic-ink: #2b2b2b;
+
+  /* Sticky notes: reserved for sticky shapes only */
+  --color-sticky-event: #ffad4f;
+  --color-sticky-command: #9ccfff;
+  --color-sticky-actor: #fff27d;
+  --color-sticky-policy: #d9c6ff;
+  --color-sticky-aggregate: #fff5c2;
+  --color-sticky-external: #ffc4dc;
+  --color-sticky-read-model: #b9eeb3;
+  --color-sticky-hotspot: #ff5fa9;
+  --color-sticky-ink: #1b1712;
+
+  /* Freshness and outcomes */
+  --color-fresh: #1d7139;
+  --color-amber: #9a5200;
+  --color-stale: #b42318;
+  --color-ok: #1d7139;
+  --color-bounce: #b42318;
+
+  /* Deck type scale: the stage is 1600×900 design pixels, scaled to the screen */
+  --text-deck-xs: 1.625rem;
+  --text-deck-sm: 1.875rem;
+  --text-deck-base: 2.25rem;
+  --text-deck-lg: 2.875rem;
+  --text-deck-xl: 3.5rem;
+  --text-deck-2xl: 4.5rem;
+  --text-deck-hero: 5.75rem;
+
+  --radius-card: 0.875rem;
+  --radius-sticky: 0.25rem;
+  --shadow-card: 0 1px 2px rgb(18 32 46 / 0.08), 0 4px 14px rgb(18 32 46 / 0.08);
+  --shadow-sticky: 0 1px 1px rgb(0 0 0 / 0.12), 0 6px 12px -4px rgb(0 0 0 / 0.25);
+
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Semantic, theme-dependent variables (not utilities) */
+:root {
+  --border-w: 2px;
+  --border-core: 5px;
+  --duration-fast: 150ms;
+  --duration-base: 320ms;
+  --duration-slow: 650ms;
+  --focus-ink: #111111;
+  --focus-halo: #ffd60a;
+  color-scheme: light;
+}
+
+/* High-contrast projector theme: pure white, black ink, stronger lines */
+[data-theme='projector'] {
+  --color-paper: #ffffff;
+  --color-sunken: #f1f1f1;
+  --color-ink: #000000;
+  --color-muted: #1f2a37;
+  --color-line: #5d636b;
+  --color-line-strong: #1f2a37;
+  --color-ctx-observe-ink: #04313c;
+  --color-ctx-safety-ink: #5c1208;
+  --color-ctx-ops-ink: #2a1066;
+  --color-ctx-infra-ink: #0b3a1c;
+  --color-ctx-present-ink: #0f172a;
+  --color-ctx-generic-ink: #111111;
+  --border-w: 3px;
+  --border-core: 7px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Native cross-document view transitions, as a progressive enhancement (plan step 03) */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* Context family scopes: set data-family on any element to get its local palette */
+[data-family='observe-track'] {
+  --fam-surface: var(--color-ctx-observe-surface);
+  --fam-border: var(--color-ctx-observe-border);
+  --fam-ink: var(--color-ctx-observe-ink);
+}
+[data-family='safety-areas'] {
+  --fam-surface: var(--color-ctx-safety-surface);
+  --fam-border: var(--color-ctx-safety-border);
+  --fam-ink: var(--color-ctx-safety-ink);
+}
+[data-family='operations'] {
+  --fam-surface: var(--color-ctx-ops-surface);
+  --fam-border: var(--color-ctx-ops-border);
+  --fam-ink: var(--color-ctx-ops-ink);
+}
+[data-family='infrastructure'] {
+  --fam-surface: var(--color-ctx-infra-surface);
+  --fam-border: var(--color-ctx-infra-border);
+  --fam-ink: var(--color-ctx-infra-ink);
+}
+[data-family='presentation'] {
+  --fam-surface: var(--color-ctx-present-surface);
+  --fam-border: var(--color-ctx-present-border);
+  --fam-ink: var(--color-ctx-present-ink);
+}
+[data-family='generic'] {
+  --fam-surface: var(--color-ctx-generic-surface);
+  --fam-border: var(--color-ctx-generic-border);
+  --fam-ink: var(--color-ctx-generic-ink);
+}
+
+/* Classification is shown by border style, never by color (evaluation/32) */
+.cls-core {
+  border: var(--border-core) solid var(--fam-border, var(--color-ink));
+}
+.cls-supporting {
+  border: var(--border-w) solid var(--fam-border, var(--color-ink));
+}
+.cls-generic {
+  border: var(--border-w) dashed var(--color-ctx-generic-border);
+}
+.cls-open {
+  border: var(--border-w) solid var(--fam-border, var(--color-ink));
+  border-style: solid dotted;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: var(--focus-halo);
+    color: #000;
+  }
+
+  /* Visible focus on every context color: a black ring with a yellow halo */
+  :focus-visible {
+    outline: 3px solid var(--focus-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--focus-halo);
+    border-radius: 4px;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
+  a:hover {
+    color: var(--color-accent-strong);
+  }
+
+  code,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-radius: 0.5rem;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Long-form reading text on reference pages */
+  .prose-hw {
+    max-width: 72ch;
+  }
+  .prose-hw > * + * {
+    margin-top: 0.9em;
+  }
+  .prose-hw h2 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 750;
+    margin-top: 2.2em;
+  }
+  .prose-hw h3 {
+    font-size: 1.3rem;
+    line-height: 1.3;
+    font-weight: 700;
+    margin-top: 1.6em;
+  }
+  .prose-hw ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+  .prose-hw ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .prose-hw li + li {
+    margin-top: 0.35em;
+  }
+  .prose-hw blockquote {
+    border-left: 4px solid var(--color-accent);
+    padding-left: 1em;
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .prose-hw strong {
+    font-weight: 750;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.97rem;
+  }
+  .data-table th,
+  .data-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .data-table thead th {
+    font-weight: 700;
+    border-bottom: var(--border-w) solid var(--color-line-strong);
+    background: var(--color-sunken);
+  }
+  /* On phones a wide table scrolls sideways inside its own box instead of widening the page. */
+  @media (max-width: 48rem) {
+    .data-table {
+      display: block;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+  }
+}
+
+/* Islands adapt to the space they get (deck slide, story column, page), not to the window. */
+.island-frame {
+  container-type: inline-size;
+}

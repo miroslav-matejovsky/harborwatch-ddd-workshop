@@ -1,0 +1,27 @@
+---
+/** A glossary term, linked to its entry; the text comes from the glossary unless given. */
+import { get } from '@/lib/content/data';
+import { glossaryUrl } from '@/lib/content/links';
+
+interface Props {
+  id: string;
+  /** Override the visible text (for example a plural or a context-qualified name). */
+  text?: string;
+}
+const { id, text } = Astro.props;
+const entry = await get('glossary', id);
+const first = entry.data.definitions[0];
+---
+
+<a class="term" href={glossaryUrl(id)} title={first ? `${first.name}: ${first.text}` : undefined}>
+  {text ?? entry.data.term}
+</a>
+
+<style>
+  .term {
+    color: inherit;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 0.1em;
+    text-underline-offset: 0.2em;
+  }
+</style>

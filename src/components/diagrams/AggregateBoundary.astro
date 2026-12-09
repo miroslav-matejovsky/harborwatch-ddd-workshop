@@ -1,0 +1,52 @@
+---
+/** A dashed boundary around an aggregate's contents; the root carries a "guardian" marker (evaluation/32). */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  root: string;
+  context?: string;
+  family?: string;
+}
+const { root, context, family } = Astro.props;
+---
+
+<div class="agg" data-family={family}>
+  <p class="root">
+    <Icon name="shield" /> <span class="guardian">Guardian</span> <strong>{root}</strong>
+  </p>
+  {context && <p class="ctx">{context}</p>}
+  <div class="contents">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .agg {
+    border: 3px dashed var(--fam-border, var(--color-ink));
+    border-radius: 1em;
+    padding: 0.8em 1em 1em;
+    background: color-mix(in oklab, var(--fam-surface, var(--color-surface)) 55%, transparent);
+  }
+  .root {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    flex-wrap: wrap;
+  }
+  .guardian {
+    padding: 0 0.45em;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.72em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .ctx {
+    margin: 0.1em 0 0.5em;
+    font-size: 0.85em;
+    color: var(--color-muted);
+  }
+</style>

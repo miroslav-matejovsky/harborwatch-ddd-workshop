@@ -1,0 +1,458 @@
+/*
+ * Deck styles (plan step 12): a 1600×900 stage scaled to the window, one slide visible at a time,
+ * fragments, overview, blank screen and print (one slide per page). Without JavaScript the slides
+ * are shown one after another as a readable document.
+ */
+
+.deck-body {
+  margin: 0;
+  background: #0d1720;
+}
+
+.deck {
+  --deck-scale: 1;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-size: var(--text-deck-base);
+  color: var(--color-ink);
+}
+
+.deck-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1600px;
+  height: 900px;
+  transform: translate(-50%, -50%) scale(var(--deck-scale));
+  transform-origin: center;
+  background: var(--color-paper);
+  outline: none;
+}
+
+/* ---------- slides ---------- */
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  box-sizing: border-box;
+  padding: 64px 96px 72px;
+  background: var(--color-paper);
+  overflow: hidden;
+}
+.slide[data-excluded] {
+  display: none !important;
+}
+.slide[data-state='current'] {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slide[data-state='current'] {
+    animation: slide-in var(--duration-base) var(--ease-soft);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0.4;
+  }
+}
+.slide-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.slide-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.slide-eyebrow {
+  margin: 0;
+  font-size: var(--text-deck-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.slide-title {
+  margin: 0;
+  font-size: var(--text-deck-xl);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.slide-body > p,
+.slide-body > ul,
+.slide-body > ol {
+  margin: 0;
+}
+.slide-body ul,
+.slide-body ol {
+  padding-left: 1.1em;
+}
+.slide-body li + li {
+  margin-top: 0.3em;
+}
+.slide-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.slide-big {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.slide-big.is-lg {
+  font-size: var(--text-deck-lg);
+}
+.slide-big.is-xl {
+  font-size: var(--text-deck-2xl);
+}
+.slide-big.is-hero {
+  font-size: var(--text-deck-hero);
+}
+.slide-columns {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+}
+.slide-ask {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 22px 28px;
+  border: 4px dashed var(--color-ink);
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+.slide-ask > svg {
+  margin-top: 6px;
+  flex: none;
+}
+.slide-ask p {
+  margin: 0;
+}
+.slide-ask-label {
+  font-size: var(--text-deck-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.slide-ask-text {
+  font-size: var(--text-deck-lg);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.story-link {
+  position: absolute;
+  right: 96px;
+  bottom: 26px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--text-deck-xs);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.slide-notes {
+  display: none;
+}
+
+/* Layouts */
+.layout-title .slide-inner,
+.layout-divider .slide-inner {
+  justify-content: safe center;
+}
+.layout-title {
+  background: linear-gradient(160deg, var(--color-paper) 0%, var(--color-water) 140%);
+}
+.layout-divider {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.layout-divider .slide-eyebrow {
+  color: var(--color-water);
+}
+.layout-statement .slide-body,
+.layout-quote .slide-body,
+.layout-question .slide-body {
+  justify-content: safe center;
+}
+.layout-quote blockquote {
+  font-size: var(--text-deck-xl);
+}
+.layout-diagram .slide-body {
+  justify-content: safe center;
+}
+.slide .cmap svg {
+  max-height: 560px;
+}
+.layout-demo .slide-title::after {
+  content: ' · live demo';
+  font-size: 0.5em;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+/* ---------- fragments ---------- */
+
+.js [data-fragment='fade']:not([data-shown]),
+.js [data-fragment-items] [data-fragment-item]:not([data-shown]) {
+  opacity: 0;
+  visibility: hidden;
+}
+.js [data-fragment='fade'],
+.js [data-fragment-items] [data-fragment-item] {
+  transition:
+    opacity var(--duration-base) var(--ease-soft),
+    visibility var(--duration-base);
+}
+[data-fragment='scene'] {
+  display: none;
+}
+.js [data-fragment='highlight'][data-latest] {
+  outline: 6px solid var(--color-accent);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+/* ---------- chrome ---------- */
+
+.deck-chrome {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 14px;
+  color: #c9d6e2;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.deck-chrome:hover,
+.deck-chrome:focus-within,
+.deck:not([data-ready]) .deck-chrome {
+  opacity: 1;
+}
+.deck-chrome button,
+.deck-chrome a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid #4b5d6e;
+  border-radius: 999px;
+  background: #13202c;
+  color: #e6eef5;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.deck-counter {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.deck-progress {
+  --p: 0;
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: calc(var(--p) * 100%);
+  background: var(--color-accent);
+  transition: width var(--duration-base);
+}
+.deck[data-embed] .deck-chrome,
+.deck[data-embed] .deck-progress {
+  display: none;
+}
+
+/* ---------- blank ---------- */
+
+.deck[data-blank] .deck-stage {
+  visibility: hidden;
+}
+.deck[data-blank] {
+  background: #000;
+}
+
+/* ---------- overview ---------- */
+
+.deck[data-overview] {
+  overflow-y: auto;
+  background: #0d1720;
+}
+.deck[data-overview] .deck-stage {
+  position: static;
+  transform: none;
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 18px;
+  padding: 24px 24px 80px;
+  background: transparent;
+}
+/* Tiles: the 1600×900 slide scaled down; negative margins shrink its layout box to the scaled size. */
+.deck[data-overview] .slide {
+  --tile: 0.17;
+  position: relative;
+  display: block;
+  flex: none;
+  width: 1600px;
+  height: 900px;
+  transform: scale(var(--tile));
+  transform-origin: 0 0;
+  margin: 0 calc(1600px * (var(--tile) - 1)) calc(900px * (var(--tile) - 1)) 0;
+  cursor: pointer;
+  border-radius: 24px;
+  animation: none;
+}
+.deck[data-overview] .slide * {
+  pointer-events: none;
+}
+.deck[data-overview] .slide[data-state='current'] {
+  outline: 24px solid var(--focus-halo);
+}
+.deck[data-overview] .slide:focus-visible {
+  outline: 24px solid var(--focus-ink);
+  box-shadow: 0 0 0 48px var(--focus-halo);
+}
+.deck[data-overview] .slide[data-backup]::after {
+  content: 'BACKUP';
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  font-size: 72px;
+  font-weight: 800;
+  color: var(--color-muted);
+}
+.deck[data-overview] [data-fragment],
+.deck[data-overview] [data-fragment-item] {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* ---------- no JavaScript: a readable document ---------- */
+
+html:not(.js) .deck {
+  position: static;
+  overflow: visible;
+}
+html:not(.js) .deck-stage {
+  position: static;
+  transform: none;
+  width: min(1600px, 100%);
+  height: auto;
+  margin: 0 auto;
+  background: transparent;
+}
+html:not(.js) .slide {
+  position: relative;
+  display: block;
+  height: auto;
+  min-height: 0;
+  margin: 24px auto;
+  border-radius: 12px;
+  font-size: 1.25rem;
+}
+html:not(.js) .deck-chrome {
+  display: none;
+}
+
+/* ---------- print / PDF ---------- */
+
+.deck[data-print] {
+  position: static;
+  overflow: visible;
+}
+.deck[data-print] .deck-stage {
+  position: static;
+  transform: none;
+  background: transparent;
+  height: auto;
+}
+.deck[data-print] .slide {
+  position: relative;
+  display: block;
+  width: 1600px;
+  height: 900px;
+  break-after: page;
+  animation: none;
+}
+.deck[data-print] .slide[data-last] {
+  break-after: auto;
+}
+.deck[data-print] .deck-chrome,
+.deck[data-print] .deck-progress {
+  display: none;
+}
+.deck[data-print][data-notes] .slide {
+  height: auto;
+  min-height: 900px;
+}
+.deck[data-print][data-notes] .slide-notes {
+  display: block;
+  margin-top: 24px;
+  padding: 20px 28px;
+  border-top: 4px solid var(--color-line-strong);
+  font-size: var(--text-deck-xs);
+  background: var(--color-surface);
+}
+@media print {
+  @page {
+    size: 1600px 900px;
+    margin: 0;
+  }
+  .deck-body {
+    background: #fff;
+  }
+  .deck {
+    position: static;
+    overflow: visible;
+  }
+  .deck-stage {
+    position: static;
+    transform: none;
+    height: auto;
+  }
+  .slide:not([data-excluded]) {
+    position: relative;
+    display: block !important;
+    width: 1600px;
+    height: 900px;
+    break-after: page;
+  }
+  .slide[data-last] {
+    break-after: auto;
+  }
+  .deck [data-fragment],
+  .deck [data-fragment-item] {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .deck-chrome,
+  .deck-progress,
+  .skip-link {
+    display: none !important;
+  }
+}
+
+/* ---------- density ---------- */
+
+.slide.density-compact {
+  font-size: 1.75rem;
+}
+.slide.density-dense {
+  font-size: 1.375rem;
+}

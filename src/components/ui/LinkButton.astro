@@ -1,0 +1,54 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  href: string;
+  icon?: IconName;
+  variant?: 'primary' | 'secondary' | 'quiet';
+  class?: string;
+}
+const { href, icon, variant = 'secondary', class: className } = Astro.props;
+---
+
+<a href={href} class:list={['btn', `is-${variant}`, className]}>
+  {icon && <Icon name={icon} />}
+  <span>
+    <slot />
+  </span>
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.6em 1.15em;
+    border-radius: 999px;
+    border: var(--border-w) solid var(--color-ink);
+    font-weight: 700;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+  .is-primary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .is-primary:hover {
+    background: var(--color-accent-strong);
+    border-color: var(--color-accent-strong);
+    color: var(--color-paper);
+  }
+  .is-secondary {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .is-secondary:hover {
+    background: var(--color-sunken);
+    color: var(--color-ink);
+  }
+  .is-quiet {
+    border-color: transparent;
+    color: var(--color-accent);
+    padding-inline: 0.3em;
+  }
+</style>

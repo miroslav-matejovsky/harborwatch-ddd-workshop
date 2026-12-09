@@ -1,0 +1,28 @@
+---
+order: 2
+act: II
+title: Something is out there
+scenario: [s2-observation, s3-tracking]
+concepts: [ubiquitous-language, entities]
+---
+import SameOrNew from '@/components/interactive/SameOrNew.astro';
+
+<Step id="act-2-observation" time="09:12:05" title="A blip, not a vessel" concept="ubiquitous-language" scene="layers: area equipment vessel uncertainty; x: 200; y: 352; context: sensor-observation; label: Observations from CS-03; rail: s2-observation">
+Coastal sensor <Id ref="cs-03" /> measures something in the outer approach. <Ctx id="sensor-observation" /> records an observation: a source, a time, a quality and an uncertainty.
+
+It does **not** know it's a vessel, let alone which one. An <Term id="observation" text="observation" /> is a measurement, nothing more.
+</Step>
+
+<Step id="act-2-track" time="09:12:06" title="A track is born" concept="entities" scene="layers: area equipment track vessel uncertainty; x: 430; y: 288; context: vessel-tracking; label: Track T-204; rail: s3-tracking">
+<Ctx id="vessel-tracking" /> combines observations into <Id ref="t-204" label />: an estimate of where the object probably is and where it's going.
+
+<Id ref="t-204" /> is an **entity**. Its position and speed change every few seconds, but it stays the same track. Correlation later links it to the registered vessel <Id ref="vr-1182" />, but a track can exist without any identified vessel at all.
+</Step>
+
+<Step id="act-2-same-or-new" title="Same or new?" concept="entities">
+Identity is a business decision. Try one:
+
+<Figure>
+  <SameOrNew sixty />
+</Figure>
+</Step>

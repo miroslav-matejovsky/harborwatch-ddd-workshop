@@ -1,0 +1,89 @@
+---
+/**
+ * Every page uses this layout: head, fonts, theme, skip link and the fictional disclaimer (§20).
+ */
+import { Font } from 'astro:assets';
+import '@/styles/global.css';
+import { routeUrl } from '@/lib/content/links';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Hide the footer (deck, presenter). */
+  bare?: boolean;
+  bodyClass?: string;
+  mainId?: string;
+}
+
+const { title, description, bare = false, bodyClass, mainId = 'main' } = Astro.props;
+const fullTitle = title === 'HarborWatch' ? 'HarborWatch: One World, Many Models' : `${title} · HarborWatch`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="reading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light" />
+    <title>{fullTitle}</title>
+    <link rel="icon" type="image/svg+xml" href={routeUrl('/') + 'favicon.svg'} />
+    <Font cssVariable="--font-atkinson" preload />
+    <Font cssVariable="--font-jetbrains" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('hw-theme') === 'projector') document.documentElement.dataset.theme = 'projector';
+      } catch {
+        /* no storage: default theme */
+      }
+    </script>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href={`#${mainId}`}>
+      Skip to content
+    </a>
+    <slot />
+    {!bare && (
+      <footer class="site-footer">
+        <p>
+          <strong>Fictional case study.</strong> HarborWatch, Port Vellmar, <em>Northern Star</em> and every identifier
+          on this site are invented for teaching Domain-Driven Design. Any resemblance to real ports, vessels, vendors
+          or registries is coincidental.
+        </p>
+        <p class="hint">
+          Press <kbd>?</kbd> for keyboard shortcuts · <kbd>T</kbd> toggles the high-contrast projector theme.
+        </p>
+        <p>
+          <a href={routeUrl('/faq')}>Questions Product Owners ask</a> ·
+          <a href={routeUrl('/cheat-sheet')}>Cheat sheet</a>
+        </p>
+      </footer>
+    )}
+  </body>
+</html>
+
+<style>
+  .site-footer {
+    margin-top: 5rem;
+    padding: 2rem 1.5rem 3rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .site-footer p {
+    max-width: 70ch;
+    margin: 0.4rem auto;
+  }
+  kbd {
+    border: 1px solid var(--color-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 0.3em;
+    background: var(--color-surface);
+  }
+</style>

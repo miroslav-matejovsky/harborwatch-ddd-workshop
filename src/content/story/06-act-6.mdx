@@ -1,0 +1,29 @@
+---
+order: 6
+act: VI
+title: It's over… or is it?
+scenario: [s9a-leaves, s9b-closure]
+concepts: [consistency-and-time, aggregates]
+---
+import KnowledgeLanes from '@/components/diagrams/KnowledgeLanes.astro';
+import FreshnessBadge from '@/components/diagrams/FreshnessBadge.astro';
+
+<Step id="act-6-resolved" time="09:31" title="The vessel leaves" concept="aggregates" scene="layers: area equipment track vessel uncertainty; x: 500; y: 395; context: navigation-safety; label: Monitored Vessel; rail: s9a-leaves">
+Tracking estimates <Id ref="t-204" /> outside <Id ref="ra-07" />. The resolution conditions are met: <Ev id="NavigationWarningResolved" />.
+
+Resolution is a **business-defined transition**: automatic here, because that's what we chose. It could just as well need an operator.
+</Step>
+
+<Step id="act-6-not-closed" time="09:50" title="Resolved is not closed" concept="aggregates" scene="context: incident-management; label: Incident Participant; rail: s9b-closure">
+At 09:31 the warning was resolved, but <Id ref="inc-0042" /> stayed open. Its closure conditions are its own: the outcome must be recorded first.
+
+At 09:50 the coordinator records the outcome and closes the incident: <Ev id="IncidentResolved" />, then <Ev id="IncidentClosed" />.
+</Step>
+
+<Step id="act-6-time" title="Everyone learns a little later" concept="consistency-and-time" scene="layers: area equipment track vessel">
+<Figure>
+  <KnowledgeLanes />
+</Figure>
+
+Contexts learn the same fact at different moments. That's fine, as long as the information's age is visible and the business has decided how old is too old: <FreshnessBadge seconds={8} tick />
+</Step>

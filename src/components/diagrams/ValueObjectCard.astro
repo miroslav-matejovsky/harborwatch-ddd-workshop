@@ -1,0 +1,140 @@
+---
+/** Inventory #12: RA-07's Validity Period as a sealed, validated card. */
+import Icon from '@/components/ui/Icon.astro';
+import { get } from '@/lib/content/data';
+
+interface Props {
+  showBounce?: boolean;
+}
+const { showBounce = true } = Astro.props;
+const area = await get('cast', 'ra-07');
+---
+
+<figure class="vo">
+  <div class="card" data-family="safety-areas">
+    <p class="owner">
+      <Icon name="polygon" /> {area.data.display} · Geographic Area Management
+    </p>
+    <div class="seals">
+      <div class="seal">
+        <p class="kind">Value object</p>
+        <p class="title">Validity Period</p>
+        <p class="value">
+          <code>08:00 → 16:00</code> <span class="tz">UTC+01:00</span>
+        </p>
+        <ul>
+          <li>
+            <Icon name="check" /> ends after it starts
+          </li>
+          <li>
+            <Icon name="check" /> time zone explicit
+          </li>
+          <li>
+            <Icon name="check" /> "active at 09:14?" → yes
+          </li>
+        </ul>
+      </div>
+      <div class="seal">
+        <p class="kind">Value object</p>
+        <p class="title">Area Boundary</p>
+        <p class="value">
+          <code>closed polygon · 6 points</code>
+        </p>
+        <ul>
+          <li>
+            <Icon name="check" /> a valid, closed area
+          </li>
+          <li>
+            <Icon name="check" /> one reference system
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  {showBounce && (
+    <div class="bounce" role="note">
+      <Icon name="ban" /> Attempt: <code>16:00 → 08:00</code> → refused:{' '}
+      <em>"A validity period must end after it starts."</em>
+    </div>
+  )}
+  <figcaption class="sr-only">
+    RA-07 holds two value objects: a Validity Period from 08:00 to 16:00 and an Area Boundary. Both are always valid; an
+    end before the start is refused.
+  </figcaption>
+</figure>
+
+<style>
+  .vo {
+    margin: 0;
+    display: grid;
+    gap: 0.8em;
+  }
+  .card {
+    padding: 0.9em 1em 1em;
+    border: var(--border-w) solid var(--fam-border);
+    border-radius: var(--radius-card);
+    background: var(--fam-surface);
+    color: var(--fam-ink);
+  }
+  .owner {
+    margin: 0 0 0.6em;
+    font-weight: 750;
+  }
+  .seals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8em;
+  }
+  .seal {
+    padding: 0.7em 0.85em;
+    border-radius: 0.6em;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 3px double var(--fam-border);
+  }
+  .seal p {
+    margin: 0;
+  }
+  .kind {
+    font-size: 0.72em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .title {
+    font-weight: 800;
+    font-size: 1.1em;
+  }
+  .value {
+    margin: 0.2em 0 0.4em !important;
+  }
+  .value code {
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .tz {
+    font-size: 0.8em;
+    color: var(--color-muted);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.88em;
+  }
+  li :global(svg) {
+    color: var(--color-ok);
+  }
+  .bounce {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    align-items: center;
+    padding: 0.5em 0.8em;
+    border: 2px dashed var(--color-bounce);
+    border-radius: 0.6em;
+    color: var(--color-bounce);
+    font-weight: 600;
+  }
+</style>

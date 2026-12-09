@@ -1,0 +1,48 @@
+---
+/** The scenario's domain events as a wall of orange stickies in time order (deck version of the event rail). */
+import StickyNote from '@/components/stickies/StickyNote.astro';
+import { index, scenarioEvents } from '@/lib/content/data';
+
+interface Props {
+  columns?: number;
+}
+const { columns = 5 } = Astro.props;
+const events = await scenarioEvents();
+const contexts = await index('contexts');
+---
+
+<ol class="wall" style={`--cols: ${columns}`} aria-label="Domain events of the 09:14 scenario, in time order">
+  {events.map((e) => {
+    const c = contexts.get(e.context);
+    return (
+      <li>
+        <span class="time">{e.time}</span>
+        <StickyNote kind="event" label={e.id} sub={c?.data.name} family={c?.data.family} />
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .wall {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.7em 0.8em;
+  }
+  li {
+    display: grid;
+    gap: 0.2em;
+  }
+  .time {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85em;
+    color: var(--color-muted);
+  }
+  li :global(.sticky-note) {
+    overflow-wrap: anywhere;
+  }
+</style>

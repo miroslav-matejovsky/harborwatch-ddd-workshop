@@ -1,0 +1,71 @@
+---
+order: 10
+section: events
+title: Domain Events and Policies
+minutes: 4
+variant: '60'
+---
+import EventWall from '@/components/diagrams/EventWall.astro';
+import CommandEventPolicy from '@/components/diagrams/CommandEventPolicy.astro';
+import StickyNote from '@/components/stickies/StickyNote.astro';
+
+<Slide id="events-facts" density="dense" eyebrow="Domain Events" title="Business facts, in the past tense" layout="diagram" story="epilogue-rail">
+  <EventWall />
+  <Notes>
+    - A domain event is something that happened that the business cares about, named in the past tense: <Ev id="NavigationWarningRaised" />, <Ev id="IncidentClosed" />.
+    - This is the whole 09:14 scenario as a list of facts. Read three of them aloud.
+    - Events connect contexts without one reaching into another: Navigation Safety announces; Visualization and Incident Management react.
+    - **Why it matters to you:** events are written in your language. If you can't name the event, the requirement is probably unclear.
+    - **Transition:** "Events trigger rules. Those rules have a name too."
+  </Notes>
+</Slide>
+
+<Slide id="events-policies" eyebrow="Domain Events" title="Command → event → policy" layout="diagram" story="act-3-policy">
+  <CommandEventPolicy />
+  <Notes>
+    - A command is a request ("acknowledge this warning"); it can be refused. An event is a fact; it can't be.
+    - A policy is a "whenever… then…" rule reacting to an event: "Whenever a monitored vessel enters an active restricted area, raise a navigation warning."
+    - **Example:** <Cmd id="AcknowledgeNavigationWarning" /> leads to <Ev id="NavigationWarningAcknowledged" /> at 09:15.
+    - **Why it matters to you:** "whenever… then…" is a great format for acceptance criteria. It makes the trigger and the reaction explicit.
+    - **Transition:** "One exercise: read the event list and tell me what's missing."
+  </Notes>
+</Slide>
+
+<Slide id="events-missing" eyebrow="Domain Events" title="What's missing?" layout="question">
+  <Ask minutes={1}>This was the happy path. What else can happen at 09:14 that the business cares about?</Ask>
+  <Reveal>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+      <StickyNote kind="event" label="TrackLost" sub="Vessel Tracking" family="observe-track" />
+      <StickyNote kind="event" label="DeviceAvailabilityChanged" sub="Device Health" family="infrastructure" />
+      <StickyNote kind="event" label="AreaRestrictionExpired" sub="Geographic Area Management" family="safety-areas" />
+      <StickyNote kind="event" label="CommunicationEndpointUnavailable" sub="Communications" family="operations" />
+    </div>
+  </Reveal>
+  <Notes>
+    - Let the room name things. Typical answers: the camera fails, the track is lost, the area expires while the vessel is inside, the radio doesn't answer.
+    - Click: four of the disruption events from §9. Each one raises a business question nobody wrote down yet.
+    - **Example:** if <Id ref="ra-07" /> expires at 16:00 with the vessel inside, does <Id ref="nw-5531" /> resolve?
+    - **Question to the room:** one minute.
+    - **Why it matters to you:** the unhappy paths are where requirements are thinnest. The Event Storming page is built for finding them.
+    - **Transition:** "Events take time to travel. That brings us to consistency and time."
+  </Notes>
+</Slide>
+
+<Slide id="events-internal-integration" eyebrow="Domain Events" title="Internal vs. integration events" variant="90" minutes={3}>
+  <Columns>
+    <div>
+      <p class="slide-big is-lg">Internal</p>
+      <p>Facts a context records for itself. It may rename or reshape them freely.</p>
+    </div>
+    <div>
+      <p class="slide-big is-lg">Integration</p>
+      <p>Facts published for other contexts: a contract. Versioned, changed carefully (Principle 7).</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Extended session only. Not every event leaves its context.
+    - **Example:** <Ev id="NavigationWarningRaised" /> is published; Visualization and Incident Management consume it.
+    - **Why it matters to you:** changing an integration event is a cross-team change. Plan it like an API change.
+    - **Transition:** "Consistency and time."
+  </Notes>
+</Slide>

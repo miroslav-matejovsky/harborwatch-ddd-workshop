@@ -1,0 +1,83 @@
+---
+order: 99
+section: backup
+title: Backup slides
+minutes: 0
+variant: backup
+---
+import RequirementCard from '@/components/diagrams/RequirementCard.astro';
+import PatternTable from '@/components/diagrams/PatternTable.astro';
+import SubdomainContextMapping from '@/components/diagrams/SubdomainContextMapping.astro';
+import FaqAnswer from '@/components/diagrams/FaqAnswer.astro';
+
+<Slide id="backup-req-b" eyebrow="Backup" title="Requirement B">
+  <RequirementCard id="req-b" />
+  <Notes>
+    - Visual Surveillance is primary. Device Health says whether a camera is available; Device Management says what it can do. Neither decides eligibility alone.
+  </Notes>
+</Slide>
+
+<Slide id="backup-req-c" eyebrow="Backup" title="Requirement C">
+  <RequirementCard id="req-c" />
+  <Notes>
+    - Incident Management is primary. A resolved warning doesn't close an incident; the incident's closure conditions are its own.
+  </Notes>
+</Slide>
+
+<Slide id="backup-patterns" density="dense" eyebrow="Backup" title="Context-map patterns">
+  <PatternTable compact />
+  <Notes>
+    - Customer–Supplier and Conformist are the two POs feel most. The full candidate map is on /contexts.
+  </Notes>
+</Slide>
+
+<Slide id="backup-subdomain-mapping" density="dense" eyebrow="Backup" title="Subdomains ↔ contexts">
+  <SubdomainContextMapping />
+  <Notes>
+    - Subdomains are the problem; contexts are the solution. One subdomain can need several contexts.
+  </Notes>
+</Slide>
+
+<Slide id="backup-internal-integration" eyebrow="Backup" title="Internal vs. integration events">
+  <Columns>
+    <div>
+      <p class="slide-big is-lg">Internal</p>
+      <p>Facts a context records for itself. It may rename or reshape them freely.</p>
+    </div>
+    <div>
+      <p class="slide-big is-lg">Integration</p>
+      <p>Facts published for other contexts: a contract. Versioned, changed carefully (Principle 7).</p>
+    </div>
+  </Columns>
+  <Notes>
+    - <Ev id="NavigationWarningRaised" /> is an integration event; consumers depend on its shape.
+  </Notes>
+</Slide>
+
+<Slide id="backup-faq-microservice" eyebrow="Backup · FAQ" title="Contexts and microservices" layout="statement">
+  <FaqAnswer id="microservice" />
+  <Notes>
+    - Principle 9: deployment boundaries are a separate decision.
+  </Notes>
+</Slide>
+
+<Slide id="backup-faq-slow" eyebrow="Backup · FAQ" title="Will this slow us down?" layout="statement">
+  <FaqAnswer id="slow-down" />
+  <Notes>
+    - Light touch in generic and supporting areas; invest in the core.
+  </Notes>
+</Slide>
+
+<Slide id="backup-faq-eventual" eyebrow="Backup · FAQ" title="Is eventual consistency safe?" layout="statement">
+  <FaqAnswer id="eventual-safe" />
+  <Notes>
+    - Hidden staleness is unsafe; explicit, bounded staleness is a business decision (§12).
+  </Notes>
+</Slide>
+
+<Slide id="backup-faq-wrong" eyebrow="Backup · FAQ" title="What if we get the boundaries wrong?" layout="statement">
+  <FaqAnswer id="wrong-boundaries" />
+  <Notes>
+    - Principle 11: boundaries are validated against changing requirements.
+  </Notes>
+</Slide>

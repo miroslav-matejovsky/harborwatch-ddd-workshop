@@ -1,0 +1,29 @@
+---
+title: Entities
+order: 5
+oneSentence: Something the business tracks as "the same thing" over time, defined by its identity rather than its current attributes.
+plain: A thing with an identity that lasts.
+whyItMatters:
+  - Deciding what counts as "the same" is a business decision with no technical answer.
+  - Identity rules affect history, traceability, reporting and duplicate handling.
+  - Questions like "Is a reacquired track the same track?" go to POs and domain experts.
+analogy: A ship keeps its permanent identification number through repainting, renaming, re-flagging and changes of owner. The business still treats it as the same ship.
+misconceptions:
+  - myth: An entity is a database row.
+    reality: It is a modeling concept about identity and lifecycle.
+  - myth: Same attributes means the same thing.
+    reality: Two tracks at the same position are still two tracks, for example two vessels side by side.
+  - myth: One identifier should work across all contexts.
+    reality: Each context has its own identity scheme; correlation between them is explicit.
+  - myth: Identity is a technical detail.
+    reality: When something counts as the same is a business rule.
+prompts:
+  - Where in our product do duplicates cause problems today?
+  - When should a lost track become a new track?
+  - Which identifiers do operators actually use when they talk to each other?
+takeaway: An entity is defined by who it is, not by what it currently looks like. Deciding when something is "the same" is a business rule.
+timing: { sixty: About 2 minutes, ninety: About 5 minutes }
+sources: ['6', '7', '8', '10.1', '10.5', '6.11']
+---
+
+Track **T-204** changes its estimated position, speed and quality on every update; the identity T-204 stays. *Northern Star* has a registry identifier, a track identifier, a monitoring reference, a visual subject reference, a communication party reference and an incident participant reference. These are **not the same identity**; they are linked through explicit references.

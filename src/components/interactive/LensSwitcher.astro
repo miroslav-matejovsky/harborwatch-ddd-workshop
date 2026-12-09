@@ -1,0 +1,38 @@
+---
+/** MDX/page wrapper for the lens switcher (inventory #3). */
+import LensSwitcherIsland from '@/components/islands/LensSwitcher.svelte';
+import { castDisplays } from '@/lib/content/data';
+import { vesselContexts } from './islandData';
+
+interface Props {
+  presenter?: boolean;
+  sceneKey?: string;
+  initial?: string;
+  size?: 'deck' | 'page';
+}
+const { presenter = false, sceneKey, initial, size = 'page' } = Astro.props;
+const contexts = await vesselContexts();
+const identifiers = await castDisplays();
+---
+
+<div class="island-frame" data-island="lens-switcher">
+  <LensSwitcherIsland
+    client:visible
+    {contexts}
+    {identifiers}
+    vesselName={identifiers['northern-star']!}
+    {presenter}
+    {sceneKey}
+    {initial}
+    {size}
+  />
+  <noscript>
+    <ul>
+      {contexts.map((c) => (
+        <li>
+          {c.name}: {c.label}
+        </li>
+      ))}
+    </ul>
+  </noscript>
+</div>

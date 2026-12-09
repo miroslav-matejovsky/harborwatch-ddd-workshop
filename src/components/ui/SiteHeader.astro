@@ -1,0 +1,109 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { routeUrl, type Route } from '@/lib/content/links';
+
+interface Props {
+  current?: string | undefined;
+}
+
+const { current } = Astro.props;
+const items: { route: Route; label: string }[] = [
+  { route: '/story', label: 'Story' },
+  { route: '/deck', label: 'Deck' },
+  { route: '/glossary', label: 'Glossary' },
+  { route: '/contexts', label: 'Contexts' },
+  { route: '/event-storming', label: 'Event Storming' },
+  { route: '/cheat-sheet', label: 'Cheat sheet' },
+];
+---
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href={routeUrl('/')}>
+      <Icon name="ship" size="1.5em" />
+      <span>
+        <strong>HarborWatch</strong> <span class="sub">One world, many models</span>
+      </span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a href={routeUrl(item.route)} aria-current={current === item.route ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--color-line);
+    background: color-mix(in oklab, var(--color-paper) 92%, white);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(6px);
+  }
+  /* On phones the nav wraps to several rows: let the header scroll away instead of covering the page. */
+  @media (max-width: 40rem) {
+    .site-header {
+      position: static;
+    }
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    width: min(100% - 2rem, 90rem);
+    margin-inline: auto;
+    padding: 0.65rem 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--color-ink);
+    text-decoration: none;
+    margin-right: auto;
+  }
+  .brand .sub {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin-left: 0.25rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  nav a:hover {
+    background: var(--color-sunken);
+  }
+  nav a[aria-current='page'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  @media (max-width: 40rem) {
+    .brand .sub {
+      display: none;
+    }
+  }
+</style>

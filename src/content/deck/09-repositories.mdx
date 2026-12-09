@@ -1,0 +1,18 @@
+---
+order: 9
+section: repositories
+title: Repositories
+minutes: 1
+variant: '60'
+---
+import RecordsOffice from '@/components/diagrams/RecordsOffice.astro';
+
+<Slide id="repositories" eyebrow="Repositories" title="The records office" layout="diagram">
+  <RecordsOffice />
+  <Notes>
+    - A repository is where the model fetches a whole aggregate by its identity, and puts it back. Like a records office: you ask for folder <Id ref="inc-0042" />, you get the whole folder.
+    - The model doesn't care how or where it's stored.
+    - **Why it matters to you:** your decisions are what must be findable, how long it is kept, and what can never be changed (audit, §5.9).
+    - **Transition:** "Aggregates change. When they do, the rest of the platform needs to hear about it."
+  </Notes>
+</Slide>

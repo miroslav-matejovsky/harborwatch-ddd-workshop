@@ -1,0 +1,16 @@
+---
+/** Story Act III: one acknowledgment lands, the second bounces. */
+import AckDemoIsland from '@/components/islands/AckDemo.svelte';
+import { scenarioNames } from './islandData';
+
+const names = await scenarioNames();
+---
+
+<div class="island-frame" data-island="ack-demo">
+  <AckDemoIsland client:visible {names} />
+  <noscript>
+    <p>
+      Operator A acknowledges {names.warning}: accepted. Operator B, one second later: refused, already acknowledged.
+    </p>
+  </noscript>
+</div>

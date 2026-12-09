@@ -1,0 +1,268 @@
+---
+/**
+ * The Port Vellmar Event Storming board (plan step 15). Every sticky comes from the collections; positions come
+ * from src/content/data/board.yaml. The controller sets `data-board-step` (1–8) and `data-disruption`; CSS moves
+ * and reveals the same stickies (step 1 scatters the events, step 2 orders them on the timeline).
+ */
+import StickyNote, { type StickyKind } from '@/components/stickies/StickyNote.astro';
+import { index, list } from '@/lib/content/data';
+import { hotspotUrl } from '@/lib/content/links';
+
+const items = await list('board');
+const [events, commands, roles, policies, hotspots, contexts] = await Promise.all([
+  index('events'),
+  index('commands'),
+  index('roles'),
+  index('policies'),
+  index('hotspots'),
+  index('contexts'),
+]);
+
+// Deterministic "unordered" positions for step 1, so the scatter is the same on every build.
+const hash = (s: string) => [...s].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+const COLS = Math.max(...items.map((i) => i.data.col + i.data.span));
+const ROWS = Math.max(...items.map((i) => i.data.row + i.data.rows));
+
+// Step 1 scatter: events in a shuffled order, spread over the board with a little jitter.
+const eventIds = items
+  .filter((i) => i.data.kind === 'event' && !i.data.disruption)
+  .map((i) => i.id)
+  .sort((a, b) => hash(a) - hash(b));
+const scatterOf = (id: string) => {
+  const k = eventIds.indexOf(id);
+  if (k < 0) return undefined;
+  return { col: ((k * 7) % COLS) + ((hash(id) % 5) - 2) / 10, row: 0.2 + (k % 4) * 1.3 + ((hash(id) >> 3) % 5) / 10 };
+};
+
+const stickies = items.map((item) => {
+  const d = item.data;
+  let label = d.label ?? d.ref ?? item.id;
+  let sub: string | undefined;
+  let family: string | undefined;
+  let href: string | undefined;
+  if (d.kind === 'event' && d.ref) {
+    const e = events.get(d.ref);
+    const c = e ? contexts.get(e.data.context.id) : undefined;
+    sub = c?.data.name;
+    family = c?.data.family;
+  } else if (d.kind === 'command' && d.ref) {
+    label = d.ref;
+    sub = commands.get(d.ref)?.data.text;
+  } else if (d.kind === 'actor' && d.ref) {
+    label = roles.get(d.ref)?.data.name ?? d.ref;
+  } else if (d.kind === 'policy' && d.ref) {
+    label = policies.get(d.ref)?.data.text ?? d.ref;
+  } else if (d.kind === 'hotspot' && d.ref) {
+    const h = hotspots.get(d.ref);
+    label = h ? `#${h.data.number} ${h.data.question}` : d.ref;
+    href = h ? hotspotUrl(h.data.number) : undefined;
+  } else if (d.kind === 'boundary' && d.context) {
+    const c = contexts.get(d.context.id);
+    label = c?.data.name ?? d.context.id;
+    family = c?.data.family;
+  }
+  const scatter = d.scatter ?? scatterOf(item.id) ?? { col: d.col, row: d.row };
+  return { id: item.id, ...d, label, sub, family, href, scatter };
+});
+---
+
+<div class="board-wrap" data-board-wrap>
+  <div class="board-tools">
+    <button type="button" data-board-fit aria-pressed="false">
+      Fit the board to the screen
+    </button>
+    <label class="switch">
+      <input type="checkbox" data-disruption-toggle />
+      Show the disruptions (camera fault, lost track, area expiry…)
+    </label>
+  </div>
+  {/* A scrollable region must be focusable so keyboard users can scroll it (axe: scrollable-region-focusable). */}
+  {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
+  <div
+    class="board-scroll"
+    tabindex="0"
+    role="region"
+    aria-label="Event Storming board (scrolls sideways)"
+    data-board-scroll
+  >
+    {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
+    <div class="board" data-board data-board-step="8" style={`--cols: ${COLS}; --rows: ${ROWS};`}>
+      <div class="lanes" aria-hidden="true">
+        <span style="--row: 0">Actors · read models</span>
+        <span style="--row: 1">Commands</span>
+        <span style="--row: 2">Events</span>
+        <span style="--row: 3">Policies</span>
+        <span style="--row: 4">Aggregates</span>
+        <span style="--row: 5">External systems</span>
+        <span style="--row: 6">Hot spots</span>
+        <span style="--row: 8" class="disruption-lane">
+          Disruptions
+        </span>
+      </div>
+      <ol class="stickies">
+        {stickies.map((s) => (
+          <li
+            class:list={['item', `kind-${s.kind}`, s.disruption && 'is-disruption']}
+            data-appear={s.step}
+            data-kind={s.kind}
+            style={`--col: ${s.col}; --row: ${s.row}; --span: ${s.span}; --rows: ${s.rows}; --scol: ${s.scatter.col}; --srow: ${s.scatter.row};`}
+          >
+            {s.kind === 'boundary' ? (
+              <div class="boundary" data-family={s.family}>
+                <span>{s.label}</span>
+              </div>
+            ) : s.href ? (
+              <a href={s.href} class="sticky-link">
+                <StickyNote kind={s.kind as StickyKind} label={s.label} sub={s.sub} family={s.family} size="sm" />
+              </a>
+            ) : (
+              <StickyNote kind={s.kind as StickyKind} label={s.label} sub={s.sub} family={s.family} size="sm" />
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</div>
+
+<style>
+  .board-wrap {
+    --cell-w: 168px;
+    --cell-h: 112px;
+    --gap: 10px;
+  }
+  .board-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+  .board-tools button {
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: var(--border-w) solid var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .board-tools button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .switch {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-weight: 650;
+  }
+  .board-scroll {
+    overflow: auto;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(var(--cell-w) - 1px),
+        var(--color-line) calc(var(--cell-w) - 1px) var(--cell-w)
+      ),
+      var(--color-sunken);
+  }
+  .board {
+    --fit: 1;
+    position: relative;
+    width: calc(var(--cols) * var(--cell-w) + 140px);
+    height: calc(var(--rows) * var(--cell-h) + 20px);
+    zoom: var(--fit);
+    padding-left: 140px;
+    box-sizing: border-box;
+  }
+  .board:not([data-disruption]) {
+    height: calc(8 * var(--cell-h) + 20px);
+  }
+  .lanes span {
+    position: absolute;
+    left: 8px;
+    top: calc(var(--row) * var(--cell-h) + 12px);
+    width: 120px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .board:not([data-disruption]) .disruption-lane {
+    display: none;
+  }
+  .stickies {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .item {
+    position: absolute;
+    left: 140px;
+    top: 10px;
+    width: calc(var(--span) * var(--cell-w) - var(--gap));
+    transform: translate(calc(var(--col) * var(--cell-w)), calc(var(--row) * var(--cell-h)));
+    transition:
+      transform var(--duration-slow) var(--ease-soft),
+      opacity var(--duration-base) var(--ease-soft);
+  }
+  .item :global(.sticky-note) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .kind-boundary {
+    height: calc(var(--rows) * var(--cell-h) - var(--gap));
+    z-index: 0;
+    pointer-events: none;
+  }
+  .boundary {
+    height: 100%;
+    margin: -6px;
+    border: 3px dashed var(--fam-border);
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--fam-surface) 35%, transparent);
+  }
+  .boundary span {
+    display: inline-block;
+    margin: -0.8rem 0 0 0.6rem;
+    padding: 0 0.4rem;
+    background: var(--color-sunken);
+    color: var(--fam-ink);
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+  .item:not(.kind-boundary) {
+    z-index: 1;
+  }
+  .sticky-link {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+  }
+  /* Step 1: the same event stickies, scattered */
+  .board[data-board-step='1'] .kind-event {
+    transform: translate(calc(var(--scol) * var(--cell-w)), calc(var(--srow) * var(--cell-h)));
+  }
+  /* Revealing by step and disruption (classes set by the controller) */
+  .item.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .board:not([data-disruption]) .is-disruption {
+    display: none;
+  }
+  .item.is-new :global(.sticky-note) {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .item {
+      transition: none;
+    }
+  }
+</style>

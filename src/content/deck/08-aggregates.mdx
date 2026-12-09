@@ -1,0 +1,54 @@
+---
+order: 8
+section: aggregates
+title: Aggregates and Invariants
+minutes: 5
+variant: '60'
+---
+import WarningStateMachine from '@/components/diagrams/WarningStateMachine.astro';
+import LifecycleGame from '@/components/interactive/LifecycleGame.astro';
+import IncidentAggregateDiagram from '@/components/diagrams/IncidentAggregateDiagram.astro';
+
+<Slide id="agg-invariants" eyebrow="Aggregates" title="Rules that must always be true" layout="compare" story="act-3-ack">
+  <Columns ratio="1fr 1.1fr">
+    <div>
+      <Big size="lg">An <strong>invariant</strong> is a business rule that must be true at all times.</Big>
+      <Reveal>
+        <p style="margin: 0.8em 0 0;">An <strong>aggregate</strong> is the small cluster that changes together to keep it true, with one guardian, its root.</p>
+      </Reveal>
+    </div>
+    <Reveal>
+      <WarningStateMachine highlight="acknowledged" />
+    </Reveal>
+  </Columns>
+  <Notes>
+    - Invariants from §10.2: a warning can be acknowledged only once; a resolved warning cannot be acknowledged again.
+    - The `NavigationWarning` aggregate guards these rules. Every change goes through it, so the rule can't be bypassed.
+    - **Example:** <Id ref="nw-5531" label /> was acknowledged at 09:15 by the maritime traffic operator.
+    - **Why it matters to you:** invariants are acceptance criteria that must hold *always*, not just in the happy path.
+    - **Transition:** "Let's try to break those rules. You predict, I click."
+  </Notes>
+</Slide>
+
+<Slide id="agg-game" eyebrow="Aggregates" title="Try to break the rules" layout="demo" story="act-3-ack">
+  <LifecycleGame presenter size="deck" />
+  <Notes>
+    - "Ask the room first" is on: each button asks a question; press again (or Reveal) to play it.
+    - Suggested run: Raise → Acknowledge (A) → Acknowledge (B) one second later. Predict: what happens to B? It **bounces**: no second event.
+    - Then: Open incident → Record outcome → Close incident. It bounces too: the incident's own record still shows the warning as active.
+    - Then: Vessel leaves area → the warning resolves → a policy records that in the incident → Close works.
+    - Open "Your decisions": these are the rules the case study leaves open. Flip one and replay.
+    - **Question to the room:** predict every outcome. Two minutes.
+    - **Transition:** "Notice how small these aggregates are."
+  </Notes>
+</Slide>
+
+<Slide id="agg-small" density="compact" eyebrow="Aggregates" title="Small boundaries, one guardian each" layout="diagram" story="act-5-references">
+  <IncidentAggregateDiagram />
+  <Notes>
+    - The Incident aggregate holds *references* to the warning and the track by identifier. It doesn't contain them.
+    - That's why closing the incident can't "look at" the warning: it only knows what its own record says, which a policy keeps up to date.
+    - **Why it matters to you:** if a rule needs two aggregates to change in the same instant, ask whether it really must, or whether "a moment later" is acceptable.
+    - **Transition:** "Where do aggregates live when nobody is looking at them?"
+  </Notes>
+</Slide>

@@ -1,0 +1,26 @@
+---
+/** MDX/page wrapper for the event timeline scrubber (inventory #5). */
+import EventTimelineIsland from '@/components/islands/EventTimeline.svelte';
+import { scenarioEvents } from '@/lib/content/data';
+import { contextLites } from './islandData';
+
+interface Props {
+  size?: 'deck' | 'page';
+}
+const { size = 'page' } = Astro.props;
+const events = await scenarioEvents();
+const contexts = await contextLites();
+---
+
+<div class="island-frame" data-island="event-timeline">
+  <EventTimelineIsland client:visible {events} {contexts} {size} />
+  <noscript>
+    <ol>
+      {events.map((e) => (
+        <li>
+          {e.time} {e.id}: {e.happened}
+        </li>
+      ))}
+    </ol>
+  </noscript>
+</div>

@@ -1,0 +1,111 @@
+---
+/** Inventory #19 (static): "what happened" vs. "what each context knows", with visible lag. */
+import FreshnessBadge from './FreshnessBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { get } from '@/lib/content/data';
+
+const lanes = await Promise.all(
+  [
+    { ctx: 'vessel-tracking', knows: 'T-204 estimated outside RA-07', at: '09:31:05', lag: 5 },
+    { ctx: 'navigation-safety', knows: 'NavigationWarningResolved', at: '09:31:07', lag: 7 },
+    { ctx: 'operational-visualization', knows: 'Warning shown as resolved', at: '09:31:09', lag: 9 },
+    { ctx: 'incident-management', knows: 'Related warning resolved (own record)', at: '09:31:40', lag: 40 },
+  ].map(async (l) => ({ ...l, context: await get('contexts', l.ctx) })),
+);
+---
+
+<figure class="lanes">
+  <div class="lane truth">
+    <span class="who">
+      <Icon name="ship" /> What happened
+    </span>
+    <span class="fact">
+      <code>09:31:00</code> <em>Northern Star</em> leaves RA-07
+    </span>
+  </div>
+  {lanes.map((l) => (
+    <div class="lane" data-family={l.context.data.family} style={`--lag: ${Math.min(l.lag, 40) / 40}`}>
+      <span class="who">
+        <Icon name={l.context.data.icon} /> {l.context.data.name} knows
+      </span>
+      <span class="fact">
+        <span class="lag" aria-hidden="true" />
+        <code>{l.at}</code> {l.knows}
+      </span>
+      <FreshnessBadge seconds={l.lag} />
+    </div>
+  ))}
+  <figcaption>
+    Across contexts, information takes time to arrive. Each context learns the same fact a little later; the business
+    decides how late is acceptable.
+  </figcaption>
+</figure>
+
+<style>
+  .lanes {
+    margin: 0;
+    display: grid;
+    gap: 0.45em;
+    container-type: inline-size;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: 15em 1fr auto;
+    align-items: center;
+    gap: 0.8em;
+    padding: 0.4em 0.7em;
+    border-radius: 0.5em;
+    background: var(--fam-surface, var(--color-sunken));
+    color: var(--fam-ink, var(--color-ink));
+    border-left: 0.4em solid var(--fam-border, var(--color-ink));
+  }
+  .truth {
+    grid-template-columns: 15em 1fr;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-left-color: var(--color-ink);
+  }
+  .who {
+    font-weight: 750;
+    font-size: 0.88em;
+  }
+  .fact {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-width: 0;
+  }
+  .lag {
+    display: inline-block;
+    width: calc(var(--lag) * 8em);
+    min-width: 0.4em;
+    height: 0.3em;
+    border-radius: 999px;
+    background: repeating-linear-gradient(90deg, currentColor 0 0.4em, transparent 0.4em 0.7em);
+    opacity: 0.6;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  figcaption {
+    color: var(--color-muted);
+    font-size: 0.9em;
+  }
+  /* Narrow columns (phones, the story column): the context name goes on its own line. */
+  @container (max-width: 40rem) {
+    .lane {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.2em 0.8em;
+    }
+    .truth {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .who {
+      grid-column: 1 / -1;
+    }
+    .fact {
+      flex-wrap: wrap;
+    }
+  }
+</style>

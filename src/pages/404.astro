@@ -1,0 +1,32 @@
+---
+/** Not found: point back to the ways in. */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { routeUrl } from '@/lib/content/links';
+---
+
+<ReferenceLayout title="Not found" description="This page does not exist.">
+  <h1 class="title">Lost at sea</h1>
+  <p>This page doesn't exist. Like a lost track, it may come back, or it may be a new one entirely.</p>
+  <p class="actions">
+    <LinkButton href={routeUrl('/')} variant="primary" icon="ship">
+      Back to the harbor
+    </LinkButton>
+    <LinkButton href={routeUrl('/glossary')} icon="search">
+      Glossary
+    </LinkButton>
+  </p>
+</ReferenceLayout>
+
+<style>
+  .title {
+    margin: 2rem 0 0.5rem;
+    font-size: 2.6rem;
+    font-weight: 800;
+  }
+  .actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+</style>

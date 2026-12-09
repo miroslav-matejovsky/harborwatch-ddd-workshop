@@ -1,0 +1,50 @@
+---
+interface Props {
+  tone?: 'neutral' | 'core' | 'ok' | 'bounce' | 'decision' | 'hypothesis';
+  class?: string;
+}
+const { tone = 'neutral', class: className } = Astro.props;
+---
+
+<span class:list={['badge', `is-${tone}`, className]}>
+  <slot />
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0.05em 0.5em;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .is-neutral {
+    color: var(--color-muted);
+  }
+  .is-core {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .is-ok {
+    color: var(--color-ok);
+  }
+  .is-bounce {
+    color: var(--color-bounce);
+  }
+  .is-decision {
+    background: var(--color-sticky-hotspot);
+    border-color: var(--color-sticky-ink);
+    color: var(--color-sticky-ink);
+  }
+  .is-hypothesis {
+    border-style: dashed;
+    color: var(--color-ink);
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+/**
+ * One story step (plan step 13). `scene` lists only what changes from the previous step
+ * (`layers: area equipment; x: 300; y: 330; label: Track T-204; context: vessel-tracking; rail: s3-tracking`);
+ * the controller merges the steps up to the active one, so hash loads and going backwards land on the same frame.
+ */
+import { get } from '@/lib/content/data';
+import { conceptUrl } from '@/lib/content/links';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  id: string;
+  scene?: string;
+  /** Time on the scenario clock, shown as the step's eyebrow. */
+  time?: string;
+  title?: string;
+  /** Concept spotlight: links to the concept card in the glossary. */
+  concept?: string;
+  wide?: boolean;
+}
+const { id, scene, time, title, concept, wide = false } = Astro.props;
+const conceptEntry = concept ? await get('concepts', concept) : undefined;
+---
+
+<section
+  class:list={['story-step', wide && 'is-wide']}
+  data-step
+  id={id}
+  data-scene={scene}
+  aria-labelledby={title ? `${id}-title` : undefined}
+>
+  <div class="step-card">
+    {time && (
+      <p class="step-time">
+        <Icon name="clock" /> {time}
+      </p>
+    )}
+    {title && (
+      <h3 class="step-title" id={`${id}-title`}>
+        {title}
+      </h3>
+    )}
+    <div class="step-body">
+      <slot />
+    </div>
+    {conceptEntry && (
+      <p class="step-concept">
+        <Icon name="lightbulb" /> Concept: <a href={conceptUrl(conceptEntry.id)}>{conceptEntry.data.title}</a>
+      </p>
+    )}
+  </div>
+</section>

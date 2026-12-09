@@ -1,0 +1,56 @@
+---
+order: 3
+section: language
+title: Ubiquitous Language
+minutes: 6
+variant: '60'
+---
+import SameWordExplorer from '@/components/interactive/SameWordExplorer.astro';
+import IsNotList from '@/components/diagrams/IsNotList.astro';
+
+<Slide id="ul-same-word" density="compact" layout="demo" eyebrow="Ubiquitous Language" title="Same word, different meanings" story="act-2-observation">
+  <SameWordExplorer only={['observation', 'resolved']} size="deck" />
+  <Notes>
+    - Ubiquitous language: one shared, precise vocabulary that business and developers use the same way in conversations, stories, acceptance criteria and code.
+    - Click through *observation*: a sensor measurement, a visual observation, what an operator reported. Then *resolved*: a resolved warning is not a resolved incident.
+    - **Example:** <Ev id="NavigationWarningResolved" /> at 09:31 does not close <Id ref="inc-0042" />; that happens at 09:50.
+    - **Why it matters to you:** inside one context, one word means one thing. Across contexts, the same word may legitimately differ. The bug is when nobody notices.
+    - **Transition:** "Some words are so easily confused that the case study lists them explicitly."
+  </Notes>
+</Slide>
+
+<Slide id="ul-is-not" density="compact" eyebrow="Ubiquitous Language" title="What a word is not (§13)">
+  <Reveal items>
+    <IsNotList include="section-13" />
+  </Reveal>
+  <Notes>
+    - Reveal one line at a time. These distinctions come straight from §13 of the case study.
+    - The most important ones for POs: an observation is not a track; a track is not necessarily an identified vessel; a warning is not necessarily an incident.
+    - **Example:** <Id ref="t-204" /> is a track. It became linked to <Id ref="vr-1182" /> through correlation, which is a separate decision.
+    - **Why it matters to you:** "is not" sentences are cheap to write and catch misunderstandings before they reach code.
+    - **Transition:** "Here's what that looks like in a real story."
+  </Notes>
+</Slide>
+
+<Slide id="ul-before-after" eyebrow="Ubiquitous Language" title="Before and after" layout="compare">
+  <Columns>
+    <div>
+      <p class="slide-ask-label">Before</p>
+      <p style="font-size: var(--text-deck-lg); margin: 0;">“Show an alert when <mark>the ship</mark> is in <mark>the zone</mark>, and mark it <mark>resolved</mark> when it's done.”</p>
+    </div>
+    <Reveal>
+      <p class="slide-ask-label">After</p>
+      <p style="font-size: var(--text-deck-lg); margin: 0;">“Raise a <Term id="navigation-warning" text="navigation warning" /> when a <Term id="monitored-vessel" text="monitored vessel" /> is estimated inside an <Term id="active" text="active" /> <Term id="restricted-area" text="restricted area" />. Resolve it when the vessel is outside again.”</p>
+    </Reveal>
+  </Columns>
+  <Reveal>
+    <Ask>Which word in your current backlog do people interpret differently?</Ask>
+  </Reveal>
+  <Notes>
+    - Read the "before" aloud. Three words hide three questions: which ship (a track? a registered vessel?), which zone (any area, or an active restriction?), resolved by whom?
+    - Click: the "after" uses the context's terms. Each one has a definition in the glossary.
+    - **Why it matters to you:** this is a 5-minute edit to a story, and it removes days of back-and-forth.
+    - **Question to the room:** the one on the slide. Take one example if someone offers it.
+    - **Transition:** "Words only mean one thing *inside a boundary*. So what is that boundary?"
+  </Notes>
+</Slide>

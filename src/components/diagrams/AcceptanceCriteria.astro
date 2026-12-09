@@ -1,0 +1,74 @@
+---
+/** Acceptance criteria of a requirement, as Given/When/Then cards; decisions are badged (evaluation/21). */
+import Badge from '@/components/ui/Badge.astro';
+import { get } from '@/lib/content/data';
+
+interface Props {
+  id: string;
+  /** Only the criteria discussed in the 60-minute session. */
+  sixty?: boolean;
+  fragments?: boolean;
+  columns?: 1 | 2;
+}
+const { id, sixty = false, fragments = false, columns = 2 } = Astro.props;
+const req = await get('requirements', id);
+const criteria = req.data.criteria.filter((c) => !sixty || c.inSixty);
+---
+
+<ol class="criteria" style={`--cols: ${columns}`} data-fragment-items={fragments ? '' : undefined}>
+  {criteria.map((c) => (
+    <li data-fragment-item={fragments ? '' : undefined} class:list={[c.decision && 'is-decision']}>
+      <p class="t">
+        <span class="id">{c.id}</span> {c.title} {c.decision && <Badge tone="decision">PO decision</Badge>}
+      </p>
+      <p>
+        <strong>Given</strong> {c.given}
+      </p>
+      <p>
+        <strong>When</strong> {c.when}
+      </p>
+      <p>
+        <strong>Then</strong> {c.then}
+      </p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .criteria {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.6em;
+  }
+  li {
+    padding: 0.5em 0.8em;
+    border: var(--border-w) solid var(--color-line-strong);
+    border-radius: 0.6em;
+    background: var(--color-surface);
+  }
+  li.is-decision {
+    border-style: dashed;
+    border-color: var(--color-ink);
+  }
+  p {
+    margin: 0.1em 0;
+    font-size: 0.82em;
+  }
+  .t {
+    font-size: 0.95em;
+    font-weight: 800;
+    margin-bottom: 0.25em;
+  }
+  .id {
+    font-family: var(--font-mono);
+    color: var(--color-accent);
+  }
+  @media (max-width: 44rem) {
+    .criteria {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

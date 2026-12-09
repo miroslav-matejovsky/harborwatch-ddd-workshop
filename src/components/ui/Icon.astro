@@ -1,0 +1,139 @@
+---
+/**
+ * One component for every icon: the thirteen context icons (evaluation/32) and the UI icons.
+ * Icons are decorative by default; pass `label` when an icon carries meaning on its own.
+ */
+import ArrowLeft from '@/assets/icons/arrow-left.svg';
+import ArrowRight from '@/assets/icons/arrow-right.svg';
+import Ban from '@/assets/icons/ban.svg';
+import BookOpen from '@/assets/icons/book-open.svg';
+import Cctv from '@/assets/icons/cctv.svg';
+import Check from '@/assets/icons/check.svg';
+import ChevronLeft from '@/assets/icons/chevron-left.svg';
+import ChevronRight from '@/assets/icons/chevron-right.svg';
+import CircleCheck from '@/assets/icons/circle-check-big.svg';
+import CircleHelp from '@/assets/icons/circle-help.svg';
+import Clock from '@/assets/icons/clock.svg';
+import Eye from '@/assets/icons/eye.svg';
+import FolderOpen from '@/assets/icons/folder-open.svg';
+import HeartPulse from '@/assets/icons/heart-pulse.svg';
+import Hourglass from '@/assets/icons/hourglass.svg';
+import KeyRound from '@/assets/icons/key-round.svg';
+import Keyboard from '@/assets/icons/keyboard.svg';
+import LandPlot from '@/assets/icons/land-plot.svg';
+import Layers from '@/assets/icons/layers.svg';
+import Lightbulb from '@/assets/icons/lightbulb.svg';
+import Link2 from '@/assets/icons/link-2.svg';
+import List from '@/assets/icons/list.svg';
+import MapIcon from '@/assets/icons/map.svg';
+import Maximize from '@/assets/icons/maximize.svg';
+import MessageQuestion from '@/assets/icons/message-circle-question.svg';
+import Monitor from '@/assets/icons/monitor.svg';
+import Pause from '@/assets/icons/pause.svg';
+import Play from '@/assets/icons/play.svg';
+import Presentation from '@/assets/icons/presentation.svg';
+import Printer from '@/assets/icons/printer.svg';
+import Quote from '@/assets/icons/quote.svg';
+import Radar from '@/assets/icons/radar.svg';
+import Radio from '@/assets/icons/radio.svg';
+import RotateCcw from '@/assets/icons/rotate-ccw.svg';
+import ScrollText from '@/assets/icons/scroll-text.svg';
+import Search from '@/assets/icons/search.svg';
+import ShieldAlert from '@/assets/icons/shield-alert.svg';
+import Ship from '@/assets/icons/ship.svg';
+import Stamp from '@/assets/icons/stamp.svg';
+import StickyNote from '@/assets/icons/sticky-note.svg';
+import Sun from '@/assets/icons/sun.svg';
+import Timer from '@/assets/icons/timer.svg';
+import TriangleAlert from '@/assets/icons/triangle-alert.svg';
+import Users from '@/assets/icons/users.svg';
+import Waypoints from '@/assets/icons/waypoints.svg';
+import Wrench from '@/assets/icons/wrench.svg';
+import X from '@/assets/icons/x.svg';
+
+const icons = {
+  // context icons (names used in the contexts collection)
+  ledger: BookOpen,
+  radar: Radar,
+  trail: Waypoints,
+  shield: ShieldAlert,
+  camera: Cctv,
+  radio: Radio,
+  folder: FolderOpen,
+  layers: Layers,
+  wrench: Wrench,
+  heartbeat: HeartPulse,
+  polygon: LandPlot,
+  key: KeyRound,
+  stamp: Stamp,
+  // UI icons
+  ship: Ship,
+  clock: Clock,
+  eye: Eye,
+  'arrow-left': ArrowLeft,
+  'arrow-right': ArrowRight,
+  check: Check,
+  x: X,
+  help: CircleHelp,
+  sun: Sun,
+  monitor: Monitor,
+  presentation: Presentation,
+  list: List,
+  maximize: Maximize,
+  keyboard: Keyboard,
+  reset: RotateCcw,
+  question: MessageQuestion,
+  alert: TriangleAlert,
+  lightbulb: Lightbulb,
+  quote: Quote,
+  users: Users,
+  map: MapIcon,
+  sticky: StickyNote,
+  story: ScrollText,
+  play: Play,
+  pause: Pause,
+  timer: Timer,
+  'chevron-left': ChevronLeft,
+  'chevron-right': ChevronRight,
+  search: Search,
+  printer: Printer,
+  link: Link2,
+  ban: Ban,
+  'check-circle': CircleCheck,
+  hourglass: Hourglass,
+} as const;
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  size?: number | string;
+  label?: string;
+  class?: string;
+  strokeWidth?: number;
+}
+
+const { name, size = '1.25em', label, class: className, strokeWidth } = Astro.props;
+const Svg = icons[name];
+---
+
+{label ? (
+  <Svg
+    width={size}
+    height={size}
+    class:list={['hw-icon', className]}
+    role="img"
+    aria-label={label}
+    stroke-width={strokeWidth}
+  />
+) : (
+  <Svg width={size} height={size} class:list={['hw-icon', className]} aria-hidden="true" stroke-width={strokeWidth} />
+)}
+
+<style>
+  .hw-icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: -0.18em;
+  }
+</style>

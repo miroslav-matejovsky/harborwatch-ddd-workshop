@@ -1,0 +1,47 @@
+# Commands: requests that may be refused. Ids keep the PascalCase business name.
+- id: PublishRestrictedArea
+  context: geographic-area-management
+  actor: harbor-coordinator
+  text: Publish a restricted area with its boundary, classification and validity period.
+  emits: [RestrictedAreaPublished]
+  refusedWhen: The boundary is not a valid closed area, or the validity period ends before it starts.
+- id: AcknowledgeNavigationWarning
+  context: navigation-safety
+  actor: maritime-traffic-operator
+  text: Explicitly recognize a navigation warning.
+  emits: [NavigationWarningAcknowledged]
+  refusedWhen: The warning has already been acknowledged. The second request changes nothing and emits no event.
+- id: RequestVisualObservation
+  context: visual-surveillance
+  actor: surveillance-operator
+  text: Ask to look at a subject through an eligible camera.
+  emits: [VisualObservationRequested]
+  refusedWhen: No camera is available, authorized and capable for the requested operation.
+- id: StartCommunicationSession
+  context: communications
+  actor: communications-operator
+  text: Open a communication session with a party.
+  emits: [CommunicationSessionStarted]
+  refusedWhen: The endpoint is unavailable or the party is not authorized.
+- id: OpenIncident
+  context: incident-management
+  actor: harbor-coordinator
+  text: Turn a situation into a formally managed incident.
+  emits: [IncidentOpened]
+  refusedWhen: The requester may not open incidents (an incident policy, using roles from Identity & Access).
+- id: AssignIncident
+  context: incident-management
+  actor: harbor-coordinator
+  text: Give responsibility for the incident to someone.
+  emits: [IncidentAssigned]
+- id: ResolveIncident
+  context: incident-management
+  actor: harbor-coordinator
+  text: Record the operational outcome of the incident.
+  emits: [IncidentResolved]
+- id: CloseIncident
+  context: incident-management
+  actor: harbor-coordinator
+  text: Close the incident.
+  emits: [IncidentClosed]
+  refusedWhen: The closure conditions are not satisfied.

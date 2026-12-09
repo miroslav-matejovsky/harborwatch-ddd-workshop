@@ -1,0 +1,48 @@
+---
+/** A context is always shown with its color family, its icon and its name: never color alone. */
+import Icon from './Icon.astro';
+import { get } from '@/lib/content/data';
+import { contextUrl } from '@/lib/content/links';
+
+interface Props {
+  id: string;
+  size?: 'sm' | 'md' | 'lg';
+  link?: boolean;
+}
+
+const { id, size = 'md', link = false } = Astro.props;
+const ctx = await get('contexts', id);
+const Tag = link ? 'a' : 'span';
+---
+
+<Tag class:list={['ctx-chip', `is-${size}`]} data-family={ctx.data.family} href={link ? contextUrl(id) : undefined}>
+  <Icon name={ctx.data.icon} />
+  <span>{ctx.data.name}</span>
+</Tag>
+
+<style>
+  .ctx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.08em 0.55em 0.08em 0.4em;
+    border: var(--border-w) solid var(--fam-border);
+    border-left-width: 0.4em;
+    border-radius: 0.45em;
+    background: var(--fam-surface);
+    color: var(--fam-ink);
+    font-weight: 650;
+    line-height: 1.35;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  a.ctx-chip:hover {
+    text-decoration: underline;
+  }
+  .is-sm {
+    font-size: 0.85em;
+  }
+  .is-lg {
+    font-size: 1.15em;
+  }
+</style>

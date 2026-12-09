@@ -1,0 +1,111 @@
+---
+/**
+ * Information age: "12 s ago", turning amber and then red past a threshold. Color is backed by an icon and text.
+ * With `tick`, a small script counts it up while the badge is visible (counting is information, not motion).
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  seconds: number;
+  amberAfter?: number;
+  redAfter?: number;
+  tick?: boolean;
+}
+const { seconds, amberAfter = 15, redAfter = 30, tick = false } = Astro.props;
+const level = seconds >= redAfter ? 'stale' : seconds >= amberAfter ? 'amber' : 'fresh';
+const word = { fresh: 'fresh', amber: 'ageing', stale: 'stale' }[level];
+---
+
+<span
+  class:list={['fresh', `is-${level}`]}
+  data-freshness={tick ? String(seconds) : undefined}
+  data-amber={amberAfter}
+  data-red={redAfter}
+>
+  <span class="i i-fresh">
+    <Icon name="clock" />
+  </span>
+  <span class="i i-amber">
+    <Icon name="hourglass" />
+  </span>
+  <span class="i i-stale">
+    <Icon name="alert" />
+  </span>
+  <span class="age">{seconds} s ago</span>
+  <span class="word">{word}</span>
+</span>
+
+<style>
+  .fresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.05em 0.55em;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    background: var(--color-surface);
+    font-size: 0.82em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .age {
+    font-family: var(--font-mono);
+  }
+  .word {
+    text-transform: uppercase;
+    font-size: 0.8em;
+    letter-spacing: 0.05em;
+  }
+  .i {
+    display: none;
+  }
+  .is-fresh .i-fresh,
+  .is-amber .i-amber,
+  .is-stale .i-stale {
+    display: inline-flex;
+  }
+  .is-fresh {
+    color: var(--color-fresh);
+  }
+  .is-amber {
+    color: var(--color-amber);
+  }
+  .is-stale {
+    color: var(--color-stale);
+  }
+</style>
+
+<script>
+  const words = { fresh: 'fresh', amber: 'ageing', stale: 'stale' } as const;
+  function start(el: HTMLElement) {
+    let seconds = Number(el.dataset['freshness'] ?? 0);
+    const amber = Number(el.dataset['amber'] ?? 15);
+    const red = Number(el.dataset['red'] ?? 30);
+    const age = el.querySelector('.age');
+    const word = el.querySelector('.word');
+    const render = () => {
+      const level = seconds >= red ? 'stale' : seconds >= amber ? 'amber' : 'fresh';
+      el.classList.remove('is-fresh', 'is-amber', 'is-stale');
+      el.classList.add(`is-${level}`);
+      if (age) age.textContent = `${seconds} s ago`;
+      if (word) word.textContent = words[level];
+    };
+    let timer: number | undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && timer === undefined) {
+        seconds = Number(el.dataset['freshness'] ?? 0);
+        render();
+        timer = window.setInterval(() => {
+          seconds += 1;
+          render();
+          if (seconds >= red + 30) window.clearInterval(timer);
+        }, 1000);
+      } else if (!entry?.isIntersecting && timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    });
+    io.observe(el);
+  }
+  document.querySelectorAll<HTMLElement>('[data-freshness]').forEach(start);
+</script>

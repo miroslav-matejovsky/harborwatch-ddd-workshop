@@ -1,0 +1,30 @@
+---
+title: Consistency & Time
+order: 10
+oneSentence: Inside an aggregate, rules hold instantly. Across contexts, information takes time to arrive, so the business must decide how old is too old and what happens when information is late, duplicated, out of order or missing.
+plain: Consistent shortly afterwards, not instantly, and we decide how long "shortly" may be.
+whyItMatters:
+  - '§12: "The business must define acceptable information age, uncertainty handling, and behavior during partial failures."'
+  - These are product decisions with safety implications, not technical details that engineers settle on their own.
+analogy: A position report plotted on the board. By the time it is written up, the ship has moved on. Experienced operators note when the report was received.
+misconceptions:
+  - myth: Eventual consistency means unreliable.
+    reality: It is explicit and bounded, and we define how "eventual" it may be.
+  - myth: Just do everything in one step across all contexts.
+    reality: That couples everything, breaks down under failures, and works against independent evolution (§2.6).
+  - myth: The engineers will handle it.
+    reality: Engineers implement it, but the business defines the acceptable behavior (§12).
+  - myth: Showing the information's age confuses operators.
+    reality: Hiding staleness is the dangerous option.
+prompts:
+  - For each type of information on the operator's screen, how old is too old?
+  - When the sensor fails, what should the operator see?
+  - Is a warning based on a stale position better or worse than no warning at all?
+takeaway: Across contexts, information takes time to arrive. How old is too old, and what happens then, is a business decision that you must make explicitly.
+timing: { sixty: About 3 minutes, ninety: About 8 minutes }
+sources: ['12', '2.6', '6.3', '6.10', '9', '10']
+---
+
+> *"For safety-relevant information, the platform must not silently assume that delayed information is current."* (§12)
+
+Every safety-relevant item on screen should show **its age and its source**. Staleness should be visible, never hidden.

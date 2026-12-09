@@ -1,0 +1,31 @@
+---
+title: Subdomains
+order: 3
+oneSentence: Subdomains divide the business problem into areas. Classifying each as core, supporting or generic shows where to invest to differentiate, and where "good enough" or buying is the right choice.
+plain: Which parts of the product deserve our best effort.
+whyItMatters:
+  - Capability prioritization is explicitly a PO activity (§14).
+  - It shapes roadmap investment and frames make-or-buy conversations.
+  - 'It helps POs push back on custom requests in generic areas: "Is customizing our login worth it?"'
+analogy: A harbor authority keeps pilots and the vessel traffic service in-house (core), contracts out dredging (supporting) and buys payroll software (generic).
+misconceptions:
+  - myth: Core means the most technically complex.
+    reality: Core means strategically differentiating. It is a business judgment.
+  - myth: Generic means low quality is acceptable.
+    reality: Generic means don't build it yourself, not don't care.
+  - myth: The classification is decided once.
+    reality: It changes as the strategy and the market change.
+  - myth: Supporting areas don't need modeling.
+    reality: They need enough modeling, just not the deepest.
+prompts:
+  - If a competitor offered better tracking, would customers switch? So is Tracking core?
+  - Which supporting area might we be over-investing in?
+  - Which contexts deliver the "Maritime Awareness" core?
+takeaway: Not every part of the product deserves the same investment. The core is where we win, supporting areas must work, and generic ones we buy. That is a business decision.
+timing: { sixty: About 3 minutes, ninety: About 8 minutes }
+sources: ['5', '6', '2.5', '14', '18']
+---
+
+**Problem space vs. solution space.** Subdomains describe the business problem (§5); bounded contexts describe the models we build (§6). They often line up, but not always: Infrastructure Management is served by two contexts, and Vessel Registry and Geographic Area Management are not named subdomains at all. That is normal.
+
+**Generic does not mean unimportant.** Audit supports operational traceability and may be legally required. It is generic because it doesn't differentiate, not because it doesn't matter.

@@ -1,0 +1,86 @@
+---
+/** Inventory #24 (static): a requirement with the words that hide decisions highlighted. */
+import { get } from '@/lib/content/data';
+
+interface Props {
+  id: string;
+  /** Show the hidden questions under the text (static fallback of the RequirementReveal island). */
+  questions?: boolean;
+  /** Reveal the questions one by one in the deck. */
+  fragments?: boolean;
+}
+const { id, questions = false, fragments = false } = Astro.props;
+const req = await get('requirements', id);
+const { text, highlights } = req.data;
+
+type Part = { text: string; hl?: number };
+const parts: Part[] = [];
+const ordered = highlights
+  .map((h, i) => ({ ...h, i, at: text.indexOf(h.phrase) }))
+  .filter((h) => h.at >= 0)
+  .sort((a, b) => a.at - b.at);
+let cursor = 0;
+for (const h of ordered) {
+  if (h.at < cursor) continue;
+  parts.push({ text: text.slice(cursor, h.at) });
+  parts.push({ text: h.phrase, hl: h.i });
+  cursor = h.at + h.phrase.length;
+}
+parts.push({ text: text.slice(cursor) });
+const contexts = new Map(
+  (await Promise.all(highlights.flatMap((h) => h.contexts).map((c) => get('contexts', c.id)))).map((c) => [c.id, c]),
+);
+---
+
+<figure class="req">
+  <p class="label">{req.data.label}</p>
+  <blockquote>
+    “{parts.map((p) => (p.hl === undefined ? p.text : <mark data-highlight={p.hl}>{p.text}</mark>))}”
+  </blockquote>
+  {questions && (
+    <ol class="questions" data-fragment-items={fragments ? '' : undefined}>
+      {highlights.map((h) => (
+        <li data-fragment-item={fragments ? '' : undefined}>
+          <strong>“{h.phrase}”</strong>: {h.question}{' '}
+          <span class="owners">({h.contexts.map((c) => contexts.get(c.id)?.data.name).join(', ')})</span>
+        </li>
+      ))}
+    </ol>
+  )}
+</figure>
+
+<style>
+  .req {
+    margin: 0;
+  }
+  .label {
+    margin: 0 0 0.3em;
+    font-weight: 800;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.85em;
+  }
+  blockquote {
+    margin: 0;
+    font-size: 1.35em;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  mark {
+    background: none;
+    color: inherit;
+    border-bottom: 0.18em solid var(--color-sticky-hotspot);
+    box-shadow: inset 0 -0.45em 0 color-mix(in oklab, var(--color-sticky-hotspot) 35%, transparent);
+    padding: 0 0.08em;
+  }
+  .questions {
+    margin: 1em 0 0;
+    padding-left: 1.3em;
+    display: grid;
+    gap: 0.4em;
+  }
+  .owners {
+    color: var(--color-muted);
+  }
+</style>

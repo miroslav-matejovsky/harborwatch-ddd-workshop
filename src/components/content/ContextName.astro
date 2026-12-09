@@ -1,0 +1,11 @@
+---
+import ContextChip from '@/components/ui/ContextChip.astro';
+interface Props {
+  id: string;
+  link?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+}
+const { id, link = false, size = 'md' } = Astro.props;
+---
+
+<ContextChip id={id} link={link} size={size} />

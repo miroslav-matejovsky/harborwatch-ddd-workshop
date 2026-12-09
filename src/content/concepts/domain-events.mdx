@@ -1,0 +1,32 @@
+---
+title: Domain Events & Policies
+order: 9
+oneSentence: A domain event is a business fact, something that happened which the business cares about, named in the past tense. A policy is a "whenever… then…" rule that reacts to it.
+plain: A business fact, written down.
+whyItMatters:
+  - Events describe the business as a story made of facts; they are the most natural DDD concept for business people.
+  - Policies are how POs already express requirements.
+  - Events give traceability (§2.5).
+  - Integration events are the contracts between contexts, and deciding what they contain is cross-context coordination (§14).
+analogy: The ship's deck log, a chronological list of facts with times. Nobody edits earlier entries; a correction is written as a new entry.
+misconceptions:
+  - myth: An event is a notification or alert to a user.
+    reality: An event is a fact. Whether anyone is notified is decided by a policy.
+  - myth: Every change should be published to everyone.
+    reality: Only integration events that other contexts need are published (§9).
+  - myth: Events and commands are the same.
+    reality: Commands can be refused. Events cannot be undone, only followed by new events.
+  - myth: A wrong warning should simply be deleted.
+    reality: Record a new fact instead. How a false alarm is recorded is a PO decision.
+prompts:
+  - Read the event list aloud. Does it tell the story an operator would tell? What is missing?
+  - Which policies exist in people's heads but aren't written down anywhere?
+  - How should we record a false alarm?
+takeaway: Domain events are business facts in the past tense. They connect contexts, trigger policies and leave a record of what happened, and they are written in your language.
+timing: { sixty: About 4 minutes, ninety: About 10 minutes }
+sources: ['8', '9', '12', '16', '2.5', '14', '17']
+---
+
+**Command, event, policy.** A command (`AcknowledgeNavigationWarning`) is a request and may be refused. An event (*NavigationWarningAcknowledged*) is a fact and has already happened. A policy (*"When a relevant navigation condition is detected, evaluate whether a warning must be raised"*) reacts to events.
+
+**Internal vs. integration events.** Internal events change freely inside one context. Integration events are promises to other capabilities: stable, versioned and minimal. Prefer specific names (*IncidentAssigned*) to generic ones (*IncidentUpdated*).

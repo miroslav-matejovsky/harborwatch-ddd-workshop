@@ -1,0 +1,67 @@
+# Frozen cast (decision #11, 2026-12-09). Ids mirror the identifiers in lowercase.
+- id: northern-star
+  display: Northern Star
+  label: Northern Star
+  kind: Vessel (real world)
+  contexts: []
+  description: The real vessel. No context owns all of it; each keeps its own representation.
+- id: vr-1182
+  display: VR-1182
+  label: Registered Vessel VR-1182
+  kind: Registered Vessel
+  contexts: [vessel-registry]
+  description: Northern Star as the registry knows it, with name, type and physical characteristics.
+- id: t-204
+  display: T-204
+  label: Track T-204
+  kind: Track
+  contexts: [vessel-tracking]
+  description: The object tracking follows. Its estimated position and speed change on every update; the identity T-204 stays.
+- id: t-311
+  display: T-311
+  label: Track T-311
+  kind: Track
+  contexts: [vessel-tracking]
+  description: A track with no confirmed registered vessel identity, used for the unidentified-object question (AC4).
+- id: ra-07
+  display: RA-07
+  label: Restricted Area RA-07 "East Basin Works Zone"
+  kind: Geographic Area
+  contexts: [geographic-area-management]
+  description: A temporary restriction in the East Basin, revision 2, valid 08:00–16:00.
+- id: cs-03
+  display: CS-03
+  label: Coastal Sensor CS-03
+  kind: Sensor
+  contexts: [sensor-observation, device-management, device-health]
+  description: The coastal sensor whose observations start the story. Its observations belong to Sensor Observation; the device belongs to Device Management and Device Health.
+- id: cam-e2
+  display: CAM-E2
+  label: Camera CAM-E2
+  kind: Camera
+  contexts: [visual-surveillance, device-management, device-health]
+  description: A camera on the East Basin mast. A resource for Visual Surveillance, a device for Device Management, a health state for Device Health.
+- id: nw-5531
+  display: NW-5531
+  label: Navigation Warning NW-5531
+  kind: Navigation Warning
+  contexts: [navigation-safety]
+  description: The warning raised at 09:14 for the monitored vessel inside RA-07, severity High.
+- id: vor-118
+  display: VOR-118
+  label: Visual Observation Request VOR-118
+  kind: Visual Observation Request
+  contexts: [visual-surveillance]
+  description: The operator's request at 09:17 to look at the vessel through an eligible camera.
+- id: com-881
+  display: COM-881
+  label: Communication Session COM-881
+  kind: Communication Session
+  contexts: [communications]
+  description: The radio contact with Northern Star at 09:19.
+- id: inc-0042
+  display: INC-0042
+  label: Incident INC-0042
+  kind: Incident
+  contexts: [incident-management]
+  description: The incident opened at 09:22. It references NW-5531, VOR-118 and COM-881 by identifier and owns none of them.

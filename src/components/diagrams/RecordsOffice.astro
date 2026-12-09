@@ -1,0 +1,91 @@
+---
+/** Inventory #16: the records-office analogy for repositories, and the decisions that belong to POs. */
+import Icon from '@/components/ui/Icon.astro';
+import { display } from '@/lib/content/data';
+
+const inc = await display('inc-0042');
+---
+
+<figure class="records">
+  <div class="counter">
+    <div class="slip">
+      <span>Give me</span> <code>{inc}</code>
+    </div>
+    <div class="arrow" aria-hidden="true">
+      ⇄
+    </div>
+    <div class="folder">
+      <Icon name="folder" size="2.4em" />
+      <p>
+        <strong>The whole folder</strong>
+        <br />
+        <span>complete and consistent, never half an incident</span>
+      </p>
+    </div>
+  </div>
+  <ul class="decisions">
+    <li>
+      <Icon name="clock" /> <strong>Retention:</strong> how long are closed incidents and communication metadata kept?
+    </li>
+    <li>
+      <Icon name="shield" /> <strong>Protection:</strong> can a closed incident's record ever change? By whom?
+    </li>
+    <li>
+      <Icon name="search" /> <strong>Searches:</strong> what must operators find quickly, and how old may results be?
+    </li>
+  </ul>
+  <figcaption class="sr-only">
+    A repository is like a records office: hand in a file number, get the complete folder back. The decisions that are
+    yours: retention, protection and searches.
+  </figcaption>
+</figure>
+
+<style>
+  .records {
+    margin: 0;
+    display: grid;
+    gap: 1em;
+  }
+  .counter {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    flex-wrap: wrap;
+  }
+  .slip {
+    padding: 0.6em 0.9em;
+    border: var(--border-w) solid var(--color-ink);
+    background: var(--color-surface);
+    transform: rotate(-2deg);
+    font-weight: 700;
+  }
+  .slip code {
+    font-family: var(--font-mono);
+  }
+  .arrow {
+    font-size: 2em;
+  }
+  .folder {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.6em 0.9em;
+    border-radius: 0.6em;
+    background: var(--color-ctx-ops-surface);
+    color: var(--color-ctx-ops-ink);
+    border: var(--border-w) solid var(--color-ctx-ops-border);
+  }
+  .folder p {
+    margin: 0;
+  }
+  .folder span {
+    font-size: 0.85em;
+  }
+  .decisions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4em;
+  }
+</style>

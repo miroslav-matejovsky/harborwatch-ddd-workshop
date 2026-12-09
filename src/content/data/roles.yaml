@@ -1,0 +1,25 @@
+# Business actors (§3). Characters are referred to by role, without gendered pronouns.
+- id: maritime-traffic-operator
+  name: Maritime Traffic Operator
+  section: '3.1'
+  responsibilities: [Observe maritime traffic, Review navigation warnings, Investigate potentially unsafe situations, Request additional information, Coordinate operational responses]
+- id: surveillance-operator
+  name: Surveillance Operator
+  section: '3.2'
+  responsibilities: [Select available surveillance cameras, Request camera orientation changes, Observe vessels and harbor infrastructure, Report relevant visual observations, Identify unavailable surveillance equipment]
+- id: communications-operator
+  name: Communications Operator
+  section: '3.3'
+  responsibilities: [Select communication endpoints, Establish communication sessions, Maintain communication availability, Record relevant communication metadata, Report communication failures]
+- id: harbor-coordinator
+  name: Harbor Coordinator
+  section: '3.4'
+  responsibilities: [Review operational restrictions, Coordinate responses to incidents, Assign operational responsibilities, Monitor incident progress, Review significant operational decisions]
+- id: infrastructure-technician
+  name: Infrastructure Technician
+  section: '3.5'
+  responsibilities: [Register equipment, Configure supported device properties, Monitor device health, Investigate equipment failures, Restore equipment availability]
+- id: system-administrator
+  name: System Administrator
+  section: '3.6'
+  responsibilities: [Manage user accounts, Assign authorized roles, Configure organizational settings, Review security-related events, Maintain access-control policies]

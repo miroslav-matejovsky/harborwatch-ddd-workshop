@@ -1,0 +1,112 @@
+# The end-to-end scenario (§8), frozen times (decision #11). All times are illustrative.
+- id: s1-area
+  order: 1
+  time: '07:30'
+  title: Area definition
+  step: '1'
+  context: geographic-area-management
+  actor: harbor-coordinator
+  commands: [PublishRestrictedArea]
+  events: [RestrictedAreaPublished]
+  concepts: [value-objects, aggregates, entities]
+  spotlight: Value objects (boundary, validity period), the GeographicArea aggregate, identity across revisions.
+- id: s2-observation
+  order: 2
+  time: '09:12:05'
+  title: Sensor observation
+  step: '2'
+  context: sensor-observation
+  events: [SensorObservationAccepted]
+  concepts: [ubiquitous-language, value-objects]
+  spotlight: An observation is not a vessel; a timestamp and a quality are values.
+- id: s3-tracking
+  order: 3
+  time: '09:12:06'
+  title: Tracking
+  step: '3'
+  context: vessel-tracking
+  events: [TrackStateUpdated]
+  concepts: [entities]
+  spotlight: T-204 keeps its identity while its values change; a track can exist without an identified vessel.
+- id: s4-evaluation
+  order: 4
+  time: '09:14'
+  title: Navigation safety evaluation
+  step: '4'
+  context: navigation-safety
+  events: [NavigationWarningRaised]
+  concepts: [domain-events, aggregates]
+  spotlight: A policy reacts, the NavigationWarning aggregate is born, Monitored Vessel appears.
+- id: s5-visualization
+  order: 5
+  time: '09:14'
+  title: Operational visualization
+  step: '5'
+  context: operational-visualization
+  concepts: [bounded-contexts, consistency-and-time]
+  spotlight: Visualization composes the picture without owning the rules; every item shows its age.
+- id: s5b-acknowledgment
+  order: 6
+  time: '09:15'
+  title: Acknowledgment
+  step: added
+  added: true
+  context: navigation-safety
+  actor: maritime-traffic-operator
+  commands: [AcknowledgeNavigationWarning]
+  events: [NavigationWarningAcknowledged]
+  concepts: [aggregates]
+  spotlight: No double acknowledgment; acknowledging is not resolving.
+- id: s6-visual
+  order: 7
+  time: '09:17'
+  title: Visual observation
+  step: '6'
+  context: visual-surveillance
+  actor: surveillance-operator
+  commands: [RequestVisualObservation]
+  events: [VisualObservationRequested, VisualObservationStarted, VisualObservationRecorded]
+  concepts: [bounded-contexts, ubiquitous-language]
+  spotlight: Northern Star becomes a Visual Subject; "available" needs Device Health and authorization.
+- id: s7-communication
+  order: 8
+  time: '09:19'
+  title: Communication
+  step: '7'
+  context: communications
+  actor: communications-operator
+  commands: [StartCommunicationSession]
+  events: [CommunicationSessionStarted]
+  concepts: [bounded-contexts, aggregates]
+  spotlight: Northern Star becomes a Communication Party; the session has its own lifecycle.
+- id: s8-incident
+  order: 9
+  time: '09:22'
+  title: Incident registration
+  step: '8'
+  context: incident-management
+  actor: harbor-coordinator
+  commands: [OpenIncident, AssignIncident]
+  events: [IncidentOpened, IncidentAssigned]
+  concepts: [aggregates, context-mapping]
+  spotlight: A warning is not an incident; references across contexts by identifier.
+- id: s9a-leaves
+  order: 10
+  time: '09:31'
+  title: The vessel leaves
+  step: 9a
+  context: navigation-safety
+  events: [TrackStateUpdated, NavigationWarningResolved]
+  concepts: [aggregates, domain-events]
+  spotlight: Resolution is a business-defined transition.
+- id: s9b-closure
+  order: 11
+  time: '09:50'
+  title: Closure
+  step: 9b
+  context: incident-management
+  actor: harbor-coordinator
+  commands: [ResolveIncident, CloseIncident]
+  events: [IncidentResolved, IncidentClosed]
+  concepts: [aggregates, consistency-and-time, repositories]
+  spotlight: Resolving a warning does not close an incident; closure conditions apply.

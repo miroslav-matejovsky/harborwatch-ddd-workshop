@@ -1,0 +1,36 @@
+# "Same or new?" identity questions (evaluation/14). No right answer is revealed: the POs own the answers.
+- id: lost-track
+  order: 1
+  scenario: T-204 is lost for 3 minutes behind a container ship, then a contact reappears nearby. Same track or a new one?
+  why: Affects history, warnings already linked to T-204, and the track lifecycle (TrackLost, the reactivation rule).
+  points: [Is NW-5531 still about the same object?, How long may a track be lost before it is terminated?, Who decides, and what does the operator see in the meantime?]
+  context: vessel-tracking
+  inSixty: true
+- id: area-enlarged
+  order: 2
+  scenario: RA-07's boundary is enlarged. A new revision of the same area, or a new area?
+  why: Affects which warnings refer to which revision.
+  points: [Does NW-5531 refer to revision 2 or the new revision?, Must active warnings be re-evaluated?, What does the history of RA-07 show afterwards?]
+  context: geographic-area-management
+  inSixty: false
+- id: duplicate-incidents
+  order: 3
+  scenario: Two operators open an incident for the same situation a minute apart. Duplicates? Should they be merged?
+  why: Affects accountability and traceability.
+  points: [Who is responsible if both stay open?, What happens to the references in the second incident?, Is merging a new fact or a correction?]
+  context: incident-management
+  inSixty: false
+- id: renamed-vessel
+  order: 4
+  scenario: A vessel is renamed. Is it the same registered vessel?
+  why: Affects registry history and references.
+  points: [Which identifier do other contexts hold?, What do old incident records show?]
+  context: vessel-registry
+  inSixty: false
+- id: replaced-camera
+  order: 5
+  scenario: A camera is replaced by an identical model on the same mast. Same device or a new one?
+  why: Affects maintenance history and health records.
+  points: [Does the fault history carry over?, Do observation records refer to the mast or the device?]
+  context: device-management
+  inSixty: false

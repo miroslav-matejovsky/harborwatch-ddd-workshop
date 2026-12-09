@@ -1,0 +1,70 @@
+---
+order: 4
+section: contexts
+title: Bounded Contexts
+minutes: 8
+variant: '60'
+---
+import ContextCard from '@/components/diagrams/ContextCard.astro';
+import WhoOwnsQuiz from '@/components/interactive/WhoOwnsQuiz.astro';
+import ContextOwnershipTable from '@/components/diagrams/ContextOwnershipTable.astro';
+
+<Slide id="bc-definition" eyebrow="Bounded Contexts" title="A boundary of meaning" story="act-4-lenses">
+  <Big size="lg">A bounded context is the explicit boundary within which one model, with its language, rules and meanings, is consistent.</Big>
+  <Reveal>
+    <Columns count={3}>
+      <ContextCard id="vessel-tracking" show={['question']} />
+      <ContextCard id="navigation-safety" show={['question']} />
+      <ContextCard id="incident-management" show={['question']} />
+    </Columns>
+  </Reveal>
+  <Notes>
+    - Definition first, then three of the eleven contexts. Each answers one business question.
+    - Vessel Tracking: "where is it probably, and how sure are we?" Navigation Safety: "does this need an operator's attention?" Incident Management: "what are we doing about it, and who is responsible?"
+    - A context is a *modeling* boundary. It is not automatically a team, a service or a database (§6, Principle 9).
+    - **Why it matters to you:** naming the context in a story tells everyone which language and which rules apply.
+    - **Transition:** "Here's the most common trap with boundaries."
+  </Notes>
+</Slide>
+
+<Slide id="bc-red-vessel" eyebrow="Bounded Contexts" title="The red-vessel trap" layout="compare" story="act-3-visualization">
+  <Columns>
+    <div>
+      <p style="font-size: var(--text-deck-lg); margin: 0;">The map shows <Id ref="northern-star" /> in <strong style="color: var(--color-bounce);">red</strong>.</p>
+      <p style="margin: 0.5em 0 0;">So the map decided it's in violation… right?</p>
+    </div>
+    <Reveal>
+      <p style="font-size: var(--text-deck-lg); margin: 0;"><Ctx id="navigation-safety" /> decided. <Ctx id="operational-visualization" /> only <em>displays</em> the decision.</p>
+      <p style="margin: 0.5em 0 0;"><Quote section="17">User interfaces may compose information from multiple contexts without owning their business rules.</Quote></p>
+    </Reveal>
+  </Columns>
+  <Notes>
+    - The map is where operators *see* everything, so it's tempting to put the rules there.
+    - If the UI calculated "inside the area" itself, there would be two versions of the rule, and they would disagree at the critical moment.
+    - **Example:** <Ev id="NavigationWarningRaised" /> comes from Navigation Safety at 09:14; the map turns the vessel red because it received that event.
+    - **Why it matters to you:** when a story says "the map should show…", ask "who decides?" The answer is rarely the map.
+    - **Transition:** "Let's test this. Five quick questions."
+  </Notes>
+</Slide>
+
+<Slide id="bc-who-owns" eyebrow="Bounded Contexts" title="Who owns this?" layout="demo">
+  <WhoOwnsQuiz mode="presenter" sixty size="deck" />
+  <Notes>
+    - Five items. Read each one, let the room shout an answer, then Reveal.
+    - Don't punish wrong answers; explain the owner's reason. The interesting ones: "whether Northern Star is violating RA-07" (Navigation Safety, not the map, not Tracking) and "CAM-E2 is offline" (Device Health, not Device Management).
+    - All ten items are on `/contexts` for later.
+    - **Question to the room:** the quiz itself. Two minutes.
+    - **Transition:** "Owning something also means *not* owning other things."
+  </Notes>
+</Slide>
+
+<Slide id="bc-ownership" density="dense" eyebrow="Bounded Contexts" title="Owns · does not own">
+  <ContextOwnershipTable />
+  <Notes>
+    - Every context card lists what it owns and, just as important, what it does not own.
+    - Point at Navigation Safety: it owns warnings and their lifecycle; it does not own the area's boundary or the vessel's position.
+    - **Principle 6:** no context may modify another context's internal state directly.
+    - **Why it matters to you:** a story that changes two contexts' data at once is a signal to split it, or to talk about a contract.
+    - **Transition:** "Not all contexts are equally important to the business. That's what subdomains are about."
+  </Notes>
+</Slide>

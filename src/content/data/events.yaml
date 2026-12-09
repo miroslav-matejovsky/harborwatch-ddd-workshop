@@ -1,0 +1,183 @@
+# Domain events (§9). Names are illustrative in the business document; ids keep the PascalCase business name.
+# seed = part of the main scenario and the Event Storming seed set; disruption = only in the disruption variant.
+- id: RestrictedAreaPublished
+  context: geographic-area-management
+  happened: A harbor coordinator published a restricted area with its boundary, classification, validity period and revision.
+  kind: integration
+  consumers: [navigation-safety, operational-visualization]
+  content: Which area and revision, its boundary, classification and validity period.
+  policies: [evaluate-navigation-condition, raise-warning-on-entry]
+  seed: true
+- id: AreaRestrictionModified
+  context: geographic-area-management
+  happened: An area was revised while it was in use, for example enlarged.
+  kind: integration
+  consumers: [navigation-safety, operational-visualization]
+  content: Which area, the new revision and what changed.
+  policies: [raise-warning-on-entry]
+  disruption: true
+- id: AreaRestrictionExpired
+  context: geographic-area-management
+  happened: An area's validity period ended.
+  kind: integration
+  consumers: [navigation-safety, operational-visualization]
+  content: Which area and revision, and when it expired.
+  policies: [reevaluate-on-expiry]
+  disruption: true
+- id: SensorObservationAccepted
+  context: sensor-observation
+  happened: A measurement from a coastal sensor was accepted.
+  kind: integration
+  consumers: [vessel-tracking]
+  content: Observation identifier, source, timestamp, observed position and measurement quality.
+  seed: true
+- id: SensorObservationRejected
+  context: sensor-observation
+  happened: A measurement was refused, for example because its source was unknown.
+  kind: internal
+  disruption: true
+- id: TrackCreated
+  context: vessel-tracking
+  happened: Tracking started following a new object.
+  kind: integration
+  consumers: [navigation-safety, operational-visualization]
+  content: Track identifier, first estimated position and track quality.
+  seed: true
+- id: TrackStateUpdated
+  context: vessel-tracking
+  happened: A track's estimated position and movement were updated.
+  kind: integration
+  consumers: [navigation-safety, operational-visualization]
+  content: Track identifier, estimated position and velocity, track quality and the time of the estimate.
+  policies: [evaluate-navigation-condition, raise-warning-on-entry, resolve-warning-when-outside]
+  seed: true
+- id: TrackLost
+  context: vessel-tracking
+  happened: Tracking stopped receiving information about an object, for example behind a large ship.
+  kind: integration
+  consumers: [navigation-safety, operational-visualization]
+  content: Track identifier, last estimated position and when it was last updated.
+  disruption: true
+- id: TrackTerminated
+  context: vessel-tracking
+  happened: A track was ended for good.
+  kind: integration
+  consumers: [navigation-safety, operational-visualization]
+- id: NavigationWarningRaised
+  context: navigation-safety
+  happened: Navigation Safety decided that a monitored vessel's situation requires attention.
+  kind: integration
+  consumers: [operational-visualization, incident-management]
+  content: Warning identifier, monitored vessel reference, area reference, severity and time raised. Nothing about how the rule is configured.
+  seed: true
+- id: NavigationWarningAcknowledged
+  context: navigation-safety
+  happened: An operator explicitly recognized the warning.
+  kind: integration
+  consumers: [operational-visualization]
+  content: Warning identifier, who acknowledged it and when.
+  seed: true
+- id: NavigationWarningResolved
+  context: navigation-safety
+  happened: The business conditions for resolving the warning were satisfied.
+  kind: integration
+  consumers: [operational-visualization, incident-management]
+  content: Warning identifier, time and the reason for resolution.
+  policies: [record-resolved-warning]
+  seed: true
+- id: VisualObservationRequested
+  context: visual-surveillance
+  happened: An operator asked to look at a subject through a camera.
+  kind: internal
+  policies: [verify-resource-eligibility]
+  seed: true
+- id: VisualObservationStarted
+  context: visual-surveillance
+  happened: An eligible camera was assigned and the observation session began.
+  kind: internal
+  seed: true
+- id: VisualObservationRecorded
+  context: visual-surveillance
+  happened: The operator recorded what was seen.
+  kind: integration
+  consumers: [incident-management]
+  content: Observation reference, subject reference, time and a summary of the outcome.
+  seed: true
+- id: VisualObservationCompleted
+  context: visual-surveillance
+  happened: The observation session ended.
+  kind: internal
+  seed: true
+- id: CommunicationSessionStarted
+  context: communications
+  happened: A communication session with a party began.
+  kind: integration
+  consumers: [incident-management, operational-visualization]
+  content: Session reference, party reference and start time.
+  seed: true
+- id: CommunicationSessionEnded
+  context: communications
+  happened: The communication session ended.
+  kind: integration
+  consumers: [incident-management]
+  content: Session reference and end time.
+  seed: true
+- id: CommunicationEndpointUnavailable
+  context: communications
+  happened: A communication endpoint could not be reached.
+  kind: integration
+  consumers: [operational-visualization]
+  disruption: true
+- id: IncidentOpened
+  context: incident-management
+  happened: A situation became a formally managed incident.
+  kind: integration
+  consumers: [operational-visualization]
+  content: Incident reference, references to the warning, evidence and sessions, who opened it and when.
+  seed: true
+- id: IncidentAssigned
+  context: incident-management
+  happened: Responsibility for the incident was given to someone.
+  kind: integration
+  consumers: [operational-visualization]
+  content: Incident reference and the responsible role or person.
+  policies: [update-responsibility]
+  seed: true
+- id: IncidentStatusChanged
+  context: incident-management
+  happened: The incident's status changed. A generic name; specific events usually say more.
+  kind: internal
+- id: IncidentResolved
+  context: incident-management
+  happened: The responsible operator recorded the operational outcome.
+  kind: integration
+  consumers: [operational-visualization]
+  content: Incident reference, outcome and time.
+  seed: true
+- id: IncidentClosed
+  context: incident-management
+  happened: The incident's closure conditions were satisfied and it was closed.
+  kind: integration
+  consumers: [operational-visualization, audit]
+  content: Incident reference and closure time.
+  seed: true
+- id: DeviceFaultDetected
+  context: device-health
+  happened: A fault was detected on a device, for example coastal sensor CS-03.
+  kind: integration
+  consumers: [operational-visualization, visual-surveillance]
+  content: Device reference, fault type and time.
+  disruption: true
+- id: DeviceAvailabilityChanged
+  context: device-health
+  happened: A device became available or unavailable.
+  kind: integration
+  consumers: [visual-surveillance, operational-visualization]
+  content: Device reference, new availability status and time.
+  policies: [stop-offering-unavailable-camera]
+  disruption: true
+- id: DeviceRecovered
+  context: device-health
+  happened: A device that had a fault works again.
+  kind: integration
+  consumers: [visual-surveillance, operational-visualization]

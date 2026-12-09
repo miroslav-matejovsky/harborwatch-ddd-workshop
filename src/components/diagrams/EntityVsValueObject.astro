@@ -1,0 +1,62 @@
+---
+/** Inventory #13: entity vs. value object. */
+import IdentifierTag from '@/components/ui/IdentifierTag.astro';
+---
+
+<figure class="evo">
+  <table class="data-table">
+    <caption class="sr-only">Entity compared with value object</caption>
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        <th scope="col">Entity</th>
+        <th scope="col">Value object</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Defined by</th>
+        <td>Identity</td>
+        <td>Values</td>
+      </tr>
+      <tr>
+        <th scope="row">Over time</th>
+        <td>Changes during its lifecycle</td>
+        <td>Replaced, never modified</td>
+      </tr>
+      <tr>
+        <th scope="row">Equality</th>
+        <td>Same identity, same thing</td>
+        <td>Same values, same value</td>
+      </tr>
+      <tr>
+        <th scope="row">HarborWatch</th>
+        <td>
+          <IdentifierTag ref="t-204" label />, <IdentifierTag ref="inc-0042" label />
+        </td>
+        <td>Position, Validity Period, Warning Severity</td>
+      </tr>
+      <tr>
+        <th scope="row">Question to ask</th>
+        <td>
+          <em>"Which one?"</em>
+        </td>
+        <td>
+          <em>"What value?"</em>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .evo {
+    margin: 0;
+  }
+  thead th:nth-child(2) {
+    border-top: 4px solid var(--color-ink);
+  }
+  thead th:nth-child(3) {
+    border-top: 4px double var(--color-ink);
+  }
+</style>

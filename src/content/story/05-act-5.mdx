@@ -1,0 +1,22 @@
+---
+order: 5
+act: V
+title: Handle it formally
+scenario: [s8-incident]
+concepts: [aggregates, bounded-contexts]
+---
+import IncidentAggregateDiagram from '@/components/diagrams/IncidentAggregateDiagram.astro';
+
+<Step id="act-5-incident" time="09:22" title="A warning is not an incident" concept="bounded-contexts" scene="context: incident-management; label: Incident Participant; rail: s8-incident">
+The Harbor Coordinator decides the situation needs formal handling and opens <Id ref="inc-0042" label />. <Ctx id="incident-management" /> takes over the coordination: who is responsible, what is being done, and when it's finished.
+
+Most warnings never become incidents. Here, <Id ref="northern-star" /> becomes an <Term id="incident-participant" text="Incident Participant" />.
+</Step>
+
+<Step id="act-5-references" title="References, not copies" concept="aggregates">
+<Figure>
+  <IncidentAggregateDiagram />
+</Figure>
+
+The incident refers to <Id ref="nw-5531" />, <Id ref="vor-118" /> and <Id ref="com-881" /> by identifier. It doesn't contain them and can't change them; each stays with the context that owns it.
+</Step>
