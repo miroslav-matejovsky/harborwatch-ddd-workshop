@@ -1,2 +1,4 @@
 [tools]
+antigravity-cli = "latest"
+claude-code = "latest"
 node = "latest"
