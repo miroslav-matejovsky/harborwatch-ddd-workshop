@@ -113,7 +113,9 @@ An **Observation Session** (Visual Surveillance) and a **Communication Session**
 > **Words are part of the model. Within a context, one term means one thing. Across contexts, the same word may mean different things, and that is fine as long as it is explicit.**
 
 ## Depth & timing
-Deep, about 10–12 minutes.
+Deep.
+- **60-minute plan:** about 6 minutes, with three slides: the "observation × 4" table, the "is not" list, and the before-and-after story. The PO practices go into the speaker notes and the cheat sheet.
+- **90-minute plan:** 10–12 minutes, adding the explorer demo and the practices slide.
 
 ## Sources
 §4, §6 (every context's primary concepts), §7, §13, §14.

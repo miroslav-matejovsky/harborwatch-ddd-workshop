@@ -70,7 +70,9 @@ Repositories are **the least PO-relevant concept** in this presentation. POs wil
 > **Repositories give the model whole, consistent aggregates by their identity. Your decisions are what must be findable, how long it is kept, and what can never be changed.**
 
 ## Depth & timing
-Light, about 3 minutes.
+Light.
+- **60-minute plan:** about 1 minute, on one slide: the records-office analogy and the decisions that are yours.
+- **90-minute plan:** about 3 minutes, on two slides.
 
 ## Sources
 The business document has no explicit material on repositories, so this content has to be written for the presentation. Related sections: §5.9 (retention, protection), §6.8 (composition), §8 step 7 (metadata policies), §17 (Principle 6).

@@ -73,7 +73,7 @@ The closing summary. It appears as the final deck slides, the story's epilogue, 
 
 **Next steps on the slide:**
 - Bring one story through the checklist to your next refinement.
-- Join the Event Storming workshop (date to be announced).
+- Walk through the Event Storming page (`/event-storming`) to see how we would explore the scenario together.
 - Explore `/glossary` and `/story` at your own pace.
 
 ---

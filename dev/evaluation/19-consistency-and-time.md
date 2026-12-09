@@ -109,7 +109,9 @@ Every safety-relevant item on screen should show **its age and its source**. Sta
 > **Across contexts, information takes time to arrive. How old is too old, and what happens then, is a business decision that you must make explicitly.**
 
 ## Depth & timing
-Medium (the decisions in depth), about 8 minutes.
+Medium (the decisions in depth).
+- **60-minute plan:** about 3 minutes, on two slides: what can go wrong, with the §12 quote, and the PO decision checklist. The checklist comes back as AC5 in the Requirement A walk-through.
+- **90-minute plan:** about 8 minutes, with a delay-simulator demo (if built) or a "How old is too old?" discussion.
 
 ## Sources
 §12, §2.6, §6.3, §6.10, §9, §10.

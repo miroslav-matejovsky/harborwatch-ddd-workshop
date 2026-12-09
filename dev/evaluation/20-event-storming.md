@@ -1,5 +1,7 @@
 # 20: Event Storming
 
+> **Decided:** Event Storming is **not** part of the 60-minute session. It gets its own self-paced page, **`/event-storming`**, linked from the closing slide and the story's epilogue. This file describes the content of that page.
+
 ## In one sentence
 Event Storming is a collaborative workshop in which business and technical people lay out a business process on a wall as a timeline of domain events, then add commands, actors, policies, aggregates and open questions. It is the fastest way to build a shared understanding and to discover boundaries.
 
@@ -9,6 +11,7 @@ Event Storming is a collaborative workshop in which business and technical peopl
 - §16 lists **Product Owners first** among the participants.
 - It is where most of their DDD contribution happens in practice: telling the business story, naming the facts, and surfacing rules and exceptions.
 - **What it produces:** a shared understanding, a list of **hot spots** (open business decisions) and **candidate bounded contexts**. *"The initial context boundaries are hypotheses"* (§16).
+- **What the page offers:** POs can see how the Port Vellmar scenario would be explored in a workshop without the session spending time on it, and decide whether a hands-on workshop on their own area would help.
 
 ---
 
@@ -46,7 +49,7 @@ Event Storming is a collaborative workshop in which business and technical peopl
 ### Events (in rough chronological order)
 RestrictedAreaPublished · SensorObservationAccepted · TrackCreated · TrackStateUpdated · NavigationWarningRaised · NavigationWarningAcknowledged · VisualObservationRequested · VisualObservationStarted · VisualObservationRecorded · VisualObservationCompleted · CommunicationSessionStarted · IncidentOpened · IncidentAssigned · CommunicationSessionEnded · NavigationWarningResolved · IncidentResolved · IncidentClosed
 
-**Disruption events** (for the extended version): DeviceFaultDetected · DeviceAvailabilityChanged · TrackLost · AreaRestrictionModified · AreaRestrictionExpired · SensorObservationRejected · CommunicationEndpointUnavailable
+**Disruption events** (for the disruption variant): DeviceFaultDetected · DeviceAvailabilityChanged · TrackLost · AreaRestrictionModified · AreaRestrictionExpired · SensorObservationRejected · CommunicationEndpointUnavailable
 
 ### Commands
 PublishRestrictedArea · AcknowledgeNavigationWarning · RequestVisualObservation · StartCommunicationSession · OpenIncident · AssignIncident · ResolveIncident · CloseIncident
@@ -56,7 +59,7 @@ See [18](18-domain-events.md) for the list from §16 and our additions.
 
 ---
 
-## Expected hot spots (seed a few, let participants discover the rest)
+## Expected hot spots
 
 | # | Hot spot | Why it matters |
 |---|---|---|
@@ -79,43 +82,58 @@ See [18](18-domain-events.md) for the list from §16 and our additions.
 
 ---
 
-## Running it with POs
+## The `/event-storming` page
 
-### Taster inside the main session (15–20 minutes)
-1. Hand out 8–10 shuffled event stickies from the scenario, on a physical wall or the `/workshop` board.
-2. POs put them in order. That takes about 5 minutes and usually starts a debate straight away.
-3. Reveal the commands and policies for two of the events.
-4. Ask everyone to add **one hot spot** each.
-5. Close with: *"We just found more open business decisions in 15 minutes than a month of tickets would have."*
+### Structure: the board builds up step by step
+The page is a short scrollytelling of its own. The board for the Port Vellmar scenario builds up one layer at a time, following the workshop steps in §16.
 
-### Full workshop (a separate session, 2–3 hours)
-- Participants: POs, maritime domain experts, architects, developers, QA, operations (§16).
-- A facilitator; a physical wall or a digital whiteboard.
+| Step | What appears on the board | What the text explains |
+|---|---|---|
+| 1 | Orange event stickies, unordered | Start with what happens, in the past tense |
+| 2 | The events in timeline order | Putting them in order reveals gaps and disagreements |
+| 3 | Blue commands and yellow actors | Who triggers what |
+| 4 | Lilac policies | The "whenever… then…" rules, including the ones that live only in people's heads |
+| 5 | Large pale-yellow aggregates | Where the rules are guarded |
+| 6 | Large pink external systems and sources | Coastal sensors, an external registry source |
+| 7 | Hot-pink hot spots | Open business decisions (the table above) |
+| 8 | Candidate context boundaries drawn around clusters | Hypotheses (§16), compared with the contexts in §6 |
+
+### After the walkthrough, the page continues with
+- **The legend**, kept visible as a side key throughout
+- **The expected hot spots**, each linked to the concept file or glossary entry where it is discussed
+- **A disruption variant**: a toggle adds the disruption events (DeviceFaultDetected, TrackLost, AreaRestrictionExpired…) to show how the board grows and which new hot spots appear
+- **How to run a real workshop** (below)
+- *(Stretch)* **A drag-to-order exercise**: shuffled event stickies to put in order, then a "compare with our version" reveal. Without a backend this works for one person at a time.
+
+### Reuse
+The page uses the same step mechanism, sticky-note components and stepper mode as the story. It can therefore be presented live if a workshop is scheduled later.
+
+---
+
+## If a hands-on workshop is held later
+
+- **Participants:** POs, maritime domain experts, architects, developers, QA, operations (§16).
+- **Format:** 2–3 hours, a facilitator, a physical wall or a digital whiteboard. A 30–40 minute quick start (put the shuffled events in order, then add hot spots) works as an introduction.
 - **Ground rules:** everyone writes; events come first; disagreements become hot spots rather than debates; no laptops during the exploration phase.
-
-### What to take away afterwards
-- A photo or export of the event timeline
-- A **hot-spot list**, which becomes a backlog of business decisions with an owner for each
-- Updates to the glossary (see [10](10-ubiquitous-language.md))
-- Candidate context boundaries to validate later
+- **What to take away afterwards:**
+  - A photo or export of the event timeline
+  - A **hot-spot list**, which becomes a backlog of business decisions with an owner for each
+  - Updates to the glossary (see [10](10-ubiquitous-language.md))
+  - Candidate context boundaries to validate later
 
 ---
 
 ## How to show it
-
-**Deck (2 slides):**
-1. What it is and why, with the legend
-2. The steps, with an example strip from the scenario
-
-**Interactive element (stretch): the `/workshop` board.** A pre-seeded board where participants drag events into order, reveal policies and add hot spots. Without a backend it is limited to one screen; shared multi-user editing needs either a backend or an external whiteboard tool.
-
-**Story:** not used. The epilogue invites readers to the workshop.
+- **Deck:** one pointer slide in the closing section: *"How would we discover all this together? → `/event-storming`"*.
+- **Page:** as described above.
+- **Story:** the epilogue links to the page.
 
 ---
 
-## Discussion prompts
+## Questions at the end of the page
 - Which hot spot worries you most?
-- Which hot spots could each of you resolve today, and which need domain experts?
+- Which hot spots could you resolve yourself, and which need domain experts?
+- Would a hands-on workshop on your own area be useful?
 
 ---
 

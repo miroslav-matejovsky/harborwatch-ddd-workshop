@@ -116,7 +116,9 @@ The departments of a harbor authority:
 > **Contexts work together through explicit contracts. The context map shows who depends on whom, and that is where your roadmap negotiations happen.**
 
 ## Depth & timing
-Medium, about 8 minutes (about 3 in the 60-minute version).
+Medium.
+- **60-minute plan:** about 2 minutes, on one slide: the HarborWatch map and the identity-correlation hot spot. The patterns table lives on `/contexts` and a backup slide.
+- **90-minute plan:** about 8 minutes, with all four slides.
 
 ## Sources
 §11, §12, §14 (cross-context coordination), §15 (Requirement B), §17 (Principles 5, 6, 7).

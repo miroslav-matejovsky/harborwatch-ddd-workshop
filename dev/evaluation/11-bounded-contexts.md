@@ -137,7 +137,9 @@ Geographic Area Management owns *where and when* an area is defined. Navigation 
 > **A bounded context is a boundary of meaning. Inside it, words and rules are consistent. Across boundaries, models work together through explicit contracts, and no one owns "the whole vessel".**
 
 ## Depth & timing
-Deep, about 12–15 minutes.
+Deep.
+- **60-minute plan:** about 13 minutes in total. That is 5 minutes for the lens switcher, then 8 minutes for the context table, the red-vessel trap and five quick "Who owns this?" questions asked aloud.
+- **90-minute plan:** about 15 minutes, with the full quiz and the heuristics slide.
 
 ## Sources
 §4, §6, §7, §8 (step 5), §14, §17 (Principles 1, 2, 3, 6, 8, 9, 11), §19, §20.

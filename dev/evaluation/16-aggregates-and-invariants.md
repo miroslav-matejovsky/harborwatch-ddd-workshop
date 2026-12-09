@@ -113,6 +113,7 @@ An aggregate is a cluster of things that must change together to keep a business
 - Buttons: *Raise*, *Acknowledge (operator A)*, *Acknowledge (operator B)*, *Vessel leaves area*, *Open incident*, *Close incident*, *Reopen incident*.
 - Invalid actions return messages in business language, for example *"A closed incident cannot be reactivated unless the reopening policy permits it."*
 - An event log panel shows which events were emitted and which were not.
+- **In the presenter-led session**, the presenter plays the game and asks the room to predict what happens before each click: *"Operator B now presses Acknowledge. What should happen?"*
 
 ---
 
@@ -127,7 +128,9 @@ An aggregate is a cluster of things that must change together to keep a business
 > **Aggregates protect the rules that must always be true. Keep boundaries small, with one guardian each; everything else works together through events.**
 
 ## Depth & timing
-Medium (the invariants in depth, the mechanics briefly), about 10 minutes including the game.
+Medium (the invariants in depth, the mechanics briefly).
+- **60-minute plan:** about 5 minutes, on three slides: the definition with the table of aggregates; the warning lifecycle, with the double-click scenario played live in the game; and the cross-boundary trap.
+- **90-minute plan:** about 10 minutes, adding the design guidance and the "Harbor" anti-example.
 
 ## Sources
 §10 (all subsections), §6.4, §6.6, §6.7, §8 (step 9), §12, §17 (Principles 4, 6).

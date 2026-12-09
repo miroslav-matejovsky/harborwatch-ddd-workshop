@@ -83,10 +83,11 @@ Vessel Registry: ledger · Sensor Observation: radar sweep · Vessel Tracking: d
 | 18 | Command → event → policy diagram | Domain events | | ● | ● | Static | MVP |
 | 19 | "What happened" vs. "what each context knows" lanes | Consistency & time | ● | ● | | Animated | MVP static / stretch animated |
 | 20 | Delay simulator | Consistency & time | | ○ | ● | Interactive | Stretch |
-| 21 | Event Storming legend and example strip | Event Storming | | ● | | Static | MVP |
-| 22 | Seeded workshop board | Event Storming | | | ● (`/workshop`) | Interactive | Stretch |
-| 23 | Requirement A with highlighted words | Application | | ● | | Static (click-to-reveal optional) | MVP static |
-| 24 | Eight takeaways and cheat sheet | Summary | ● | ● | ● (print) | Static | **MVP** |
+| 21 | Event Storming legend (side key) | Event Storming | | | ● (`/event-storming`) | Static | **MVP** |
+| 22 | Event Storming board building up step by step | Event Storming | | ○ (pointer slide) | ● (`/event-storming`) | Animated (step reveals) | **MVP** |
+| 23 | Drag-to-order event exercise | Event Storming | | | ● (`/event-storming`) | Interactive | Stretch |
+| 24 | Requirement A with highlighted words | Application | | ● | | Static (click-to-reveal optional) | MVP static |
+| 25 | Eight takeaways and cheat sheet | Summary | ● | ● | ● (print) | Static | **MVP** |
 
 ● = primary use, ○ = optional or secondary.
 

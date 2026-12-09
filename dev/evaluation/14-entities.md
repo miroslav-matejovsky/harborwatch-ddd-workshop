@@ -88,7 +88,9 @@ A position, a validity period or a severity level is a **value**, not an entity 
 > **An entity is defined by who it is, not by what it currently looks like. Deciding when something is "the same" is a business rule.**
 
 ## Depth & timing
-Medium, about 5 minutes (about 10 together with value objects).
+Medium.
+- **60-minute plan:** about 2 minutes: the identity badges, plus one "same or new?" scenario (the lost track) asked aloud. The other scenarios stay in story Act II.
+- **90-minute plan:** about 5 minutes, with the full three-scenario vote.
 
 ## Sources
 §6 (identifier concepts in each context), §7, §8 (step 8), §10.1, §10.5, §6.11.

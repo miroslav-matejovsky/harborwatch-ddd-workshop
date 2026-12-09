@@ -83,7 +83,7 @@
 
 ---
 
-## Short examples for discussion
+## Short examples for discussion (backup slides in the 60-minute plan)
 
 ### Requirement B (Visual Surveillance)
 > "As a surveillance operator, I want to request a visual observation of a selected maritime object…"
@@ -132,7 +132,9 @@
 > **A good requirement names its context, uses that context's language, states its invariants and makes open decisions explicit. That is DDD in a PO's everyday work.**
 
 ## Depth & timing
-Deep, about 10–15 minutes (the core of the "your role" block).
+Deep (the core of the "your role" block, and protected if the session runs late).
+- **60-minute plan:** about 8 minutes: the highlighted requirement, the responsibility map, AC1, AC3, AC4 and AC6, and the before and after. Requirements B and C go into backup slides.
+- **90-minute plan:** about 12 minutes, including Requirements B and C.
 
 ## Sources
 §15 (Requirements A, B, C), §2.2, §6.3, §6.4, §6.11, §8, §11, §12, §13, §14.

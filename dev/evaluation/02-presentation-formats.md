@@ -56,11 +56,13 @@ Use the same content with two lenses on separate routes, plus a reference area.
 | `/deck` presenter view | Speaker notes, timer, next-slide preview, synced with the audience window | Presenter |
 | `/glossary` | The ubiquitous language per context, with "same word, different meaning" views | Reference |
 | `/contexts` | A context-map explorer and a card for each context | Reference |
-| `/workshop` *(stretch)* | A pre-seeded Event Storming board for the taster exercise | Workshop |
+| `/event-storming` | Event Storming explained: the scenario board builds up step by step, with the legend, the expected hot spots and a guide to running a real workshop ([20](20-event-storming.md)) | Self-paced (not used in the session) |
 
 **Cross-links:** each deck slide offers "see it in the story", a deep link to the matching story step. Each story step offers "concept card", a link to the slide or glossary entry.
 
 **Stepper mode for the story:** arrow keys or a presentation clicker move the story forward one step at a time, and every step has its own URL hash. The presenter can then drive the story live like a deck. This removes most of scrollytelling's live-presentation weakness.
+
+**Decided delivery:** a 60-minute, presenter-led session in English. The deck carries the session, and the story opens it: the God Vessel and the lens switcher, shown in stepper mode. Material that doesn't fit into 60 minutes moves to the reference routes (`/glossary`, `/contexts`, `/event-storming`), to the rest of the story, and to backup slides at the end of the deck. Because the presenter talks through the deck, the **presenter view with speaker notes** is part of the MVP.
 
 ### Comparison matrix
 
@@ -95,11 +97,11 @@ Use the same content with two lenses on separate routes, plus a reference area.
 | Repositories | (optional) The closed incident folder goes into the archive | One or two slides | None | **Yes** (slides only) |
 | Domain Events | An event rail fills up as the journey progresses | Command, event and policy; internal vs. integration events | Event timeline with hover details | **Yes** (static rail) |
 | Consistency & Time | Act VI: lanes for "what happened" vs. "what each context knows" | Decision checklist | Delay simulator | Stretch |
-| Event Storming | — | Legend, process, example strip | `/workshop` board | Stretch |
+| Event Storming | — | One pointer slide in the closing section | `/event-storming` page: the board builds up step by step | **Yes** (the page); the drag-to-order exercise is a stretch |
 | Requirement refinement | — | Highlighted requirement, acceptance criteria | Click a word to reveal the hidden decision | Optional |
 
-**MVP scope:** the landing page, the full deck, the story (prologue plus nine scenario steps plus epilogue, including the lens switcher), the warning-lifecycle game and the glossary.
-**Stretch:** the delay simulator, the clickable context map, the workshop board, the presenter-window sync and in-app polls.
+**MVP scope:** the landing page; the full deck with speaker notes, backup slides and a presenter view; the story (prologue plus nine scenario steps plus epilogue, including the lens switcher); the warning-lifecycle game; the glossary; and the Event Storming page with its step-by-step board.
+**Stretch:** the delay simulator, the clickable context map, the drag-to-order exercise on the Event Storming page, and in-app polls.
 
 ---
 

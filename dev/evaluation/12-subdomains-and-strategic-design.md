@@ -115,7 +115,9 @@ A harbor authority **keeps pilots and the vessel traffic service in-house** (cor
 > **Not every part of the product deserves the same investment. The core is where we win, supporting areas must work, and generic ones we buy. That is a business decision.**
 
 ## Depth & timing
-Deep but short, about 8 minutes.
+Deep but short.
+- **60-minute plan:** about 3 minutes: the three classes and the HarborWatch board, with "generic does not mean unimportant" said aloud. The subdomain-to-context mapping moves to `/contexts` and a backup slide.
+- **90-minute plan:** about 8 minutes, including the classification poll and the mapping.
 
 ## Sources
 §5 (all subsections), §6, §2.5, §14 (capability prioritization), §18 (product prioritization).

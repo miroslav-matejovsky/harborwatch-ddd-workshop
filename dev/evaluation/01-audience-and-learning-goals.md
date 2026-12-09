@@ -52,6 +52,8 @@ After the session a Product Owner can:
 8. **List** the consistency and information-age decisions that belong to them.
 9. **Hold a conversation with developers** about entities, value objects, aggregates and repositories without feeling lost.
 
+**Priorities in the 60-minute plan:** objectives 1–4 and 6 get the most time. Objectives 5, 7, 8 and 9 are covered briefly, and the reference pages and backup slides reinforce them. Objective 8 comes back in the Requirement A walk-through (AC5).
+
 ---
 
 ## Depth per concept
@@ -68,7 +70,7 @@ After the session a Product Owner can:
 | Entities | Medium | Whether two things are "the same" is a business question | Low-medium |
 | Value Objects | Medium | Validity rules, units, ranges | Low-medium |
 | Repositories | **Light** | They will hear the word, but few decisions are theirs | Low |
-| Event Storming | Taster | The main discovery activity they will join | Medium |
+| Event Storming | Not in the session; a separate self-paced page | The main discovery activity they would join later | None in the session |
 
 ---
 
@@ -114,5 +116,5 @@ If someone asks about one, answer: *"That's how engineers implement the boundary
 
 - In the "Who owns this?" quiz near the end, most POs assign most items to the correct context.
 - POs volunteer ambiguous terms from **their own** backlogs during the session.
-- Afterwards, stories begin to name their context, acceptance criteria use the context's terms, and POs ask for an Event Storming session.
+- Afterwards, stories begin to name their context, and acceptance criteria use the context's terms. POs explore the Event Storming page, and some ask for a hands-on workshop.
 - In follow-up conversations, POs separate *"acknowledged"* from *"resolved"* and *"warning"* from *"incident"* without being prompted.

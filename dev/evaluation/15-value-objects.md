@@ -97,7 +97,9 @@ Whether something is an entity or a value depends on the context:
 > **Value objects make "valid" explicit. Define the rules once (units, ranges, periods) and every part of the model benefits.**
 
 ## Depth & timing
-Medium, about 5 minutes.
+Medium.
+- **60-minute plan:** about 2 minutes: the Validity Period card and the entity vs. value object table. The units example is said aloud.
+- **90-minute plan:** about 5 minutes, with the builder demo.
 
 ## Sources
 §6.2, §6.3, §6.4, §6.9, §6.11, §10.5, §12 (time synchronization).

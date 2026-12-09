@@ -112,7 +112,9 @@ Each event records **when it happened**, and possibly **when it became known**. 
 > **Domain events are business facts in the past tense. They connect contexts, trigger policies and leave a record of what happened, and they are written in your language.**
 
 ## Depth & timing
-Deep to medium, about 10 minutes.
+Deep to medium.
+- **60-minute plan:** about 4 minutes, on three slides: the definition with the deck-log analogy, command vs. event vs. policy, and the scenario told as events. Internal vs. integration events get one sentence and a backup slide.
+- **90-minute plan:** about 10 minutes, with all five slides.
 
 ## Sources
 §8, §9, §12, §16, §2.5, §14, §17 (Principles 5, 7).

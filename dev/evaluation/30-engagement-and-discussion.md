@@ -1,43 +1,44 @@
 # 30: Engagement and Discussion
 
+The session is **presenter-led**: one presenter talks through the concepts and examples. Engagement therefore comes from short questions to the room and from demos the presenter drives, not from hands-on exercises. Event Storming is not part of the session; it has its own page ([20](20-event-storming.md)).
+
 ## Principles
-- **An interaction at least every ~10 minutes:** a question, poll, quiz, game or discussion prompt.
-- **Questions are welcome at any time.** A visible **parking lot** captures questions that would derail the session; follow up on all of them afterwards.
-- **POs are the domain experts in the room.** Frame interactions as *"let's check the model together"*, never as gotcha quizzes.
+- **A question to the room or a demo at least every ~8 minutes.** In the 60-minute plan, keep each one to 1–2 minutes.
+- **Questions are welcome at any time.** A visible **parking lot** captures questions that would derail the session; follow up on all of them afterwards. Backup slides at the end of the deck cover the likely deep-dive questions.
+- **POs are the domain experts in the room.** Frame questions as *"let's check the model together"*, never as gotcha quizzes.
 - **"It depends, and you decide"** is a legitimate answer. Many questions are policy decisions; make that explicit rather than giving a fake "right answer".
 - **Use their own backlogs.** The most memorable moment is a PO recognizing a problem from their own work.
+- **Ask before you click.** In a demo (lens switcher, lifecycle game), ask the room what should happen before revealing it. Asking for a prediction turns a demo into a conversation.
 
 ---
 
 ## Catalog of interactive moments
 
-| # | Moment | Concept | Format | Time | MVP? |
+| # | Moment | Concept | How it works when the presenter leads | 60 min | 90 min |
 |---|---|---|---|---|---|
-| 1 | *"At 09:14 Northern Star crossed into RA-07. Which part of HarborWatch knows that?"* | Hook | Open question | 2 min | Yes |
-| 2 | God Vessel: *"Who may change `status`? What does it mean?"* | Bounded contexts | Open question + animation | 2 min | Yes |
-| 3 | "Same word, different meaning" | Ubiquitous language | Explorer (observation, available, active, resolved…) | 3 min | Yes |
-| 4 | "Who owns this?" (10 items) | Bounded contexts | Quiz | 5 min | Yes |
-| 5 | Classify the subdomains | Strategic design | Drag-to-classify poll, then reveal | 5 min | Optional |
-| 6 | "Same or new?" (lost track, revised area, duplicate incident) | Entities | Vote | 3 min | Yes |
-| 7 | Build a validity period | Value objects | Mini builder | 2 min | Optional |
-| 8 | "Try to break the rules" | Aggregates | Lifecycle game | 5 min | Yes |
-| 9 | Read the event list aloud: what's missing? | Domain events | Discussion | 3 min | Yes |
-| 10 | "How old is too old?" | Consistency & time | Delay simulator or discussion | 5 min | Stretch (discussion is MVP) |
-| 11 | Find the hidden decisions in Requirement A | Application | Click-to-reveal or discussion | 8 min | Yes |
-| 12 | Event Storming taster | Discovery | Order the events, add hot spots | 15 min | Optional |
-| 13 | *"One thing you'll do differently next sprint"* | Close | Round or sticky note | 3 min | Yes |
+| 1 | *"At 09:14 Northern Star crossed into RA-07. Which part of HarborWatch knows that?"* | Hook | Question to the room | 1 min | 2 min |
+| 2 | God Vessel: *"Who may change `status`? What does it mean?"* | Bounded contexts | Question, then the breaking-apart animation | 1 min | 2 min |
+| 3 | "Same word, different meaning" | Ubiquitous language | The presenter clicks through *observation* and *resolved* in the explorer | 1 min | 3 min |
+| 4 | "Who owns this?" | Bounded contexts | 5 items asked aloud (all 10 in the 90-minute variant) | 2 min | 5 min |
+| 5 | Classify the subdomains | Strategic design | Not in the 60-minute plan; in the 90-minute variant, the room sorts them aloud before the reveal | — | 5 min |
+| 6 | "Same or new?" | Entities | One scenario (the lost track) asked aloud; three in the 90-minute variant | 1 min | 3 min |
+| 7 | Build a validity period | Value objects | Presenter demo, 90-minute variant only | — | 2 min |
+| 8 | "Try to break the rules" | Aggregates | The presenter plays the lifecycle game; the room predicts each outcome | 2 min | 5 min |
+| 9 | Read the event list aloud: what's missing? | Domain events | Question to the room | 1 min | 3 min |
+| 10 | "How old is too old?" | Consistency & time | Question to the room (a delay-simulator demo in the 90-minute variant, if built) | 1 min | 5 min |
+| 11 | Find the hidden decisions in Requirement A | Application | The presenter reveals each highlighted word and the room answers | 3 min | 8 min |
+| 12 | *"One thing you'll do differently next sprint"* | Close | Quick round | 2 min | 3 min |
 
-### Collecting answers
-The app is static, so it cannot collect votes without a backend. The options are:
-1. **Show of hands or verbal answers.** Simple, and fine for groups of up to about 15.
-2. **An external polling tool** linked from the slide.
-3. **A small backend added later**, if repeated use justifies it.
+**Event Storming** is not run in the session. The closing slide points to `/event-storming`.
 
-Interactive components should work **without** vote collection. They demonstrate, while the room discusses.
+### Answers from the room
+Answers are given aloud or by a show of hands, so no vote collection is needed. The interactive components work as demos run by the presenter. In-app polling is worth adding only if the app is later used for self-paced or much larger sessions.
 
 ---
 
 ## Prepared FAQ
+
+These answers also serve as backup slides.
 
 | Question | Answer |
 |---|---|
@@ -50,8 +51,8 @@ Interactive components should work **without** vote collection. They demonstrate
 | **"What if we get the boundaries wrong?"** | Expect to. They are hypotheses, validated and adjusted over time (§16, Principle 11). |
 | **"Is eventual consistency safe for safety-relevant information?"** | Only when it is explicit: the information's age is visible and the acceptable staleness is defined by the business (§12). Hidden staleness is what is unsafe. |
 | **"Do I own a bounded context now?"** | Product ownership does not automatically mean technical ownership of a context (§14). |
-| **"Does this mean more meetings?"** | Some focused discovery (Event Storming) replaces many rounds of clarification in tickets. |
-| **"What should I do differently on Monday?"** | Name the context in stories, use its terms, write invariants as acceptance criteria, flag ambiguous words, and join an Event Storming session. |
+| **"Does this mean more meetings?"** | Some focused discovery, such as Event Storming, replaces many rounds of clarification in tickets. |
+| **"What should I do differently on Monday?"** | Name the context in stories, use its terms, write invariants as acceptance criteria, flag ambiguous words, and walk through the Event Storming page. |
 | **"Is DDD guaranteed to deliver these benefits?"** | No. §18: *"These are intended outcomes, not automatic consequences."* They depend on discovery, discipline and ongoing validation. |
 | **"Where does Identity & Access Management fit?"** | It is a generic subdomain, probably a bought product. HarborWatch contexts *use* it but don't remodel it (§5.8). |
 
@@ -67,6 +68,7 @@ Interactive components should work **without** vote collection. They demonstrate
 | A deep technical question | Park it and follow up with the architects. |
 | Skepticism about the value | Acknowledge the costs (modeling effort, translation, explicit consistency handling). Then point to one concrete problem it prevents, such as the red-vessel trap ([11](11-bounded-contexts.md)). |
 | Silence after a question | Point to a specific item in the scenario: *"Look at INC-0042. Can it be closed while NW-5531 is still active?"* |
+| Running over time | Shorten the tactical block (entities, value objects, repositories) to their slides alone and protect the Requirement A block. The skipped depth is on the reference pages. |
 
 ---
 
@@ -83,6 +85,7 @@ Each concept file contains its own prompts. The best of them for the live sessio
 
 ## Follow-up after the session
 - **Homework:** each PO picks one current story, applies the PO checklist ([21](21-from-requirement-to-model.md)), and brings it to the next refinement.
-- **Schedule** a full Event Storming workshop ([20](20-event-storming.md)).
+- **Share the links:** the deck, `/glossary`, `/contexts`, `/event-storming` and the cheat sheet.
+- **Offer** a hands-on Event Storming workshop if there is interest ([20](20-event-storming.md)).
 - **Agree on glossary ownership** per context ([10](10-ubiquitous-language.md)).
 - **Answer** every parking-lot question in writing.

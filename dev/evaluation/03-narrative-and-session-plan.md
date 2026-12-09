@@ -34,12 +34,14 @@ The two hooks can be combined: open with the question, then show the God Vessel 
 
 ---
 
-## Cast and timeline (fictional; freeze before the build)
+## Cast and timeline (fictional)
+
+The harbor name is decided: **Port Vellmar**. Identifiers and times are placeholders until they are frozen.
 
 ### Cast
 | Element | Representation | Context |
 |---|---|---|
-| Harbor | *Placeholder name, e.g. "Port Vellmar"* (choose a clearly fictional name) | — |
+| Harbor | **Port Vellmar** (fictional) | — |
 | Vessel *Northern Star* (§7) | Registered Vessel **VR-1182** | Vessel Registry |
 | The observed object | Track **T-204** (§7) | Vessel Tracking |
 | Temporary restriction | Geographic Area **RA-07 "East Basin Works Zone"**, revision 2, valid 08:00–16:00 | Geographic Area Management |
@@ -69,7 +71,7 @@ The two hooks can be combined: open with the question, then show the God Vessel 
 
 *All times are illustrative. Acknowledgment is not an explicit step in §8, but its event appears in §9 and it is central to Requirement A and §10.2, so we add it.*
 
-**Optional disruption beats** for later acts or the workshop: `DeviceFaultDetected` on CS-03 (the track degrades), `AreaRestrictionModified` (RA-07 is enlarged while the warning is active), `TrackLost` (the vessel is hidden behind a large ship).
+**Optional disruption beats** for the story or the Event Storming page: `DeviceFaultDetected` on CS-03 (the track degrades), `AreaRestrictionModified` (RA-07 is enlarged while the warning is active), `TrackLost` (the vessel is hidden behind a large ship).
 
 ---
 
@@ -84,63 +86,99 @@ The two hooks can be combined: open with the question, then show the God Vessel 
 | IV | "Look and talk" | 6–7 | One vessel, many models (the lens switcher returns); "available" means different things |
 | V | "Handle it formally" | 8 | A warning is not an incident; references between contexts |
 | VI | "It's over… or is it?" | 9 | A resolved warning is not a closed incident; consistency and time |
-| Epilogue | "The whole picture" | — | The full context map and event trail, subdomain classification, link to the takeaways |
+| Epilogue | "The whole picture" | — | The full context map and event trail, subdomain classification, links to the takeaways and the Event Storming page |
 
 A **persistent event rail** at the side collects one sticky per event. By the end it tells the whole story in past-tense business facts.
 
+In the 60-minute session, only the **prologue** and the **lens switcher** are shown live. The rest of the story serves as an optional pre-read and a post-read, and it holds the depth that the session has to skip.
+
 ---
 
-## Deck structure (`/deck`, live session)
+## Deck structure (`/deck`, 60-minute session)
 
-About 45 slides including discussion slides:
+About 35 slides. The presenter talks through the concepts and examples, so the slides stay visual and the talking points go in the speaker notes.
 
-| # | Section | Slides | Notes |
-|---|---|---|---|
-| 0 | Title, agenda, how we'll work (questions welcome, parking lot) | 3 | |
-| 1 | Why we're here: the God Vessel problem | 3 | Hook, core message, "DDD decisions are business decisions" |
-| 2 | Ubiquitous Language | 4 | |
-| 3 | Bounded Contexts | 5 | Includes the lens switcher and the quiz |
-| 4 | Subdomains & strategic focus | 3 | Includes the classification poll |
-| 5 | Context Mapping | 3 | |
-| 6 | Building blocks: Entities & Value Objects | 4 | |
-| 7 | Aggregates & Invariants | 5 | Includes the "break the rule" game |
-| 8 | Repositories | 1–2 | |
-| 9 | Domain Events & Policies | 4 | |
-| 10 | Consistency & Time | 3 | |
-| 11 | Your role: from requirement to model | 4 | Requirement A walk-through |
-| 12 | Event Storming taster | 2 | |
-| 13 | Takeaways, Q&A, next steps | 3 | |
+| # | Section | Slides | Minutes | Notes |
+|---|---|---|---|---|
+| 0 | Title, agenda, how we'll work (questions welcome, parking lot) | 2 | (inside the hook) | |
+| 1 | Why we're here: the 09:14 question, the God Vessel, the core message | 3 | 3 | Story in stepper mode |
+| 2 | One vessel, many models | 1 | 5 | Lens switcher (story or embedded component) |
+| 3 | Ubiquitous Language | 3 | 6 | Observation × 4, the "is not" list, before and after |
+| 4 | Bounded Contexts | 4 | 8 | Includes the red-vessel trap and 5 quick "Who owns this?" questions |
+| 5 | Subdomains | 2 | 3 | The three classes and the HarborWatch board |
+| 6 | Context Map | 1 | 2 | The patterns table lives on `/contexts` |
+| 7 | Entities & Value Objects | 3 | 4 | |
+| 8 | Aggregates & Invariants | 3 | 5 | The presenter plays the lifecycle game |
+| 9 | Repositories | 1 | 1 | |
+| 10 | Domain Events & Policies | 3 | 4 | |
+| 11 | Consistency & Time | 2 | 3 | |
+| 12 | Your role: Requirement A | 4 | 8 | |
+| 13 | Takeaways, next steps (pointing to `/event-storming`, `/glossary`, `/story`), Q&A | 3 | 8 | About 5 minutes are reserved for Q&A |
+| — | **Backup slides** (not presented unless asked) | ~8 | — | Requirements B and C, context-map patterns, subdomain-to-context mapping, internal vs. integration events, selected FAQ answers |
 
 ---
 
 ## Session plans
 
-### Option 1: 90 minutes (recommended)
+### Primary: 60 minutes, presenter-led
 
 | Time | Block | Mode |
 |---|---|---|
-| 0–5 | Hook: the 09:14 question and the God Vessel | Story (stepper mode) |
-| 5–15 | One vessel, many models: lens switcher and core message | Story → deck |
-| 15–30 | Ubiquitous language and bounded contexts, with the "Who owns this?" quiz | Deck |
-| 30–40 | Subdomains (classification poll) and the context map | Deck |
-| 40–55 | Entities, value objects, aggregates ("break the rule" game), repositories (brief) | Deck + game |
-| 55–65 | Domain events, policies, consistency and time | Deck (+ story Act VI) |
-| 65–80 | Your role: Requirement A refinement and a short Event Storming taster | Deck + discussion |
-| 80–90 | Takeaways, open Q&A, next steps | Deck |
+| 0–3 | Hook: the 09:14 question, then the God Vessel breaks apart | Story (stepper mode) |
+| 3–8 | One vessel, many models: the lens switcher and the core message | Story or deck |
+| 8–14 | Ubiquitous language | Deck |
+| 14–22 | Bounded contexts, the red-vessel trap, quick "Who owns this?" | Deck |
+| 22–27 | Subdomains and the context map (one or two slides each) | Deck |
+| 27–37 | Entities, value objects, aggregates (lifecycle game demo), repositories | Deck + demo |
+| 37–44 | Domain events, policies, consistency and time | Deck |
+| 44–52 | Your role: refining Requirement A | Deck |
+| 52–60 | Takeaways, next steps, Q&A | Deck |
 
-### Option 2: 60 minutes (condensed)
-- Send `/story` as a **pre-read** (about 10 minutes of reading).
-- Cut context mapping to a single map slide and repositories to a single slide.
-- Replace the Event Storming taster with an announcement of a follow-up workshop.
-- Keep the God Vessel, the lens switcher, the "Who owns this?" quiz, the "break the rule" game, Requirement A and the takeaways.
+**What is shortened, and where the full material lives instead:**
 
-### Option 3: two sessions of 75 minutes
-- **Part 1, strategic:** hook, ubiquitous language, bounded contexts, subdomains, context map.
-- **Part 2, tactical and hands-on:** entities, value objects, aggregates, repositories, events, consistency, Requirement A, then a 30–40 minute Event Storming exercise.
+| Shortened or cut in 60 minutes | Where it lives |
+|---|---|
+| Subdomain classification poll; subdomain-to-context mapping | `/contexts`, backup slide |
+| Context-map patterns and the candidate map details | `/contexts`, backup slide |
+| "Same or new?" with three scenarios (one is asked aloud) | Story Act II |
+| Validity-period builder | Story Act I |
+| Internal vs. integration events (one sentence in the session) | Glossary, backup slide |
+| Delay simulator (if built) | Story Act VI |
+| Requirements B and C | Backup slides |
+| Event Storming | `/event-storming` |
+
+**Questions** are welcome throughout. The parking lot catches anything that would derail the session, and the backup slides cover the likely deep dives.
+
+### Extended: 90 minutes
+Same order as the 60-minute plan, with these additions:
+- The subdomain classification poll and the subdomain-to-context mapping (+5 min)
+- The context-map patterns table and the full candidate map (+6 min)
+- All three "Same or new?" scenarios and the validity-period builder (+4 min)
+- Internal vs. integration events and naming guidance (+3 min)
+- A delay-simulator demo or "How old is too old?" discussion (+4 min)
+- Requirements B and C after Requirement A (+4 min)
+- A longer Q&A (+4 min)
 
 ### Before and after
-- **Before:** the `/story` link (optional pre-read).
-- **After:** links to the deck, `/glossary` and the cheat sheet (see [31](31-key-takeaways.md)), plus an invitation to the Event Storming workshop.
+- **Before:** the `/story` link as an optional pre-read (about 10 minutes of reading).
+- **After:** links to the deck, `/glossary`, `/contexts`, `/event-storming` and the cheat sheet (see [31](31-key-takeaways.md)).
 
-### Interaction rhythm
-Do not go longer than about **10 minutes without an interaction** (a question, poll, quiz, game or discussion prompt). The catalog of interactive moments is in [30](30-engagement-and-discussion.md).
+---
+
+## Speaker notes
+
+The presenter talks through the concepts and examples, so the deck carries the visuals and the notes carry the talk. Each slide's notes contain:
+
+- **2–4 talking points**
+- **The HarborWatch example to mention**, using the identifiers from the cast (T-204, NW-5531, INC-0042…)
+- **The "why it matters to you" line** for the POs
+- **A question to the room**, where one is planned (see [30](30-engagement-and-discussion.md))
+- **A transition sentence** leading into the next slide
+- **A timing cue**: cumulative minutes, for example "should be at 22:00 here"
+
+The concept files supply this material: *Why it matters*, *HarborWatch examples*, *Harbor-world analogy* and *Discussion prompts* map directly onto the notes.
+
+---
+
+## Interaction rhythm
+A presenter-led session doesn't have to be passive. Put a **question to the room or a short demo at least every ~8 minutes**, and keep each one to 1–2 minutes within the 60-minute budget. The catalog is in [30](30-engagement-and-discussion.md).
