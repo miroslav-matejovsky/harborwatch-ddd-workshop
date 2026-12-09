@@ -17,7 +17,7 @@ const statuses = await statusMeanings();
   <GodVesselIsland client:visible {contexts} {statuses} {sceneKey} {controls} {size} />
   <noscript>
     <p>
-      Without JavaScript: one Vessel card would hold {contexts.reduce((n, c) => n + c.fields.length, 1)} fields from
+      Without JavaScript: one Vessel card would hold {contexts.reduce((n, c) => n + c.fields.length, 1)} fields from{' '}
       {contexts.length} contexts. Broken apart, each context keeps only its own:{' '}
       {contexts.map((c) => `${c.title} (${c.fields.join(', ')})`).join('; ')}.
     </p>

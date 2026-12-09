@@ -11,6 +11,19 @@ test('glossary filter narrows the list', async ({ page }) => {
   expect(visible).toBeLessThan(total);
 });
 
+test('same-word explorer switches definitions across contexts', async ({ page }) => {
+  await page.goto('glossary/#same-word');
+  const explorer = page.locator('[data-island="same-word"]');
+  await explorer.scrollIntoViewIfNeeded();
+  await page.waitForFunction(
+    () => !document.querySelector('[data-island="same-word"] astro-island')?.hasAttribute('ssr'),
+  );
+  await explorer.getByText('“resolved”').click();
+  await expect(explorer.locator('.lead')).toContainText(/“resolved” means/i);
+  await expect(explorer).toContainText('Navigation Safety');
+  await expect(explorer).toContainText('Incident Management');
+});
+
 test('the lens switcher works with the keyboard', async ({ page }) => {
   await page.goto('contexts/#lenses');
   const tabs = page.getByRole('tablist', { name: 'Contexts: choose a lens' });
@@ -25,17 +38,77 @@ test('the lens switcher works with the keyboard', async ({ page }) => {
   await expect(page.getByRole('tabpanel')).toContainText('Monitored Vessel');
 });
 
-test('Event Storming board builds up and the disruptions toggle', async ({ page }) => {
+test('Who owns this? reveals the owning context and explanation', async ({ page }) => {
+  await page.goto('contexts/#who-owns');
+  const quiz = page.locator('[data-island="who-owns"]');
+  await quiz.scrollIntoViewIfNeeded();
+  await page.waitForFunction(
+    () => !document.querySelector('[data-island="who-owns"] astro-island')?.hasAttribute('ssr'),
+  );
+  const firstRow = quiz.locator('.row').first();
+  await firstRow.getByRole('button', { name: 'Show the owner' }).click();
+  await expect(firstRow.locator('.answer')).toBeVisible();
+});
+
+test('Event Storming board builds forwards and backwards and toggles disruptions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('event-storming/');
   await page.waitForSelector('[data-es][data-ready]');
-  const commands = page.locator('[data-board] .item.kind-command');
+  const board = page.locator('[data-board]');
+  const firstEvent = board.locator('.item.kind-event:not(.is-disruption)').first();
+  const commands = board.locator('.item.kind-command');
+  const prevBtn = page.getByRole('button', { name: 'Previous step' });
+  const nextBtn = page.getByRole('button', { name: 'Next step' });
+
+  await expect(board).toHaveAttribute('data-board-step', '1');
+  await expect(prevBtn).toBeDisabled();
   await expect(commands.first()).toHaveClass(/is-hidden/);
-  await page.getByRole('button', { name: 'Next step' }).click();
-  await page.getByRole('button', { name: 'Next step' }).click();
-  await expect(page.locator('[data-board]')).toHaveAttribute('data-board-step', '3');
+  const scattered = await firstEvent.evaluate((el) => getComputedStyle(el).transform);
+
+  // Step 1 → 2 → 3: events line up, then commands appear.
+  await nextBtn.click();
+  await expect(board).toHaveAttribute('data-board-step', '2');
+  const ordered = await firstEvent.evaluate((el) => getComputedStyle(el).transform);
+  expect(ordered).not.toBe(scattered);
+  await expect(commands.first()).toHaveClass(/is-hidden/);
+
+  await nextBtn.click();
+  await expect(board).toHaveAttribute('data-board-step', '3');
   await expect(commands.first()).not.toHaveClass(/is-hidden/);
-  await page.getByLabel(/Show the disruptions/).check();
-  await expect(page.locator('[data-board]')).toHaveAttribute('data-disruption', '');
+
+  // Step backwards by keyboard (3 → 2) and by button (2 → 1): commands hide, events scatter again.
+  await nextBtn.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(board).toHaveAttribute('data-board-step', '2');
+  await expect(commands.first()).toHaveClass(/is-hidden/);
+
+  await prevBtn.click();
+  await expect(board).toHaveAttribute('data-board-step', '1');
+  await expect(prevBtn).toBeDisabled();
+  const rescattered = await firstEvent.evaluate((el) => getComputedStyle(el).transform);
+  expect(rescattered).toBe(scattered);
+
+  // Disruptions toggle on and off.
+  const toggle = page.getByLabel(/Show the disruptions/);
+  await toggle.check();
+  await expect(board).toHaveAttribute('data-disruption', '');
+  await toggle.uncheck();
+  await expect(board).not.toHaveAttribute('data-disruption', '');
+});
+
+test('Event Storming hash loads land on the right board step and hot spot', async ({ page }) => {
+  await page.goto('event-storming/#board-step-5');
+  await page.waitForSelector('[data-es][data-ready]');
+  const board = page.locator('[data-board]');
+  await expect(board).toHaveAttribute('data-board-step', '5');
+  await expect(page.locator('#board-step-5')).toHaveAttribute('data-active', '');
+  await expect(board.locator('.item.kind-aggregate').first()).not.toHaveClass(/is-hidden/);
+  await expect(board.locator('.item.kind-external').first()).toHaveClass(/is-hidden/);
+
+  await page.goto('event-storming/#hotspot-7');
+  await page.waitForSelector('[data-es][data-ready]');
+  await expect(page.locator('#hotspot-7')).toBeVisible();
+  await expect(board).toHaveAttribute('data-board-step', '8');
 });
 
 test('the cheat sheet prints on one A4 page', async ({ page, browserName }) => {

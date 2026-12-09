@@ -42,4 +42,19 @@ test.describe('story', () => {
     await expect(demo.getByText('Bounced')).toBeVisible();
     await expect(demo.getByText('NavigationWarningAcknowledged')).toHaveCount(1);
   });
+
+  test('Same or new? records a vote and reveals the business consequences', async ({ page }) => {
+    await page.goto('story/#act-2-same-or-new');
+    const island = page.locator('[data-island="same-or-new"]');
+    await island.scrollIntoViewIfNeeded();
+    await page.waitForFunction(
+      () => !document.querySelector('[data-island="same-or-new"] astro-island')?.hasAttribute('ssr'),
+    );
+    const sameBtn = island.getByRole('button', { name: 'Same' }).first();
+    await sameBtn.click();
+    await expect(sameBtn).toHaveAttribute('aria-pressed', 'true');
+    await island.getByRole('button', { name: 'What it affects' }).first().click();
+    await expect(island.getByRole('button', { name: 'Hide' }).first()).toHaveAttribute('aria-expanded', 'true');
+    await expect(island.getByText(/no right answer here/i).first()).toBeVisible();
+  });
 });

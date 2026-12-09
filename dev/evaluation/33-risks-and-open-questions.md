@@ -10,6 +10,19 @@
 | 3 | Language | **English** | — |
 | 4 | Event Storming | **Not in the session; a separate page** (`/event-storming`) | The page design is in [20](20-event-storming.md); one pointer slide in the deck |
 | 5 | Fictional harbor | **Port Vellmar** | Cast in [03](03-narrative-and-session-plan.md) |
+| 8 | Hosting and sharing | **GitHub Pages** via GitHub Actions + offline laptop build *(provisional)* | `astro.config.ts` defaults to the GitHub Pages project URL/base path (`SITE`/`BASE` env overrides), `trailingSlash: 'ignore'`, `.github/workflows/ci.yml` deploys on `main` and uploads PDFs; repo visibility and the one-time Pages Settings toggle remain with the owner ([plan/17](../plan/17-build-deploy-offline.md)) |
+| 10 | Slide engine | **Custom minimal deck** (no Reveal.js) | `src/lib/deck/` handles navigation, fragments, `BroadcastChannel` presenter sync (with live slide iframes), overview, blank screen, variants and Playwright PDF export ([plan/04](../plan/04-spike-slide-engine.md)) |
+| 11 | Cast identifiers and times | **Frozen** as proposed in [03](03-narrative-and-session-plan.md) | Stored once in `src/content/data/cast.yaml` and `scenario.yaml`; pages and MDX reference them via `<Id>` instead of typing them by hand ([plan/08](../plan/08-content-model.md)) |
+
+### Implementation decisions closed during build (2026-12-09)
+| Topic | Decision | Why | Plan |
+|---|---|---|---|
+| Story & Event Storming engine | **Custom scroll-position step engine** + Svelte `crossfade`/`animate:flip` + framework-free scene bus (`src/lib/scene.ts`); no Scrollama, GSAP or Nanostores | Pure `activeFromTops` and `sceneAt` make hash loads, stepper mode and stepping backwards deterministic without external runtime weight | [plan/05](../plan/05-spike-step-engine-and-god-vessel.md) |
+| Deep-link URLs | **Hash fragments** (`/deck/#slide-id/n`, `/story/#step-id`, `/event-storming/#board-step-N`, `/event-storming/#hotspot-N`, `/glossary/#term`, `/contexts/#context-id`) | One static HTML page per mode works offline and prints cleanly; `history.replaceState` keeps browser history clean; verified by `tests/e2e/links.spec.ts` | [plan/02](../plan/02-project-structure.md), [plan/10](../plan/10-app-shell-and-landing.md) |
+| Contexts page layout | **One `/contexts` page with anchors** instead of `/contexts/[id]` subpages | Thirteen short cards scan better side by side and stay on one page for printing and offline use | [plan/14](../plan/14-reference-pages.md) |
+| Glossary ordering | **One alphabetical list** with per-context definitions side by side, instead of grouping by context | Multi-context terms like *observation* keep a single stable anchor (`/glossary/#observation`) instead of repeating under several contexts | [plan/14](../plan/14-reference-pages.md) |
+| Slide fragment component | Named **`<Reveal>`** instead of `<Fragment>` | MDX reserves `Fragment` | [plan/12](../plan/12-deck.md) |
+| Reopening event in the lifecycle game | Assumed **`IncidentReopened`** event when the presenter turns on the reopening policy toggle (hot spot 10) | §10.3 names no reopening event; it is emitted only by the interactive game when allowed by policy and deliberately kept out of the main `events` catalog | [plan/06](../plan/06-spike-lifecycle-game.md) |
 
 ### Derived from those decisions (confirm or override)
 | Topic | Derived position | Why |
@@ -20,15 +33,12 @@
 | Role of the story | Prologue and lens switcher shown live; the rest is pre-read, post-read and the home of the depth that was cut | 60 minutes leaves no room to scroll through the whole story |
 
 ### Still open
-| # | Decision | Options | Recommendation |
+| # | Decision | Options | Recommendation / current build |
 |---|---|---|---|
-| 6 | Setting and audience size | In a room with a projector / remote / hybrid | Affects font sizes, the presenter view and how questions are taken |
-| 7 | Any code-like notation at all? | None / structured cards / pseudo-code | **None**, structured cards at most |
-| 8 | Hosting and sharing | Static host / offline laptop / internal | Both static hosting and offline use |
-| 9 | Branding and visual style constraints | — | To be provided |
-| 10 | Slide engine | Reveal.js embedded / custom minimal deck | Decide by a spike (presenter view and PDF export) |
-| 11 | Cast identifiers and times | The proposal in [03](03-narrative-and-session-plan.md) | Freeze before writing content |
-| 12 | A hands-on Event Storming workshop later? | Yes / no / on demand | On demand; the page supports either choice |
+| 6 | Setting and audience size | In a room with a projector / remote / hybrid | Built for 16:9 projector + reading themes; still check smallest slide text from the back row and test with the real clicker |
+| 7 | Any code-like notation at all? | None / structured cards / pseudo-code | **None** (implemented with structured cards only, no code snippets) |
+| 9 | Branding and visual style constraints | — | Placeholder palette and fonts live in `src/styles/global.css` and `astro.config.ts` so only token values need to change if branding arrives |
+| 12 | A hands-on Event Storming workshop later? | Yes / no / on demand | On demand; `/event-storming` currently phrases the closing offer as a question |
 
 ---
 

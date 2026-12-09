@@ -44,13 +44,13 @@ export function initBoard(root: HTMLElement) {
     if (announce && live) live.textContent = `Board step ${n}: ${title}.${added ? ` ${added} stickies added.` : ''}`;
   }
 
-  function goTo(n: number) {
+  function goTo(n: number, opts: { announce?: boolean; instant?: boolean } = {}) {
     const target = steps.find((s) => Number(s.dataset.esStep) === n);
-    setStep(n);
+    setStep(n, opts.announce ?? true);
     if (!target) return;
     lockUntil = performance.now() + 1200;
     const top = target.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.7;
-    window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    window.scrollTo({ top, behavior: opts.instant || prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   let ticking = false;
@@ -96,9 +96,22 @@ export function initBoard(root: HTMLElement) {
   });
   window.addEventListener('resize', fit);
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('hashchange', () => {
+    const m = /^#board-step-([1-8])$/.exec(location.hash);
+    if (m) {
+      goTo(Number(m[1]));
+    } else {
+      lockUntil = 0;
+      onScroll();
+    }
+  });
 
-  const hashStep = /^#board-step-(\d)$/.exec(location.hash);
-  setStep(hashStep ? Number(hashStep[1]) : 1, false);
-  if (!hashStep) onScroll();
+  const hashStep = /^#board-step-([1-8])$/.exec(location.hash);
+  if (hashStep) {
+    goTo(Number(hashStep[1]), { announce: false, instant: true });
+  } else {
+    setStep(1, false);
+    onScroll();
+  }
   root.dataset.ready = '';
 }

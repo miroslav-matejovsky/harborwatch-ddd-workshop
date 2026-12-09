@@ -150,7 +150,10 @@
     align-self: start;
   }
   .is-deck {
-    font-size: 0.62em;
+    font-size: 0.6em;
+  }
+  .is-deck .cards {
+    gap: 0.5em;
   }
   .controls {
     display: flex;

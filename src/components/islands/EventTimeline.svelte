@@ -58,7 +58,7 @@
     gap: 0.5em;
   }
   .is-deck {
-    font-size: 0.56em;
+    font-size: 0.51em;
   }
   .lbl {
     font-weight: 650;
@@ -117,11 +117,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(var(--rows), auto);
     grid-auto-flow: column;
-    column-gap: 1em;
+    gap: 0.22em 1em;
   }
   .is-deck li {
     grid-template-columns: 5.4em minmax(0, 1fr) auto;
-    gap: 0.1em 0.6em;
+    gap: 0.08em 0.6em;
+    padding: 0.22em 0.55em;
+    line-height: 1.2;
   }
   .is-deck .what {
     grid-column: 1 / -1;

@@ -77,7 +77,7 @@ const stickies = items.map((item) => {
     </label>
   </div>
   {/* A scrollable region must be focusable so keyboard users can scroll it (axe: scrollable-region-focusable). */}
-  {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex */}
+  {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
   <div
     class="board-scroll"
     tabindex="0"
@@ -85,6 +85,7 @@ const stickies = items.map((item) => {
     aria-label="Event Storming board (scrolls sideways)"
     data-board-scroll
   >
+    {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
     <div class="board" data-board data-board-step="8" style={`--cols: ${COLS}; --rows: ${ROWS};`}>
       <div class="lanes" aria-hidden="true">
         <span style="--row: 0">Actors · read models</span>
