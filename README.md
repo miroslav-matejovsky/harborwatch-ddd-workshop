@@ -62,10 +62,10 @@ sudo pnpm exec playwright install-deps chromium   # Linux only
 
 ## Deploy
 
-`.github/workflows/ci.yml` runs `pnpm verify` on every pull request. On a push to `main` it also exports the PDFs (as
-a build artifact) and deploys to GitHub Pages. One-time setup: **Settings → Pages → Source: GitHub Actions**. The
-Pages URL and base path come from the repository settings; locally they default to `/harborwatch-ddd-workshop` (see
-`astro.config.ts`, overridable with `SITE` and `BASE`).
+`.github/workflows/github-pages.yml` builds and deploys the site to GitHub Pages on every push to `main` (or via
+manual dispatch). One-time setup: **Settings → Pages → Source: GitHub Actions**. The Pages URL and base path come from
+the repository settings; locally they default to `/harborwatch-ddd-workshop` (see `astro.config.ts`, overridable with
+`SITE` and `BASE`).
 
 ## Project layout
 
