@@ -79,9 +79,11 @@ test('routes with islands stay within their gzipped JS budgets', () => {
 test('every individual Svelte island stays well under the 30 KiB gzipped budget', () => {
   const jsFiles = readdirSync(astroDir).filter((f) => f.endsWith('.js') && statSync(join(astroDir, f)).isFile());
   const islands = jsFiles.filter((f) =>
-    /^(AckDemo|EventTimeline|GodVessel|LensSwitcher|LifecycleGame|SameOrNew|SameWordExplorer|WhoOwnsQuiz)\./.test(f),
+    /^(AckDemo|ContextMap|EventTimeline|GodVessel|LensSwitcher|LifecycleGame|SameOrNew|SameWordExplorer|WhoOwnsQuiz)\./.test(
+      f,
+    ),
   );
-  expect(islands.length).toBe(8);
+  expect(islands.length).toBe(9);
   for (const file of islands) {
     const ownFiles = [...closure([file])].filter((f) => !/^client\./.test(f));
     const ownBytes = ownFiles.reduce((sum, f) => sum + gzBytes(readFileSync(join(astroDir, f))), 0);

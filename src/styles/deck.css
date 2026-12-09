@@ -191,7 +191,7 @@
   justify-content: safe center;
 }
 .slide .cmap svg {
-  max-height: 560px;
+  max-height: 510px;
 }
 .layout-demo .slide-title::after {
   content: ' · live demo';
