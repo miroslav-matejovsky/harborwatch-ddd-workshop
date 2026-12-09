@@ -56,3 +56,9 @@ export function iconSvg(name: string, size = '1.2em'): string {
   const svg = raw[name] ?? raw['sticky'] ?? '';
   return svg.replace('<svg', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" class="hw-i"`);
 }
+
+/** Inner vector shapes of an icon (for embedding inside a nested 24×24 <svg> inside SVG diagrams). */
+export function iconInnerSvg(name: string): string {
+  const svg = raw[name] ?? raw['sticky'] ?? '';
+  return svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+}

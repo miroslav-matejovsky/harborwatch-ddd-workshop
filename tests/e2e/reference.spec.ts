@@ -50,6 +50,35 @@ test('Who owns this? reveals the owning context and explanation', async ({ page 
   await expect(firstRow.locator('.answer')).toBeVisible();
 });
 
+test('interactive context map decodes abbreviations, toggles flow labels, and traces ripple impact', async ({
+  page,
+}) => {
+  await page.goto('contexts/#map');
+  const map = page.locator('[data-island="context-map"]');
+  await map.scrollIntoViewIfNeeded();
+  await page.waitForFunction(
+    () => !document.querySelector('[data-island="context-map"] astro-island')?.hasAttribute('ssr'),
+  );
+
+  // Clicking an arrow pins its inspector and decodes abbreviations in plain language.
+  await map.getByRole('button', { name: /Navigation Safety supplies Operational Visualization/ }).click();
+  await expect(map.locator('.inspector-card')).toContainText('Open Host Service');
+  await expect(map.locator('.inspector-card')).toContainText('Published Language');
+  await expect(map.locator('.inspector-card')).toContainText('Conformist');
+  await expect(map.locator('.inspector-card')).toContainText('Question for POs');
+
+  // Switching to "What flows" replaces pattern codes on pills with business flow labels.
+  await map.getByRole('button', { name: 'What flows' }).click();
+  await expect(map.locator('.pill-text', { hasText: 'Warnings' })).toBeVisible();
+
+  // Clicking a context node inspects it and lets the reader trace downstream ripple impact.
+  await map.getByRole('button', { name: /^Sensor Observation \(/ }).click();
+  await expect(map.locator('.inspector-card')).toContainText('Vessel Tracking');
+  await map.getByRole('button', { name: /What if this changes/ }).click();
+  await expect(map.locator('.inspector-card')).toContainText('2nd-hop ripple impact');
+  await expect(map.locator('.inspector-card')).toContainText('Navigation Safety');
+});
+
 test('Event Storming board builds forwards and backwards and toggles disruptions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('event-storming/');
