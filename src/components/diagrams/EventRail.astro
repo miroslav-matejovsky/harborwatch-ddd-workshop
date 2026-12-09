@@ -1,0 +1,117 @@
+---
+/**
+ * Inventory #17 (static version): the scenario told as events, one orange sticky per event with the emitting
+ * context's edge color. Driven by the scenario data. The story's step engine reveals items by `data-step`.
+ */
+import { get, scenarioEvents } from '@/lib/content/data';
+
+interface Props {
+  orientation?: 'vertical' | 'horizontal';
+  /** Mark items so the story can reveal them step by step. */
+  interactive?: boolean;
+  title?: string;
+  compact?: boolean;
+}
+
+const { orientation = 'vertical', interactive = false, title = 'Event rail', compact = false } = Astro.props;
+const events = await scenarioEvents();
+const items = await Promise.all(
+  events.map(async (e) => {
+    const ctx = await get('contexts', e.context);
+    return { ...e, family: ctx.data.family, contextName: ctx.data.name };
+  }),
+);
+---
+
+<figure
+  class:list={['rail', `is-${orientation}`, compact && 'is-compact']}
+  data-event-rail={interactive ? '' : undefined}
+>
+  <figcaption>{title}</figcaption>
+  {/* The list can scroll, so its box must be focusable for keyboard users (axe: scrollable-region-focusable). */}
+  {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex */}
+  <div class="rail-scroll" role="region" aria-label={`${title} (scrollable)`} tabindex="0">
+    <ol>
+      {items.map((e) => (
+        <li class="item" data-family={e.family} data-scenario-step={e.stepId}>
+          <span class="time">{e.time}</span>
+          <span class="name">{e.id}</span>
+          <span class="ctx">{e.contextName}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</figure>
+
+<style>
+  .rail {
+    margin: 0;
+  }
+  figcaption {
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .is-horizontal .rail-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+  .is-horizontal ol {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(8.5rem, 1fr);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 0.5rem;
+    padding: 0.35rem 0.55rem;
+    background: var(--color-sticky-event);
+    color: var(--color-sticky-ink);
+    border-left: 0.45rem solid var(--fam-border);
+    border-radius: var(--radius-sticky);
+    box-shadow: var(--shadow-sticky);
+    line-height: 1.2;
+    transition:
+      opacity var(--duration-base) var(--ease-soft),
+      transform var(--duration-base) var(--ease-soft);
+  }
+  .time {
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    font-weight: 700;
+    grid-row: span 2;
+    padding-top: 0.1em;
+  }
+  .name {
+    font-weight: 750;
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+  .ctx {
+    font-size: 0.72em;
+  }
+  .is-compact .item {
+    padding: 0.2rem 0.45rem;
+  }
+  .is-compact .ctx {
+    display: none;
+  }
+  /* Story mode: items not reached yet are hidden (only when the script runs) */
+  :global(.js) [data-event-rail] .item.is-future {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    visibility: hidden;
+  }
+  :global(.js) [data-event-rail] .item.is-new {
+    outline: 3px solid var(--color-ink);
+  }
+</style>

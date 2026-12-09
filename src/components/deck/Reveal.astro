@@ -1,0 +1,25 @@
+---
+/**
+ * A step revealed on the next click. Fragments reveal in document order; `items` makes every
+ * `[data-fragment-item]` inside (IsNotList, Takeaways…) its own fragment. `scene` writes to the scene bus when
+ * the fragment is reached, so an island can react (e.g. `godVessel:broken`).
+ */
+interface Props {
+  as?: 'div' | 'span' | 'li' | 'p';
+  scene?: string;
+  items?: boolean;
+  /** "fade" (default) appears; "highlight" is always visible and gets emphasised; "scene" is invisible. */
+  effect?: 'fade' | 'highlight' | 'scene';
+  class?: string;
+}
+const { as: Tag = 'div', scene, items = false, effect = 'fade', class: className } = Astro.props;
+---
+
+<Tag
+  data-fragment={items ? undefined : effect}
+  data-fragment-items={items ? '' : undefined}
+  data-scene={scene}
+  class:list={['fragment', className]}
+>
+  <slot />
+</Tag>

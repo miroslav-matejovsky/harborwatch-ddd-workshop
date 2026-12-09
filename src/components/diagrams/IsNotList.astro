@@ -1,0 +1,78 @@
+---
+/** Inventory #5: the "is not" list (§13), from the distinctions collection. */
+import Icon from '@/components/ui/Icon.astro';
+import { list } from '@/lib/content/data';
+
+interface Props {
+  include?: 'section-13' | 'all';
+  size?: 'md' | 'lg';
+}
+const { include = 'section-13', size = 'md' } = Astro.props;
+const items = (await list('distinctions')).filter((d) => include === 'all' || d.data.section === '13');
+---
+
+<figure class:list={['is-not', `is-${size}`]}>
+  <figcaption class="sr-only">The "is not" list: distinctions from the HarborWatch ubiquitous language.</figcaption>
+  <ul>
+    {items.map((d) => (
+      <li data-fragment-item>
+        <span class="subject">{d.data.subject}</span>
+        <span class="relation">
+          <Icon name="ban" /> {d.data.relation}
+        </span>
+        <span class="object">{d.data.object}</span>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .is-not {
+    margin: 0;
+    container-type: inline-size;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5em;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.45em 0.8em;
+    border-radius: 0.5em;
+    background: var(--color-surface);
+    border: var(--border-w) solid var(--color-line);
+  }
+  .subject,
+  .object {
+    font-weight: 750;
+  }
+  .relation {
+    display: inline-flex;
+    gap: 0.3em;
+    align-items: center;
+    padding: 0.05em 0.6em;
+    border-radius: 999px;
+    border: 2px solid var(--color-bounce);
+    color: var(--color-bounce);
+    font-weight: 700;
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+  .is-lg {
+    font-size: 1.25em;
+  }
+  /* Narrow columns (phones, the story column): subject, relation and object stack. */
+  @container (max-width: 26rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+      gap: 0.3em;
+    }
+  }
+</style>

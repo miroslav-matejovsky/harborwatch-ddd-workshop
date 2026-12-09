@@ -1,0 +1,39 @@
+---
+order: 0
+section: opening
+title: Title and how we'll work
+minutes: 0
+variant: '60'
+---
+import HarborMap from '@/components/harbor/HarborMap.astro';
+
+<Slide id="title" layout="title" title="One world, many models">
+  <p class="slide-eyebrow">Domain-Driven Design for Product Owners · HarborWatch</p>
+  <Big size="hero">One world,<br />many models</Big>
+  <p style="font-size: var(--text-deck-lg); margin: 0; max-width: 30ch;">What a harbor-monitoring product teaches us about language, boundaries and rules.</p>
+  <p style="margin: 0; color: var(--color-muted); font-size: var(--text-deck-xs);">A fictional case study: Port Vellmar, <Id ref="northern-star" /> and every identifier are invented.</p>
+  <Notes>
+    - Welcome. Sixty minutes, one fictional harbor, one product: HarborWatch.
+    - Everything you'll see is invented, so nobody has to defend their real backlog today.
+    - **Why it matters to you:** the hardest DDD decisions are business decisions, and you make them already. Today gives you names and tools for them.
+    - **Transition:** "Before we start, two minutes on how we'll work."
+  </Notes>
+</Slide>
+
+<Slide id="how-we-work" density="compact" title="How we'll work today">
+  <Columns ratio="1.1fr 1fr">
+    <ul>
+      <li>Questions welcome, any time</li>
+      <li>Some questions go on the <strong>parking lot</strong>; we come back to them</li>
+      <li>A question to the room roughly every 8 minutes: answer aloud or by a show of hands</li>
+      <li>Everything stays online afterwards: story, glossary, contexts, Event Storming</li>
+    </ul>
+    <HarborMap layers={['equipment']} vessel={{ x: 120, y: 360, label: 'Northern Star' }} id="title-harbor" />
+  </Columns>
+  <Notes>
+    - Questions are welcome; if one would derail us, I'll write it on the parking lot and we come back to it at the end.
+    - There is no quiz you can fail. When I ask the room something, the point is the conversation, not the right answer.
+    - Everything we use stays online: the story is a 10-minute read, the glossary and the context cards are references.
+    - **Transition:** "Let's start with one moment in Port Vellmar, at 09:14."
+  </Notes>
+</Slide>

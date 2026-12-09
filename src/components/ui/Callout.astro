@@ -1,0 +1,70 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+type Variant = 'decide' | 'analogy' | 'misconception' | 'question' | 'note';
+interface Props {
+  variant: Variant;
+  title?: string;
+}
+
+const meta: Record<Variant, { icon: IconName; label: string }> = {
+  decide: { icon: 'users', label: 'What you decide' },
+  analogy: { icon: 'lightbulb', label: 'Harbor analogy' },
+  misconception: { icon: 'alert', label: 'Misconception' },
+  question: { icon: 'question', label: 'Question to the room' },
+  note: { icon: 'sticky', label: 'Note' },
+};
+
+const { variant, title } = Astro.props;
+const m = meta[variant];
+---
+
+<aside class:list={['callout', `is-${variant}`]}>
+  <p class="label">
+    <Icon name={m.icon} /> {title ?? m.label}
+  </p>
+  <div class="body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    border: var(--border-w) solid var(--color-line-strong);
+    border-left-width: 0.45rem;
+    border-radius: 0.6rem;
+    padding: 0.8rem 1rem;
+    background: var(--color-surface);
+  }
+  .label {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0 0 0.25rem;
+    font-weight: 750;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .is-decide {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+  .is-question {
+    border-color: var(--color-ink);
+    border-style: dashed;
+    border-left-style: solid;
+  }
+  .is-misconception {
+    border-color: var(--color-stale);
+  }
+  .is-analogy {
+    border-color: var(--color-amber);
+  }
+  .body :global(p) {
+    margin: 0;
+  }
+  .body :global(p + p) {
+    margin-top: 0.5em;
+  }
+</style>

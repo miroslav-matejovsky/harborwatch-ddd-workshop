@@ -1,0 +1,43 @@
+---
+/** MDX/page wrapper for the same-word explorer (inventory #6). */
+import SameWordExplorerIsland from '@/components/islands/SameWordExplorer.svelte';
+import { list } from '@/lib/content/data';
+import { contextLites } from './islandData';
+
+interface Props {
+  size?: 'deck' | 'page';
+  only?: string[];
+}
+const { size = 'page', only } = Astro.props;
+const words = (await list('glossary'))
+  .filter((g) => g.data.sameWord && (!only || only.includes(g.id)))
+  .map((g) => ({
+    id: g.id,
+    term: g.data.term,
+    definitions: g.data.definitions.map((d) => ({
+      context: d.context.id,
+      name: d.name,
+      text: d.text,
+      source: d.source,
+    })),
+  }));
+const contexts = await contextLites();
+---
+
+<div class="island-frame" data-island="same-word">
+  <SameWordExplorerIsland client:visible {words} {contexts} {size} />
+  <noscript>
+    <dl>
+      {words.map((w) => (
+        <>
+          <dt>{w.term}</dt>
+          {w.definitions.map((d) => (
+            <dd>
+              {d.name}: {d.text}
+            </dd>
+          ))}
+        </>
+      ))}
+    </dl>
+  </noscript>
+</div>

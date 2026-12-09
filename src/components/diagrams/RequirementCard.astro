@@ -1,0 +1,89 @@
+---
+/** A requirement with its primary and supporting contexts (§15), for Requirements B and C. */
+import ContextChip from '@/components/ui/ContextChip.astro';
+import { get } from '@/lib/content/data';
+
+interface Props {
+  id: string;
+  notes?: boolean;
+}
+const { id, notes = true } = Astro.props;
+const req = await get('requirements', id);
+---
+
+<figure class="rc">
+  <p class="label">{req.data.label}</p>
+  <blockquote>“{req.data.text}”</blockquote>
+  <dl>
+    <div>
+      <dt>Primary</dt>
+      <dd>
+        <ContextChip id={req.data.primary.id} />
+      </dd>
+    </div>
+    <div>
+      <dt>Supporting</dt>
+      <dd class="chips">
+        {req.data.supporting.map((c) => (
+          <ContextChip id={c.id} size="sm" />
+        ))}
+      </dd>
+    </div>
+  </dl>
+  {notes && req.data.notes.length > 0 && (
+    <ul class="notes">
+      {req.data.notes.map((n) => (
+        <li>{n}</li>
+      ))}
+    </ul>
+  )}
+</figure>
+
+<style>
+  .rc {
+    margin: 0;
+  }
+  .label {
+    margin: 0 0 0.3em;
+    font-weight: 800;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.8em;
+  }
+  blockquote {
+    margin: 0 0 0.6em;
+    font-size: 1.15em;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  dl {
+    display: grid;
+    gap: 0.4em;
+    margin: 0;
+  }
+  dl > div {
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  dt {
+    min-width: 7em;
+    font-weight: 750;
+    color: var(--color-muted);
+  }
+  dd {
+    margin: 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em;
+  }
+  .notes {
+    margin: 0.7em 0 0;
+    padding-left: 1.2em;
+    font-size: 0.9em;
+  }
+</style>

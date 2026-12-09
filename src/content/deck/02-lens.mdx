@@ -1,0 +1,21 @@
+---
+order: 2
+section: lens
+title: One vessel, many models
+minutes: 5
+variant: '60'
+---
+import LensSwitcher from '@/components/interactive/LensSwitcher.astro';
+
+<Slide id="one-vessel-many-models" layout="demo" title="One vessel, many models" story="act-4-lenses">
+  <LensSwitcher presenter size="deck" />
+  <Notes>
+    - Presenter mode: pick a lens, **ask the room first** what that context calls <Id ref="northern-star" />, then press Reveal.
+    - Suggested order: Vessel Registry (<Id ref="vr-1182" label />), Vessel Tracking (<Id ref="t-204" label />), Navigation Safety (Monitored Vessel), Incident Management (Incident Participant).
+    - Point out Sensor Observation: it doesn't know it's a vessel at all. It only has observations from <Id ref="cs-03" />.
+    - Each lens has its own name, its own properties and its own question. Nobody owns "the vessel" (§7).
+    - **Why it matters to you:** when you write a story, the right word depends on the context you're in. "Vessel" alone is ambiguous.
+    - **Question to the room:** "Which of these lenses does your team usually look through?"
+    - **Transition:** "If each context has its own words, we'd better be precise about them. That's ubiquitous language."
+  </Notes>
+</Slide>

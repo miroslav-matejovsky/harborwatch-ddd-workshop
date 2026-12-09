@@ -1,0 +1,35 @@
+---
+/** MDX/page wrapper for "Same or new?" identity questions. */
+import SameOrNewIsland from '@/components/islands/SameOrNew.svelte';
+import { list } from '@/lib/content/data';
+import { contextLites } from './islandData';
+
+interface Props {
+  sixty?: boolean;
+  size?: 'deck' | 'page';
+}
+const { sixty = false, size = 'page' } = Astro.props;
+const questions = (await list('sameOrNew'))
+  .filter((q) => !sixty || q.data.inSixty)
+  .map((q) => ({
+    id: q.id,
+    scenario: q.data.scenario,
+    why: q.data.why,
+    points: q.data.points,
+    context: q.data.context.id,
+  }));
+const contexts = await contextLites();
+---
+
+<div class="island-frame" data-island="same-or-new">
+  <SameOrNewIsland client:visible {questions} {contexts} {size} />
+  <noscript>
+    <ol>
+      {questions.map((q) => (
+        <li>
+          {q.scenario} {q.why}
+        </li>
+      ))}
+    </ol>
+  </noscript>
+</div>

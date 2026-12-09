@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [".astro/types.d.ts", "src/components/islands/**/*", "src/lib/**/*.ts"],
+  "exclude": ["src/lib/content/data.ts", "src/lib/**/*.test.ts"]
+}

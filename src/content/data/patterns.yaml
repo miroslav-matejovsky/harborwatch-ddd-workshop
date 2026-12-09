@@ -1,0 +1,9 @@
+# Context-map relationship patterns in plain language (evaluation/13).
+- { id: partnership, order: 1, code: P, name: Partnership, plain: Two contexts succeed or fail together, fits: Tightly coupled goals, forPOs: Joint planning and releases }
+- { id: shared-kernel, order: 2, code: SK, name: Shared Kernel, plain: A small piece of model that both use, fits: 'A genuinely shared, stable concept', forPOs: 'Every change needs agreement from both sides, so keep it tiny' }
+- { id: customer-supplier, order: 3, code: CS, name: Customer–Supplier, plain: "The consumer's needs feed into the supplier's planning", fits: The consumer has influence, forPOs: 'The customer PO lobbies the supplier PO, and priorities are agreed' }
+- { id: conformist, order: 4, code: CF, name: Conformist, plain: "The consumer accepts the supplier's model as it is", fits: "The supplier won't change, or it isn't worth negotiating", forPOs: "Fast, but the consumer inherits the supplier's language and limits" }
+- { id: acl, order: 5, code: ACL, name: Anti-Corruption Layer, plain: "The consumer translates the supplier's model into its own", fits: Protecting a core model from a foreign one, forPOs: 'Protects your language, at the cost of building and maintaining the translation' }
+- { id: ohs, order: 6, code: OHS, name: Open Host Service, plain: The supplier offers one well-defined service to many consumers, fits: Many consumers, forPOs: One contract instead of a bespoke integration for each consumer }
+- { id: published-language, order: 7, code: PL, name: Published Language, plain: 'A shared, documented exchange format (an event or data format)', fits: Stable cross-context contracts, forPOs: 'Versioned; changes are coordinated' }
+- { id: separate-ways, order: 8, code: SW, name: Separate Ways, plain: 'No integration; each side solves the problem itself', fits: Integration costs more than it brings, forPOs: Sometimes the cheapest option }

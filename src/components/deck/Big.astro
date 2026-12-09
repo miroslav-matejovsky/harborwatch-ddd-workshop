@@ -1,0 +1,12 @@
+---
+/** A large statement line on a slide. */
+interface Props {
+  size?: 'lg' | 'xl' | 'hero';
+  class?: string;
+}
+const { size = 'xl', class: className } = Astro.props;
+---
+
+<p class:list={['slide-big', `is-${size}`, className]}>
+  <slot />
+</p>

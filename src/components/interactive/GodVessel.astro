@@ -1,0 +1,25 @@
+---
+/** MDX/page wrapper for the God Vessel island (inventory #2). */
+import GodVesselIsland from '@/components/islands/GodVessel.svelte';
+import { godVesselContexts, statusMeanings } from './islandData';
+
+interface Props {
+  sceneKey?: string;
+  controls?: boolean;
+  size?: 'deck' | 'page';
+}
+const { sceneKey, controls = true, size = 'page' } = Astro.props;
+const contexts = await godVesselContexts();
+const statuses = await statusMeanings();
+---
+
+<div class="island-frame" data-island="god-vessel">
+  <GodVesselIsland client:visible {contexts} {statuses} {sceneKey} {controls} {size} />
+  <noscript>
+    <p>
+      Without JavaScript: one Vessel card would hold {contexts.reduce((n, c) => n + c.fields.length, 1)} fields from
+      {contexts.length} contexts. Broken apart, each context keeps only its own:{' '}
+      {contexts.map((c) => `${c.title} (${c.fields.join(', ')})`).join('; ')}.
+    </p>
+  </noscript>
+</div>

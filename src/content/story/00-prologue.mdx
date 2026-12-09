@@ -1,0 +1,35 @@
+---
+order: 0
+act: prologue
+title: The vessel that knew too much
+live: true
+---
+import HarborMap from '@/components/harbor/HarborMap.astro';
+
+<Step id="prologue-1" time="09:14" title="A simple question" scene="godVessel: whole">
+<Figure caption="Port Vellmar at 09:14. The hatched zone is the temporary restricted area RA-07.">
+  <HarborMap id="prologue-harbor" layers={['area', 'equipment', 'track', 'vessel', 'warning']} vessel={{ x: 590, y: 255, label: 'Northern Star' }} />
+</Figure>
+
+At 09:14, <Id ref="northern-star" /> crosses into <Id ref="ra-07" />, a temporary works zone in the East Basin. An operator needs to know.
+
+**Which part of HarborWatch *knows* that the vessel is in the zone?**
+</Step>
+
+<Step id="prologue-2" title="The obvious answer: one Vessel">
+Most products start with one record that holds everything about a vessel: its name, its position, its warnings, its camera session, its incident. Every team adds a field.
+
+Look at the card. **Who may change `status`?** And what does `status` even mean: the track's state, the warning's, the incident's?
+</Step>
+
+<Step id="prologue-3" title="It breaks apart" scene="godVessel: broken">
+Ask each part of the product what *it* needs, and the card falls apart. Each field moves to the context that really owns it.
+
+`status` turns out to be five different things. Every one of them changes for a different reason, decided by different people.
+</Step>
+
+<Step id="prologue-4" title="One world, many models">
+<Quote section="20">One real world does not require one universal software model.</Quote>
+
+The rest of this story follows <Id ref="northern-star" /> through HarborWatch, one moment at a time. Watch its name change on the map as it moves from context to context.
+</Step>

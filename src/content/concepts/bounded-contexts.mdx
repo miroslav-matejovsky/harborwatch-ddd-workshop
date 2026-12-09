@@ -1,0 +1,36 @@
+---
+title: Bounded Contexts
+order: 2
+oneSentence: The explicit boundary within which one particular model, with its language, rules and meanings, is consistent and valid.
+plain: A boundary of meaning, the area where a model applies.
+whyItMatters:
+  - Boundary decisions are explicitly a PO activity (§14).
+  - Boundaries determine where change stops spreading.
+  - 'They make it clear who decides what: Navigation Safety decides whether a warning is valid, not Visualization.'
+  - Each capability can evolve its own model instead of negotiating one universal model with everyone else.
+analogy: Several maps of the same harbor. The nautical chart, the berth plan, the cable map and the evacuation plan are each correct, and each leaves out what it doesn't need. Merged into one map they would be unreadable.
+misconceptions:
+  - myth: Bounded context = microservice.
+    reality: No. Deployment is a separate decision (Principle 9).
+  - myth: Bounded context = team.
+    reality: Related but not identical (§14).
+  - myth: More contexts make a better architecture.
+    reality: Split only where meaning, rules or lifecycle really differ (§19).
+  - myth: Contexts are fixed forever.
+    reality: They are hypotheses, validated and refined over time.
+  - myth: We need one master vessel record.
+    reality: No single context owns every vessel property (§7).
+  - myth: Duplication across contexts is always bad.
+    reality: Each context keeps what it needs in its own terms, so some duplication is deliberate.
+prompts:
+  - Where in today's product does one model try to serve too many purposes?
+  - Which of the 11 contexts would you merge or split, and why?
+  - Which of your stories span several contexts?
+takeaway: A bounded context is a boundary of meaning. Inside it, words and rules are consistent. Across boundaries, models work together through explicit contracts, and no one owns "the whole vessel".
+timing: { sixty: About 13 minutes (lens switcher 5, contexts 8), ninety: About 15 minutes }
+sources: ['4', '6', '7', '8', '14', '17', '19', '20']
+---
+
+**Heuristics for finding boundaries:** the language shifts; the experts differ; the rules and lifecycles differ; the rate of change differs; the consistency needs differ; the reasons for change differ. **Counter-heuristic:** don't split what must stay consistent together. Acknowledgment belongs with the warning.
+
+**The red-vessel trap.** *"Highlight vessels inside restricted areas in red."* If Visualization calculates "inside" itself, there are two definitions of "inside", and they will disagree at exactly the moment it matters. Better: *"Highlight monitored vessels that have an active navigation warning."* How a requirement is phrased determines where the rule ends up.

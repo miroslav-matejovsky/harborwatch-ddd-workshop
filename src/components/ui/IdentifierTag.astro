@@ -1,0 +1,49 @@
+---
+/** Monospaced identifiers (`T-204`), rendered from the cast data, never typed by hand. */
+import { get } from '@/lib/content/data';
+
+interface Props {
+  ref: string;
+  /** Show the full label ("Track T-204") instead of the identifier alone. */
+  label?: boolean;
+}
+
+const { ref, label = false } = Astro.props;
+const member = await get('cast', ref);
+const isVessel = member.id === 'northern-star';
+---
+
+{isVessel ? (
+  <em class="vessel-name">{member.data.display}</em>
+) : label ? (
+  <span class="id-label">
+    {member.data.label.replace(member.data.display, '').trim()}{' '}
+    <code class="id-tag" title={member.data.description}>
+      {member.data.display}
+    </code>
+  </span>
+) : (
+  <code class="id-tag" title={member.data.label}>
+    {member.data.display}
+  </code>
+)}
+
+<style>
+  .id-tag {
+    display: inline-block;
+    padding: 0 0.3em;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.3em;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.86em;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .vessel-name {
+    font-style: italic;
+    font-weight: 650;
+  }
+</style>

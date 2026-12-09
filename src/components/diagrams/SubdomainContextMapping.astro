@@ -1,0 +1,69 @@
+---
+/** Inventory #8: subdomains (problem space) ↔ bounded contexts (solution space), mismatches highlighted. */
+import ClassificationBadge from '@/components/ui/ClassificationBadge.astro';
+import ContextChip from '@/components/ui/ContextChip.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { list } from '@/lib/content/data';
+
+const subdomains = await list('subdomains');
+---
+
+<figure class="mapping">
+  <figcaption class="sr-only">
+    How the nine subdomains map onto bounded contexts. Several don't map one to one.
+  </figcaption>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Subdomain (§5)</th>
+        <th scope="col">Bounded context(s) (§6)</th>
+        <th scope="col">Observation</th>
+      </tr>
+    </thead>
+    <tbody>
+      {subdomains.map((s) => (
+        <tr class:list={[s.data.mismatch && 'mismatch']}>
+          <th scope="row">
+            <span class="sd-name">{s.data.name}</span> <ClassificationBadge classification={s.data.class} />
+          </th>
+          <td>
+            <span class="chips">
+              {s.data.contexts.map((c) => (
+                <ContextChip id={c.id} size="sm" />
+              ))}
+            </span>
+          </td>
+          <td>
+            {s.data.mismatch && (
+              <span class="mm">
+                <Icon name="alert" label="Not one to one" />
+              </span>
+            )}{' '}
+            {s.data.mapping}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .mapping {
+    margin: 0;
+    overflow-x: auto;
+  }
+  .sd-name {
+    font-weight: 750;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .mismatch td:last-child {
+    font-weight: 600;
+  }
+  .mm {
+    color: var(--color-amber);
+  }
+</style>

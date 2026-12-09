@@ -1,0 +1,111 @@
+---
+/** Keyboard help overlay on `?`, listing the shortcuts of the current mode (plan step 10). */
+interface Props {
+  shortcuts?: { keys: string[]; action: string }[];
+  title?: string;
+}
+
+const { shortcuts = [], title = 'Keyboard shortcuts' } = Astro.props;
+const all = [
+  ...shortcuts,
+  { keys: ['T'], action: 'Toggle the high-contrast projector theme' },
+  { keys: ['?'], action: 'Show or hide this help' },
+];
+---
+
+<dialog class="kbd-help" data-kbd-help aria-labelledby="kbd-help-title">
+  <h2 id="kbd-help-title">{title}</h2>
+  <dl>
+    {all.map((s) => (
+      <div class="row">
+        <dt>
+          {s.keys.map((k, i) => (
+            <>
+              {i > 0 && <span class="or">or</span>}
+              <kbd>{k}</kbd>
+            </>
+          ))}
+        </dt>
+        <dd>{s.action}</dd>
+      </div>
+    ))}
+  </dl>
+  <form method="dialog">
+    <button class="close">Close</button>
+  </form>
+</dialog>
+
+<script>
+  import { isInWidget } from '@/lib/a11y/motion';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-kbd-help]');
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== '?' || !dialog || isInWidget(e.target)) return;
+    if (document.body.dataset['ownHelpKey'] === 'true') return;
+    e.preventDefault();
+    if (dialog.open) dialog.close();
+    else dialog.showModal();
+  });
+  window.addEventListener('hw:help', () => {
+    if (!dialog) return;
+    if (dialog.open) dialog.close();
+    else dialog.showModal();
+  });
+</script>
+
+<style>
+  .kbd-help {
+    max-width: min(36rem, 92vw);
+    border: var(--border-w) solid var(--color-ink);
+    border-radius: var(--radius-card);
+    padding: 1.5rem 1.75rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-card);
+  }
+  .kbd-help::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+    font-weight: 750;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  dt {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  dd {
+    margin: 0;
+  }
+  .or {
+    color: var(--color-muted);
+    font-size: 0.85em;
+  }
+  kbd {
+    border: 1px solid var(--color-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 0.35em;
+    font-family: var(--font-mono);
+  }
+  .close {
+    margin-top: 1rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

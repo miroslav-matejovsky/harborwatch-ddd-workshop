@@ -1,0 +1,89 @@
+# Candidate context map (evaluation/13). Hypotheses for discussion, not decisions (§11).
+- id: sensor-to-tracking
+  upstream: sensor-observation
+  downstream: [vessel-tracking]
+  flows: Accepted observations
+  patterns: [PL, ACL]
+  pattern: Sensor Observation offers a Published Language; Tracking adds an Anti-Corruption Layer if sensor formats vary or the tracker is bought.
+  question: Should Tracking be shielded from changes by sensor vendors?
+  inSection11: true
+- id: tracking-to-safety
+  upstream: vessel-tracking
+  downstream: [navigation-safety]
+  flows: Estimated movement and track quality
+  patterns: [CS]
+  pattern: Customer–Supplier. Navigation Safety needs uncertainty and freshness guarantees.
+  question: What must Tracking guarantee about information age and uncertainty?
+  inSection11: true
+- id: areas-to-safety
+  upstream: geographic-area-management
+  downstream: [navigation-safety]
+  flows: Published area definitions
+  patterns: [CS, PL]
+  pattern: Customer–Supplier, plus a Published Language for areas.
+  question: Who prioritizes new area classifications?
+  inSection11: true
+- id: safety-to-visualization
+  upstream: navigation-safety
+  downstream: [operational-visualization]
+  flows: Warnings
+  patterns: [OHS, PL, CF]
+  pattern: Open Host Service with a Published Language; Visualization is Conformist.
+  question: Does Visualization ever need warning information that Navigation Safety doesn't publish?
+  inSection11: true
+- id: safety-to-incidents
+  upstream: navigation-safety
+  downstream: [incident-management]
+  flows: Warning references
+  patterns: [OHS, PL, REF]
+  pattern: Open Host Service with a Published Language; Incident Management stores references by identifier.
+  question: Is a reference enough, or does the incident need a snapshot (for example the severity at the time of opening)?
+  inSection11: true
+- id: visual-to-incidents
+  upstream: visual-surveillance
+  downstream: [incident-management]
+  flows: References to recorded observations
+  patterns: [REF]
+  pattern: Reference by identifier.
+  question: Which evidence must an incident be able to show?
+  inSection11: true
+- id: comms-to-incidents
+  upstream: communications
+  downstream: [incident-management]
+  flows: Session references
+  patterns: [REF]
+  pattern: Reference by identifier.
+  question: What communication metadata may be linked to an incident?
+  inSection11: true
+- id: health-to-consumers
+  upstream: device-health
+  downstream: [operational-visualization, visual-surveillance]
+  flows: Availability
+  patterns: [OHS, PL]
+  pattern: Open Host Service with a Published Language.
+  question: Visual Surveillance needs availability to decide eligibility (Requirement B). How fresh must it be?
+  inSection11: true
+- id: devices-to-consumers
+  upstream: device-management
+  downstream: [device-health, visual-surveillance]
+  flows: Inventory and capabilities
+  patterns: [CS]
+  pattern: Customer–Supplier.
+  question: Who defines new device capabilities?
+  inSection11: false
+- id: iam-to-all
+  upstream: identity-access
+  downstream: [navigation-safety, incident-management, visual-surveillance, communications]
+  flows: Identities, roles and permissions
+  patterns: [CF, ACL]
+  pattern: Conformist to a generic product, or an Anti-Corruption Layer.
+  question: Accept the product's role model, or translate it into HarborWatch roles?
+  inSection11: true
+- id: registry-to-consumers
+  upstream: vessel-registry
+  downstream: [navigation-safety, communications, incident-management, operational-visualization]
+  flows: Registered vessel information
+  patterns: [OHS, ACL]
+  pattern: Open Host Service; possibly an Anti-Corruption Layer toward an external registry source.
+  question: Which registry data is authoritative, and how fresh must it be?
+  inSection11: false

@@ -1,0 +1,57 @@
+# The eight takeaways (evaluation/31). storyStep is the story step where the takeaway is shown.
+- id: t1
+  number: 1
+  title: One real world, many models.
+  anchor: Northern Star is a registered vessel, a track, a monitored vessel, a visual subject, a communication party and an incident participant.
+  action: Don't ask for "the vessel". Ask which representation, in which context?
+  concept: bounded-contexts
+  storyStep: act-4-lenses
+- id: t2
+  number: 2
+  title: Words are part of the model.
+  anchor: '"Observation" means four different things in four contexts.'
+  action: Name the context. Use one term per concept, and no synonyms in acceptance criteria.
+  concept: ubiquitous-language
+  storyStep: act-2-observation
+- id: t3
+  number: 3
+  title: Bounded contexts are boundaries of meaning, not microservices or teams.
+  anchor: Navigation Safety decides whether a warning is valid; Visualization only displays it.
+  action: Phrase requirements so that rules live where they belong (the red-vessel trap).
+  concept: bounded-contexts
+  storyStep: act-3-visualization
+- id: t4
+  number: 4
+  title: Invest where we win.
+  anchor: Navigation Safety and Maritime Awareness are core; Identity & Access is generic.
+  action: Use core, supporting and generic in prioritization and make-or-buy decisions.
+  concept: subdomains
+  storyStep: epilogue-map
+- id: t5
+  number: 5
+  title: Contracts between contexts are product agreements.
+  anchor: Incident Management references warnings; it doesn't own them.
+  action: Negotiate what flows between contexts. Reference rather than take ownership.
+  concept: context-mapping
+  storyStep: act-5-references
+- id: t6
+  number: 6
+  title: Identity, values and rules are business decisions.
+  anchor: Same or new track? A valid period? No double acknowledgment?
+  action: Write invariants as acceptance criteria.
+  concept: aggregates
+  storyStep: act-3-ack
+- id: t7
+  number: 7
+  title: Business facts drive collaboration.
+  anchor: NavigationWarningRaised → … → IncidentClosed tells the story.
+  action: Write "whenever… then…" policies down explicitly.
+  concept: domain-events
+  storyStep: epilogue-rail
+- id: t8
+  number: 8
+  title: Time and staleness are product decisions.
+  anchor: A 90-second-old position must not look current.
+  action: Define the acceptable information age and the behavior during failures.
+  concept: consistency-and-time
+  storyStep: act-6-time

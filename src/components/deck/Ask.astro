@@ -1,0 +1,19 @@
+---
+/** A question to the room, styled the same on every slide. */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  minutes?: number;
+}
+const { minutes } = Astro.props;
+---
+
+<div class="slide-ask">
+  <Icon name="question" size="1.1em" />
+  <div>
+    <p class="slide-ask-label">Question to the room{minutes ? ` · ${minutes} min` : ''}</p>
+    <p class="slide-ask-text">
+      <slot />
+    </p>
+  </div>
+</div>

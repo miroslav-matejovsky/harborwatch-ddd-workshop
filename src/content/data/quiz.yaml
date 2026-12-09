@@ -1,0 +1,61 @@
+# "Who owns this?" (evaluation/11). inSixty = one of the 5 items asked aloud in the 60-minute session.
+- id: q-length
+  order: 1
+  item: Northern Star's length
+  answer: vessel-registry
+  inSixty: true
+  why: Physical characteristics are registry information.
+- id: q-speed
+  order: 2
+  item: Its current estimated speed
+  answer: vessel-tracking
+  inSixty: false
+  why: Speed is part of the track's estimated movement state.
+- id: q-boundary
+  order: 3
+  item: The boundary of RA-07
+  answer: geographic-area-management
+  inSixty: true
+  why: Geographic Area Management owns where and when an area is defined.
+- id: q-violating
+  order: 4
+  item: Whether Northern Star is violating RA-07
+  answer: navigation-safety
+  inSixty: true
+  why: Navigation Safety interprets the area for navigation. Not the map, not Tracking.
+- id: q-offline
+  order: 5
+  item: That CAM-E2 is offline
+  answer: device-health
+  inSixty: true
+  why: Availability is a health state.
+- id: q-zoom
+  order: 6
+  item: CAM-E2's zoom capability
+  answer: device-management
+  inSixty: false
+  why: Capabilities belong to the device's configuration, not its health.
+- id: q-responsible
+  order: 7
+  item: Who is responsible for INC-0042
+  answer: incident-management
+  inSixty: true
+  why: Assignment is part of the incident's lifecycle.
+- id: q-radio
+  order: 8
+  item: The status of the radio session
+  answer: communications
+  inSixty: false
+  why: Sessions belong to Communications.
+- id: q-layers
+  order: 9
+  item: Which map layers the operator has turned on
+  answer: operational-visualization
+  inSixty: false
+  why: Views, layers and workspaces are Visualization's own.
+- id: q-quality
+  order: 10
+  item: The measurement quality of a radar observation
+  answer: sensor-observation
+  inSixty: false
+  why: Quality is recorded with the observation.

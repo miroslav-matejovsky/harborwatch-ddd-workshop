@@ -1,0 +1,12 @@
+---
+/** A figure inside a story step, with an optional caption. */
+interface Props {
+  caption?: string;
+}
+const { caption } = Astro.props;
+---
+
+<figure class="step-figure">
+  <slot />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

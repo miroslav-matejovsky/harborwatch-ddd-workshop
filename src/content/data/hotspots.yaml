@@ -1,0 +1,137 @@
+# Expected hot spots (evaluation/20): open business decisions. 17–19 appear only with the disruption variant.
+- id: hs-1
+  number: 1
+  question: Who links a track to a registered vessel?
+  why: Identity correlation is not specified anywhere.
+  sources: ['6.3', '7']
+  concepts: [context-mapping, entities]
+  terms: [track, registered-vessel]
+- id: hs-2
+  number: 2
+  question: Approaching or entering? What triggers a warning?
+  why: §2.2 and §8 say "approaching", while Requirement A says "enters".
+  sources: ['2.2', '8', '15']
+  concepts: [ubiquitous-language]
+  terms: [navigation-warning]
+- id: hs-3
+  number: 3
+  question: An unidentified track enters the area. Do we warn? With what severity?
+  why: A track may exist without a confirmed identity.
+  sources: ['6.3']
+  concepts: [entities]
+  terms: [track, monitored-vessel]
+- id: hs-4
+  number: 4
+  question: The uncertainty straddles the boundary. Inside or outside?
+  why: A track is an estimate, not the truth.
+  sources: ['6.3']
+  concepts: [consistency-and-time]
+  terms: [track, restricted-area]
+- id: hs-5
+  number: 5
+  question: What is the acceptable information age for evaluation and display?
+  why: The business must define it.
+  sources: ['12']
+  concepts: [consistency-and-time]
+  terms: [information-age]
+- id: hs-6
+  number: 6
+  question: Duplicate warnings for the same vessel and area?
+  why: Repeated requests must be handled consistently.
+  sources: ['10.2']
+  concepts: [aggregates]
+  terms: [navigation-warning]
+- id: hs-7
+  number: 7
+  question: Is a warning resolved automatically or by an operator?
+  why: §8 step 9 says the warning "may transition".
+  sources: ['8']
+  concepts: [aggregates]
+  terms: [resolved, resolution]
+- id: hs-8
+  number: 8
+  question: Who decides an incident is needed? Only the coordinator?
+  why: §8 step 8 has the harbor coordinator decide, but doesn't say who else may.
+  sources: ['8']
+  concepts: [aggregates]
+  terms: [incident]
+- id: hs-9
+  number: 9
+  question: What are the incident closure conditions?
+  why: §6.7 leaves them to harbor policy.
+  sources: ['6.7']
+  concepts: [aggregates]
+  terms: [incident, resolved]
+- id: hs-10
+  number: 10
+  question: What is the reopening policy?
+  why: A closed incident can't return to active unless a policy permits it.
+  sources: ['10.3']
+  concepts: [aggregates]
+  terms: [incident]
+- id: hs-11
+  number: 11
+  question: The area is revised while a warning is active. Re-evaluate? Which revision does the warning refer to?
+  why: Areas have revisions, and warnings refer to one of them.
+  sources: ['6.11', '9']
+  concepts: [entities, value-objects]
+  terms: [area-revision, restricted-area]
+- id: hs-12
+  number: 12
+  question: The area expires while the vessel is inside. Is the warning resolved? With what reason?
+  why: AreaRestrictionExpired exists, but its effect on warnings is open.
+  sources: ['9']
+  concepts: [domain-events]
+  terms: [validity-period, resolved]
+- id: hs-13
+  number: 13
+  question: What happens when a camera becomes unavailable during a session?
+  why: Eligibility is checked at the start; health changes continuously.
+  sources: ['6.5', '6.10']
+  concepts: [bounded-contexts]
+  terms: [available, session]
+- id: hs-14
+  number: 14
+  question: Which communication metadata is recorded, and for how long?
+  why: §8 step 7 says "according to applicable policies".
+  sources: ['8']
+  concepts: [repositories]
+  terms: [session]
+- id: hs-15
+  number: 15
+  question: Who may acknowledge a warning? Which roles?
+  why: Roles come from Identity & Access; the rule is Navigation Safety's.
+  sources: ['3', '5.8']
+  concepts: [aggregates]
+  terms: [acknowledgment]
+- id: hs-16
+  number: 16
+  question: How is a false alarm recorded?
+  why: Traceability means facts are never deleted, only followed by new facts.
+  sources: ['2.5']
+  concepts: [domain-events]
+  terms: [navigation-warning]
+- id: hs-17
+  number: 17
+  question: CS-03 reports a fault. What does the operator see while Tracking runs on predictions?
+  why: A degraded track must not look as good as a healthy one.
+  sources: ['6.10', '12']
+  concepts: [consistency-and-time]
+  terms: [information-age, device]
+  disruption: true
+- id: hs-18
+  number: 18
+  question: T-204 is lost and a contact reappears. Same track, and same warning?
+  why: The reactivation rule is a business decision.
+  sources: ['10.1']
+  concepts: [entities]
+  terms: [track]
+  disruption: true
+- id: hs-19
+  number: 19
+  question: An observation is rejected. Does anyone need to know?
+  why: SensorObservationRejected stays inside Sensor Observation unless someone needs it.
+  sources: ['9']
+  concepts: [domain-events]
+  terms: [observation]
+  disruption: true

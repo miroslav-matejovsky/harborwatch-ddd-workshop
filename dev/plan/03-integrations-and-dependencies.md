@@ -52,14 +52,14 @@ Preact is the fallback if the team strongly prefers JSX. React is not needed. Us
 ---
 
 ## Tasks
-- [ ] Run the `astro add` commands and review every config change they make.
-- [ ] Set up `global.css` with `@import "tailwindcss";` and an empty `@theme` block (tokens come in 07).
-- [ ] Configure two placeholder fonts through the Fonts API and use them in `BaseLayout`.
-- [ ] Add the CSS view-transition rule and a `prefers-reduced-motion` override that disables it.
-- [ ] Extend ESLint and Prettier for Svelte and Tailwind.
-- [ ] Build `/dev/playground/stack`: an MDX page that uses Tailwind classes, an SVG icon component and a small Svelte counter island with a transition.
-- [ ] Write a Playwright test that the island hydrates and the transition is skipped under reduced motion.
-- [ ] Check bundle output: the island's JS appears only on the playground page, and other routes ship no JS.
+- [x] Run the `astro add` commands and review every config change they make.
+- [x] Set up `global.css` with `@import "tailwindcss";` and an empty `@theme` block (tokens come in 07). *(tokens filled in 07)*
+- [x] Configure two placeholder fonts through the Fonts API and use them in `BaseLayout`. *(self-hosted from `@fontsource-variable` through the Fonts API)*
+- [x] Add the CSS view-transition rule and a `prefers-reduced-motion` override that disables it.
+- [x] Extend ESLint and Prettier for Svelte and Tailwind.
+- [ ] Build `/dev/playground/stack`: an MDX page that uses Tailwind classes, an SVG icon component and a small Svelte counter island with a transition. *(not built: `/dev/playground/islands` and `/dev/styleguide` exercise the same stack with the real components, and the deck and story cover MDX)*
+- [x] Write a Playwright test that the island hydrates and the transition is skipped under reduced motion. *(`tests/e2e/a11y.spec.ts` runs the God Vessel under reduced motion; other e2e tests wait for hydration)*
+- [x] Check bundle output: the island's JS appears only on the playground page, and other routes ship no JS. *(island JS loads only on pages that use islands; other pages ship only small page scripts (theme, help dialog, glossary filter))*
 
 ## Done when
 - The playground page works in dev and in `pnpm preview`, and `pnpm verify` is green.

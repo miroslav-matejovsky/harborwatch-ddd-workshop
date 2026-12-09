@@ -1,0 +1,58 @@
+---
+order: 5
+section: subdomains
+title: Subdomains
+minutes: 3
+variant: '60'
+---
+import SubdomainBoard from '@/components/diagrams/SubdomainBoard.astro';
+import SubdomainContextMapping from '@/components/diagrams/SubdomainContextMapping.astro';
+
+<Slide id="sub-three-kinds" eyebrow="Subdomains" title="Not everything deserves the same investment" layout="compare">
+  <Columns count={3}>
+    <div class="cls-core" style="padding: 24px; border-radius: 20px; background: var(--color-surface);">
+      <p class="slide-big is-lg">Core</p>
+      <p style="margin: 0.4em 0 0;">Where we win. Build it, refine it, put your best people on it.</p>
+    </div>
+    <Reveal>
+      <div class="cls-supporting" style="padding: 24px; border-radius: 20px; background: var(--color-surface);">
+        <p class="slide-big is-lg">Supporting</p>
+        <p style="margin: 0.4em 0 0;">Must work, specific to us, but not why customers choose us. Build it simply.</p>
+      </div>
+    </Reveal>
+    <Reveal>
+      <div class="cls-generic" style="padding: 24px; border-radius: 20px; background: var(--color-surface);">
+        <p class="slide-big is-lg">Generic</p>
+        <p style="margin: 0.4em 0 0;">Everyone needs it the same way. Buy or reuse it.</p>
+      </div>
+    </Reveal>
+  </Columns>
+  <Notes>
+    - Subdomains divide the *business problem*; bounded contexts divide the *solution*. They often line up, but not always.
+    - Core: differentiation. Supporting: needed, specific, not differentiating. Generic: solved problems like login.
+    - **Example:** Identity & Access is generic, probably a bought product (§5.8). Navigation Safety is a candidate core.
+    - **Why it matters to you:** this classification is a business decision. It tells engineering where "good enough" is fine.
+    - **Transition:** "Here's a candidate classification for HarborWatch."
+  </Notes>
+</Slide>
+
+<Slide id="sub-board" density="dense" eyebrow="Subdomains" title="HarborWatch, classified (a hypothesis)" layout="diagram">
+  <SubdomainBoard />
+  <Notes>
+    - This is a hypothesis for discussion, not a decision. The case study proposes the subdomains (§5); the classification is ours.
+    - The border tells you the class: thick = core, thin = supporting, dashed = generic.
+    - **Question to the room (if time):** "Would you move anything? Is Visual Surveillance really supporting for us?"
+    - **Why it matters to you:** if a roadmap spends most effort on a generic area, that's worth a conversation.
+    - **Transition:** "Contexts don't live alone. They depend on each other, and that's what the context map shows."
+  </Notes>
+</Slide>
+
+<Slide id="sub-mapping" density="dense" eyebrow="Subdomains" title="Subdomains ↔ contexts" variant="90" minutes={3}>
+  <SubdomainContextMapping />
+  <Notes>
+    - Extended session only. Subdomains and contexts rarely map one to one.
+    - Point at Maritime Awareness: it spans Sensor Observation, Vessel Tracking and Vessel Registry.
+    - **Why it matters to you:** one business area can need several models, and one model can serve several areas.
+    - **Transition:** "Now, how do these contexts collaborate?"
+  </Notes>
+</Slide>

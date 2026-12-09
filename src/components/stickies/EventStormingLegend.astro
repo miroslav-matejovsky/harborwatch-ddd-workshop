@@ -1,0 +1,56 @@
+---
+/** The sticky-note legend (inventory #21): a side key visible throughout the Event Storming page. */
+import StickyNote, { type StickyKind } from './StickyNote.astro';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const items: { kind: StickyKind; label: string; example: string }[] = [
+  { kind: 'event', label: 'Domain event', example: 'NavigationWarningRaised' },
+  { kind: 'command', label: 'Command', example: 'AcknowledgeNavigationWarning' },
+  { kind: 'actor', label: 'Actor', example: 'Maritime Traffic Operator' },
+  { kind: 'policy', label: 'Policy', example: 'When… then…' },
+  { kind: 'aggregate', label: 'Aggregate', example: 'NavigationWarning' },
+  { kind: 'external', label: 'External system', example: 'Coastal sensor' },
+  { kind: 'read-model', label: 'Read model', example: 'Operator view' },
+  { kind: 'hotspot', label: 'Hot spot', example: 'Approaching or entering?' },
+];
+---
+
+<figure class:list={['legend', compact && 'is-compact']} aria-labelledby="es-legend-title">
+  <figcaption id="es-legend-title">Legend</figcaption>
+  <ul>
+    {items.map((i) => (
+      <li>
+        <StickyNote kind={i.kind} label={i.label} sub={compact ? undefined : i.example} size="sm" tilt={0} />
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .legend {
+    margin: 0;
+  }
+  figcaption {
+    font-weight: 750;
+    margin-bottom: 0.5rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 0.6rem;
+  }
+  .is-compact ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .is-compact :global(.sticky-note) {
+    min-height: 0;
+    padding: 0.3em 0.5em;
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+order: 1
+act: I
+title: Before anything moves
+scenario: [s1-area]
+concepts: [value-objects, aggregates, domain-events]
+---
+import ValueObjectCard from '@/components/diagrams/ValueObjectCard.astro';
+
+<Step id="act-1-area" time="07:30" title="An area is drawn" concept="value-objects" scene="layers: area equipment; context: geographic-area-management; label: Restricted Area RA-07">
+Long before any vessel moves, the Harbor Coordinator publishes <Id ref="ra-07" label />: the East Basin works zone, closed to traffic from 08:00 to 16:00.
+
+<Ctx id="geographic-area-management" /> owns the area: where it is, when it applies and which revision is current. It does not decide what an area *means* for navigation; that's <Ctx id="navigation-safety" />'s job.
+</Step>
+
+<Step id="act-1-validity" title="Values with rules built in" concept="value-objects">
+<Figure>
+  <ValueObjectCard showBounce />
+</Figure>
+
+The boundary and the validity period are **value objects**: described entirely by their values, checked once when they're created, and replaced rather than edited. A period that ends before it starts is refused on the spot, so no other part of HarborWatch ever has to check it again.
+</Step>
+
+<Step id="act-1-event" title="The first fact" concept="domain-events" scene="rail: s1-area">
+Publishing the area produces the first domain event of the day: <Ev id="RestrictedAreaPublished" />. It's a fact, in the past tense, and other contexts can react to it.
+
+The area stays the same area across revisions: if the boundary changes, <Id ref="ra-07" /> gets a new revision rather than a new identity.
+</Step>

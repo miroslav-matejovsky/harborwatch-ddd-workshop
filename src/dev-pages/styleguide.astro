@@ -1,0 +1,197 @@
+---
+/**
+ * Dev-only styleguide (plan steps 02, 07, 09): every token, base component, icon and MVP diagram,
+ * rendered from real content data. Injected only by `astro dev` (or DEV_ROUTES=1 for the axe tests).
+ */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Callout from '@/components/ui/Callout.astro';
+import ClassificationBadge from '@/components/ui/ClassificationBadge.astro';
+import ContextChip from '@/components/ui/ContextChip.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IdentifierTag from '@/components/ui/IdentifierTag.astro';
+import Kbd from '@/components/ui/Kbd.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import Quote from '@/components/ui/Quote.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import EventName from '@/components/content/EventName.astro';
+import CommandName from '@/components/content/CommandName.astro';
+import Term from '@/components/content/Term.astro';
+import Takeaway from '@/components/content/Takeaway.astro';
+import StickyNote from '@/components/stickies/StickyNote.astro';
+import EventStormingLegend from '@/components/stickies/EventStormingLegend.astro';
+import ContextCard from '@/components/diagrams/ContextCard.astro';
+import IsNotList from '@/components/diagrams/IsNotList.astro';
+import ContextOwnershipTable from '@/components/diagrams/ContextOwnershipTable.astro';
+import SubdomainBoard from '@/components/diagrams/SubdomainBoard.astro';
+import SubdomainContextMapping from '@/components/diagrams/SubdomainContextMapping.astro';
+import ContextMap from '@/components/diagrams/ContextMap.astro';
+import IdentityBadges from '@/components/diagrams/IdentityBadges.astro';
+import ValueObjectCard from '@/components/diagrams/ValueObjectCard.astro';
+import EntityVsValueObject from '@/components/diagrams/EntityVsValueObject.astro';
+import IncidentAggregateDiagram from '@/components/diagrams/IncidentAggregateDiagram.astro';
+import WarningStateMachine from '@/components/diagrams/WarningStateMachine.astro';
+import RecordsOffice from '@/components/diagrams/RecordsOffice.astro';
+import EventRail from '@/components/diagrams/EventRail.astro';
+import CommandEventPolicy from '@/components/diagrams/CommandEventPolicy.astro';
+import KnowledgeLanes from '@/components/diagrams/KnowledgeLanes.astro';
+import FreshnessBadge from '@/components/diagrams/FreshnessBadge.astro';
+import RequirementHighlight from '@/components/diagrams/RequirementHighlight.astro';
+import Takeaways from '@/components/diagrams/Takeaways.astro';
+import HarborMap from '@/components/harbor/HarborMap.astro';
+import { list } from '@/lib/content/data';
+
+const contexts = await list('contexts');
+const families = ['observe-track', 'safety-areas', 'operations', 'infrastructure', 'presentation', 'generic'];
+const stickyKinds = ['event', 'command', 'actor', 'policy', 'aggregate', 'external', 'read-model', 'hotspot'] as const;
+const icons = [
+  'ship',
+  'clock',
+  'eye',
+  'check',
+  'x',
+  'help',
+  'monitor',
+  'presentation',
+  'keyboard',
+  'reset',
+  'question',
+  'alert',
+  'lightbulb',
+  'quote',
+  'users',
+  'map',
+  'sticky',
+  'story',
+  'timer',
+  'search',
+  'printer',
+  'link',
+  'ban',
+  'hourglass',
+] as const;
+---
+
+<ReferenceLayout title="Styleguide" description="Tokens, components and diagrams (dev only)." wide>
+  <h1 class="text-4xl font-extrabold">Styleguide</h1>
+  <p class="text-muted">
+    Toggle the projector theme with <Kbd>T</Kbd> to check both themes.
+  </p>
+
+  <SectionHeading id="families">Context families</SectionHeading>
+  <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
+    {families.map((f) => (
+      <div data-family={f} class="rounded-xl border-2 border-(--fam-border) bg-(--fam-surface) p-3 text-(--fam-ink)">
+        <strong>{f}</strong>
+      </div>
+    ))}
+  </div>
+
+  <SectionHeading id="classification">Classification by border</SectionHeading>
+  <div class="grid grid-cols-2 gap-3 md:grid-cols-4" data-family="safety-areas">
+    {(['core', 'supporting', 'generic', 'open'] as const).map((c) => (
+      <div class={`cls-${c} rounded-xl bg-(--color-surface) p-3`}>
+        <ClassificationBadge classification={c} />
+      </div>
+    ))}
+  </div>
+
+  <SectionHeading id="stickies">Sticky notes</SectionHeading>
+  <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+    {stickyKinds.map((k) => (
+      <StickyNote kind={k} label={`A ${k} sticky`} sub="second line" family="safety-areas" />
+    ))}
+  </div>
+  <div class="mt-6">
+    <EventStormingLegend />
+  </div>
+
+  <SectionHeading id="freshness">Freshness</SectionHeading>
+  <p class="flex gap-3">
+    <FreshnessBadge seconds={4} />
+    <FreshnessBadge seconds={20} />
+    <FreshnessBadge seconds={45} />
+    <FreshnessBadge seconds={8} tick />
+  </p>
+
+  <SectionHeading id="ui">Base components</SectionHeading>
+  <div class="grid gap-4">
+    <p class="flex flex-wrap gap-2">
+      {contexts.map((c) => (
+        <ContextChip id={c.id} />
+      ))}
+    </p>
+    <p>
+      Identifiers: <IdentifierTag ref="t-204" />, <IdentifierTag ref="nw-5531" label />,{' '}
+      <IdentifierTag ref="northern-star" />. Term: <Term id="observation" />. Event:{' '}
+      <EventName id="NavigationWarningRaised" />. Command: <CommandName id="AcknowledgeNavigationWarning" />.
+    </p>
+    <p class="flex gap-2">
+      <Badge>Neutral</Badge>
+      <Badge tone="core">Core</Badge>
+      <Badge tone="ok">Accepted</Badge>
+      <Badge tone="bounce">Bounced</Badge>
+      <Badge tone="decision">PO decision</Badge>
+      <Badge tone="hypothesis">Hypothesis</Badge>
+    </p>
+    <p class="flex gap-3">
+      <LinkButton href="#ui" variant="primary" icon="story">
+        Primary
+      </LinkButton>
+      <LinkButton href="#ui" icon="presentation">
+        Secondary
+      </LinkButton>
+      <LinkButton href="#ui" variant="quiet">
+        Quiet
+      </LinkButton>
+    </p>
+    <div class="grid gap-3 md:grid-cols-2">
+      <Callout variant="decide">Which roles may acknowledge a warning?</Callout>
+      <Callout variant="analogy">An incident folder with one custodian.</Callout>
+      <Callout variant="misconception">"Bounded context = microservice." No.</Callout>
+      <Callout variant="question">Which word in your backlog do people interpret differently?</Callout>
+    </div>
+    <Quote section="20">One real world does not require one universal software model.</Quote>
+    <Takeaway concept="aggregates" />
+    <p class="flex flex-wrap gap-4 text-2xl">
+      {icons.map((i) => (
+        <Icon name={i} label={i} />
+      ))}
+    </p>
+  </div>
+
+  <SectionHeading id="contexts">Context cards</SectionHeading>
+  <div class="grid gap-4 md:grid-cols-3">
+    {contexts.slice(0, 6).map((c) => (
+      <ContextCard id={c.id} show={['question', 'owns', 'vessel', 'classification']} />
+    ))}
+  </div>
+
+  <SectionHeading id="harbor">Harbor map</SectionHeading>
+  <div class="max-w-3xl">
+    <HarborMap
+      layers={['area', 'equipment', 'track', 'vessel', 'uncertainty', 'warning']}
+      vessel={{ x: 560, y: 260, label: 'Monitored Vessel' }}
+    />
+  </div>
+
+  <SectionHeading id="diagrams">MVP diagrams</SectionHeading>
+  <div class="grid grid-cols-1 gap-10">
+    <IsNotList include="all" />
+    <ContextOwnershipTable />
+    <SubdomainBoard />
+    <SubdomainContextMapping />
+    <ContextMap />
+    <IdentityBadges />
+    <ValueObjectCard />
+    <EntityVsValueObject />
+    <IncidentAggregateDiagram />
+    <WarningStateMachine highlight="acknowledged" />
+    <RecordsOffice />
+    <EventRail orientation="horizontal" />
+    <CommandEventPolicy />
+    <KnowledgeLanes />
+    <RequirementHighlight id="req-a" questions />
+    <Takeaways links />
+  </div>
+</ReferenceLayout>

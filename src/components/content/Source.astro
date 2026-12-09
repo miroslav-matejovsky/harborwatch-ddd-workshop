@@ -1,0 +1,19 @@
+---
+/** A reference to the business document: `<Source section="7" />` renders "§7". */
+interface Props {
+  section: string;
+}
+const { section } = Astro.props;
+---
+
+<span class="source" title={`HarborWatch case study, section ${section}`}>
+  §{section}
+</span>
+
+<style>
+  .source {
+    color: var(--color-muted);
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+</style>

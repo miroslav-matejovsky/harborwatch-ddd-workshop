@@ -1,0 +1,34 @@
+---
+/** Dev playground: every island on one page, in reading mode and presenter mode. */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import GodVessel from '@/components/interactive/GodVessel.astro';
+import LensSwitcher from '@/components/interactive/LensSwitcher.astro';
+import LifecycleGame from '@/components/interactive/LifecycleGame.astro';
+import WhoOwnsQuiz from '@/components/interactive/WhoOwnsQuiz.astro';
+import SameWordExplorer from '@/components/interactive/SameWordExplorer.astro';
+import SameOrNew from '@/components/interactive/SameOrNew.astro';
+import EventTimeline from '@/components/interactive/EventTimeline.astro';
+---
+
+<ReferenceLayout title="Island playground" description="All interactive islands (dev only)." wide>
+  <h1 class="text-4xl font-extrabold">Island playground</h1>
+  <SectionHeading id="god-vessel">God Vessel</SectionHeading>
+  <GodVessel />
+  <SectionHeading id="lens">Lens switcher</SectionHeading>
+  <LensSwitcher />
+  <SectionHeading id="lens-presenter">Lens switcher (presenter)</SectionHeading>
+  <LensSwitcher presenter />
+  <SectionHeading id="game">Lifecycle game</SectionHeading>
+  <LifecycleGame />
+  <SectionHeading id="quiz">Who owns this? (presenter, 60)</SectionHeading>
+  <WhoOwnsQuiz mode="presenter" sixty />
+  <SectionHeading id="quiz-self">Who owns this? (self)</SectionHeading>
+  <WhoOwnsQuiz />
+  <SectionHeading id="same-word">Same word</SectionHeading>
+  <SameWordExplorer />
+  <SectionHeading id="same-or-new">Same or new?</SectionHeading>
+  <SameOrNew />
+  <SectionHeading id="timeline">Event timeline</SectionHeading>
+  <EventTimeline />
+</ReferenceLayout>

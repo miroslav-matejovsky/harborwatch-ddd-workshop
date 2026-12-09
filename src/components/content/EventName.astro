@@ -1,0 +1,28 @@
+---
+/** An event name in its business form, marked with the emitting context's family color and name. */
+import { get } from '@/lib/content/data';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const event = await get('events', id);
+const ctx = await get('contexts', event.data.context.id);
+---
+
+<span class="event-name" data-family={ctx.data.family} title={`${event.data.happened} (${ctx.data.name})`}>
+  {event.id}
+</span>
+
+<style>
+  .event-name {
+    display: inline-block;
+    padding: 0 0.35em;
+    border-left: 0.3em solid var(--fam-border);
+    background: var(--color-sticky-event);
+    color: var(--color-sticky-ink);
+    font-weight: 650;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+</style>

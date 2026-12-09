@@ -1,0 +1,28 @@
+---
+title: Repositories
+order: 8
+oneSentence: Where the model goes to retrieve a whole aggregate by its identity and to put it away again, without caring how or where it is stored.
+plain: The records office.
+whyItMatters:
+  - Lookups use business identity, so identity rules matter.
+  - All or nothing. You always get the complete INC-0042, never half an incident.
+  - Searches for screens and reports are often served by separate views optimized for reading.
+  - Retention, archiving and protection against modification are business and compliance decisions (§5.9).
+analogy: The harbor records office. You hand in file number INC-0042 and get the complete folder back; the clerk decides which shelf it goes on.
+misconceptions:
+  - myth: A repository is the database.
+    reality: It is a model-level idea. Storage is a technical detail behind it.
+  - myth: Every query goes through repositories.
+    reality: Search and reporting views are often separate and optimized for reading.
+  - myth: Repositories share data between contexts.
+    reality: No. Each context's repositories serve only its own aggregates (Principle 6).
+prompts:
+  - What do operators need to find quickly, and how old may the results be?
+  - What must never be changed after an incident is closed?
+  - How long must communication metadata be kept, and who decides?
+takeaway: 'Repositories give the model whole, consistent aggregates by their identity. Your decisions are what must be findable, how long it is kept, and what can never be changed.'
+timing: { sixty: About 1 minute, ninety: About 3 minutes }
+sources: ['5.9', '6.8', '8', '17']
+---
+
+The business document has no material on repositories, so this content was written for the presentation. **The decisions that are yours:** retention (how long closed incidents and communication metadata are kept), protection (can a closed incident's record ever change?), searches (what must be found quickly, and how old may results be?), and references after archiving.

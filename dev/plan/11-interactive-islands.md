@@ -36,9 +36,9 @@ Stretch islands (delay simulator, clickable context map, subdomain classifier, d
 ---
 
 ## Tasks
-- [ ] Build the MVP islands in this order: `GodVessel`, `LensSwitcher`, `LifecycleGame`, `SameWordExplorer`, `WhoOwnsQuiz`, `EventTimeline`, `SameOrNew`, `RequirementReveal`.
-- [ ] Give each a styleguide/playground entry with real data.
-- [ ] Test each inside a deck slide (with the deck engine) and, where used, inside a story step.
+- [x] Build the MVP islands in this order: `GodVessel`, `LensSwitcher`, `LifecycleGame`, `SameWordExplorer`, `WhoOwnsQuiz`, `EventTimeline`, `SameOrNew`, `RequirementReveal`. *(seven islands plus `AckDemo` (the double acknowledgment, small enough for story Act III, where the full game would be too much). Differences from the table: `RequirementReveal` is not an island; slide `req-a-hidden` reveals each hidden question with deck fragments over the static `RequirementHighlight`, which works the same in the PDF. `EventTimeline` is on the 90-minute slide `consistency-timeline`; the story and glossary use the static `EventRail` and the events table)*
+- [x] Give each a styleguide/playground entry with real data. *(`/dev/playground/islands`)*
+- [x] Test each inside a deck slide (with the deck engine) and, where used, inside a story step. *(checked in the browser at 1600×900 in the deck and in the story; e2e covers God Vessel, lens switcher, ack demo; every island page passes axe)*
 
 ## Done when
 - Each MVP island works by keyboard in the deck and in its other homes, passes axe, has a reduced-motion version, and stays within the JS budget.

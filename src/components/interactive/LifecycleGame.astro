@@ -1,0 +1,31 @@
+---
+/** MDX/page wrapper for "Try to break the rules" (inventory #4). */
+import LifecycleGameIsland from '@/components/islands/LifecycleGame.svelte';
+import { get } from '@/lib/content/data';
+import { scenarioNames } from './islandData';
+
+interface Props {
+  presenter?: boolean;
+  size?: 'deck' | 'page';
+  warningOnly?: boolean;
+}
+const { presenter = false, size = 'page', warningOnly = false } = Astro.props;
+const names = await scenarioNames();
+const ns = await get('contexts', 'navigation-safety');
+const im = await get('contexts', 'incident-management');
+const contexts = {
+  warning: { name: ns.data.name, family: ns.data.family },
+  incident: { name: im.data.name, family: im.data.family },
+};
+---
+
+<div class="island-frame" data-island="lifecycle-game">
+  <LifecycleGameIsland client:visible {names} {contexts} {presenter} {size} {warningOnly} />
+  <noscript>
+    <p>
+      This interactive game needs JavaScript. The rules it plays: {names.warning} can be acknowledged once; it resolves
+      when {names.vessel} leaves {names.area}; {names.incident} closes only when its own record says the warning is
+      resolved.
+    </p>
+  </noscript>
+</div>

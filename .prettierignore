@@ -1,0 +1,13 @@
+dist/
+.astro/
+node_modules/
+pnpm-lock.yaml
+test-results/
+playwright-report/
+exports/
+dev/
+# Hand-laid-out content: Prettier would split the one-line YAML entries and add blank lines inside MDX blocks
+# (which changes how MDX parses). tests/unit/integrity.test.ts guards this folder instead.
+src/content/
+# Personal editor settings
+.vscode/settings.json

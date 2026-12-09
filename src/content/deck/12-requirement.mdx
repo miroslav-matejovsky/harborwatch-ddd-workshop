@@ -1,0 +1,86 @@
+---
+order: 12
+section: requirement
+title: 'Your role: Requirement A'
+minutes: 8
+variant: '60'
+---
+import RequirementHighlight from '@/components/diagrams/RequirementHighlight.astro';
+import AcceptanceCriteria from '@/components/diagrams/AcceptanceCriteria.astro';
+import RequirementCard from '@/components/diagrams/RequirementCard.astro';
+
+<Slide id="req-a-divider" layout="divider" title="Your role">
+  <p class="slide-eyebrow">Putting it to work</p>
+  <Big size="hero">Your role: Requirement A</Big>
+  <p style="font-size: var(--text-deck-lg); margin: 0;">One ordinary user story. How many decisions does it hide?</p>
+  <Notes>
+    - This is the part that matters most for your daily work. Eight minutes.
+    - **Transition:** "Here's the story, exactly as it appears in the case study (§15)."
+  </Notes>
+</Slide>
+
+<Slide id="req-a-text" title="Requirement A" layout="statement">
+  <RequirementCard id="req-a" notes={false} />
+  <Notes>
+    - Read it aloud. It looks complete. Primary context: Navigation Safety; supporting: Tracking, Geographic Area Management, Visualization.
+    - **Question to the room:** "Would you accept this into a sprint as it is?" Most people say yes.
+    - **Transition:** "Let's look at the words."
+  </Notes>
+</Slide>
+
+<Slide id="req-a-hidden" density="dense" title="Find the hidden decisions" layout="question">
+  <RequirementHighlight id="req-a" questions fragments />
+  <Notes>
+    - Reveal one highlighted word at a time and ask the room the question before you reveal the next.
+    - "monitored vessel": identified only, or any track? "enters": inside, or predicted to enter? "active": whose clock decides? "notified": once, or again after acknowledging?
+    - Each answer belongs to a specific context. That's why naming the context matters.
+    - **Question to the room:** this is the main exercise. Three minutes.
+    - **Why it matters to you:** every highlighted word is a decision. If you don't make it, a developer will, silently.
+    - **Transition:** "Here's what those decisions look like as acceptance criteria."
+  </Notes>
+</Slide>
+
+<Slide id="req-a-criteria" density="dense" title="Decisions become acceptance criteria">
+  <AcceptanceCriteria id="req-a" sixty fragments />
+  <Notes>
+    - Four of the eight criteria (all eight are on the Event Storming and contexts pages).
+    - Dashed cards are **PO decisions**: the case study doesn't answer them. For example AC4: what happens for an unidentified object?
+    - Point at "Acknowledging is not resolving": that's the invariant from the lifecycle game, written as a criterion.
+    - **Why it matters to you:** invariants and "how old is too old" make the best acceptance criteria: testable, and in business language.
+    - **Transition:** "And the story itself, rewritten."
+  </Notes>
+</Slide>
+
+<Slide id="req-a-rewritten" title="Requirement A, rewritten" layout="compare">
+  <Columns>
+    <div>
+      <p class="slide-ask-label">Before</p>
+      <RequirementCard id="req-a" notes={false} />
+    </div>
+    <Reveal>
+      <p class="slide-ask-label">After</p>
+      <p style="font-size: var(--text-deck-sm); margin: 0; font-weight: 650;">“As a maritime traffic operator, I want a <Term id="navigation-warning" text="navigation warning" /> to be raised when a <Term id="monitored-vessel" text="monitored vessel" />, identified or not, is estimated to be inside, or predicted to enter within N minutes, a <Term id="restricted-area" text="restricted area" /> that is <Term id="active" text="active" /> at that time, so that I can assess the situation.”</p>
+    </Reveal>
+  </Columns>
+  <Notes>
+    - Longer, but every word now has one meaning in Navigation Safety, and "N minutes" is an explicit open decision.
+    - **Question to the room:** "What's the value of N for your users?" Don't answer it; that's the point.
+    - **Transition:** "Let's wrap up."
+  </Notes>
+</Slide>
+
+<Slide id="req-b" title="Requirement B" variant="90" minutes={2}>
+  <RequirementCard id="req-b" />
+  <Notes>
+    - Extended session only. Same exercise: which words hide decisions? "selected maritime object", "visual observation".
+    - **Transition:** "Requirement C."
+  </Notes>
+</Slide>
+
+<Slide id="req-c" title="Requirement C" variant="90" minutes={2}>
+  <RequirementCard id="req-c" />
+  <Notes>
+    - Extended session only. Watch for "close" and "resolved": the words from the lifecycle game.
+    - **Transition:** "Let's wrap up."
+  </Notes>
+</Slide>

@@ -1,0 +1,20 @@
+---
+/** Core / supporting / generic / open, as text: the border style carries it visually. */
+import Badge from './Badge.astro';
+
+interface Props {
+  classification: 'core' | 'supporting' | 'generic' | 'open' | 'core-or-supporting';
+}
+const { classification } = Astro.props;
+const label: Record<Props['classification'], string> = {
+  core: 'Core',
+  supporting: 'Supporting',
+  generic: 'Generic',
+  open: 'Not 1:1',
+  'core-or-supporting': 'Core or supporting?',
+};
+---
+
+<Badge tone={classification === 'core' ? 'core' : classification === 'open' ? 'hypothesis' : 'neutral'}>
+  {label[classification]}
+</Badge>

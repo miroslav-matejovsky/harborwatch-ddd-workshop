@@ -97,14 +97,16 @@ harborwatch/
 ---
 
 ## Tasks
-- [ ] Create the folder skeleton with a `.gitkeep` or a README line where useful.
-- [ ] Stub every route with a heading so navigation can be tested from day one.
-- [ ] Add the dev-only routes integration with a placeholder styleguide page.
-- [ ] Write the conventions above into the root README (short version) or a `CONTRIBUTING.md`.
-- [ ] Add an ESLint rule or simple test that fails if a Svelte file appears outside `components/islands/` (optional, cheap guard).
+- [x] Create the folder skeleton with a `.gitkeep` or a README line where useful.
+- [x] Stub every route with a heading so navigation can be tested from day one. *(every route is now real)*
+- [x] Add the dev-only routes integration with a placeholder styleguide page. *(`src/integrations/dev-routes.ts`: `/dev/styleguide` and `/dev/playground/*`, in dev or with `DEV_ROUTES=1`)*
+- [x] Write the conventions above into the root README (short version) or a `CONTRIBUTING.md`. *(`CONTRIBUTING.md`)*
+- [x] Add an ESLint rule or simple test that fails if a Svelte file appears outside `components/islands/` (optional, cheap guard). *(test in `tests/unit/integrity.test.ts`)*
 
 ## Done when
 - The skeleton is committed, all routes respond, `/dev/styleguide` exists in dev and is absent from `dist/`.
 
 ## Decisions to record
 - Hash fragments vs. path segments for deck slides and story steps (recommendation: hash fragments; one HTML page per mode keeps the static build simple and works offline).
+
+**Decided (2026-12-09):** hash fragments. `/deck/#slide-id/2` (slide and fragment) and `/story/#step-id`; links use `history.replaceState`, so stepping doesn't flood the back button. Reference pages use plain element ids (`/glossary/#status`, `/contexts/#vessel-tracking`, `/event-storming/#hotspot-7`).

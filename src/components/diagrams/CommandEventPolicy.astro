@@ -1,0 +1,86 @@
+---
+/** Inventory #18: command → event → policy, with the HarborWatch example. */
+import StickyNote from '@/components/stickies/StickyNote.astro';
+import { get } from '@/lib/content/data';
+
+const command = await get('commands', 'AcknowledgeNavigationWarning');
+const event = await get('events', 'NavigationWarningAcknowledged');
+const raised = await get('events', 'NavigationWarningRaised');
+const policy = await get('policies', 'evaluate-navigation-condition');
+const actor = await get('roles', command.data.actor.id);
+---
+
+<figure class="cep">
+  <div class="flow">
+    <div class="col">
+      <StickyNote kind="actor" label={actor.data.name} size="sm" />
+      <StickyNote kind="command" label={command.id} sub="a request: may be refused" />
+    </div>
+    <span class="arrow" aria-hidden="true">
+      →
+    </span>
+    <div class="col">
+      <StickyNote kind="event" label={event.id} sub="a fact: already happened" family="safety-areas" />
+    </div>
+    <span class="arrow" aria-hidden="true">
+      ·····
+    </span>
+    <div class="col">
+      <StickyNote kind="policy" label={policy.data.text} sub="a reaction rule" />
+      <StickyNote kind="event" label={raised.id} family="safety-areas" size="sm" />
+    </div>
+  </div>
+  <table class="data-table">
+    <caption class="sr-only">Command, event and policy compared</caption>
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        <th scope="col">Command</th>
+        <th scope="col">Event</th>
+        <th scope="col">Policy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Grammar</th>
+        <td>Imperative</td>
+        <td>Past tense</td>
+        <td>"Whenever… then…"</td>
+      </tr>
+      <tr>
+        <th scope="row">Can it fail?</th>
+        <td>Yes, it can be refused</td>
+        <td>No, it already happened</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <th scope="row">Who</th>
+        <td>An actor or a policy issues it</td>
+        <td>An aggregate emits it</td>
+        <td>A context reacts with it</td>
+      </tr>
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .cep {
+    margin: 0;
+    display: grid;
+    gap: 1.2em;
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1.2fr;
+    align-items: center;
+    gap: 0.8em;
+  }
+  .col {
+    display: grid;
+    gap: 0.5em;
+  }
+  .arrow {
+    font-size: 1.8em;
+    font-weight: 800;
+  }
+</style>

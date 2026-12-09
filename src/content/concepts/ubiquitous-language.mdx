@@ -1,0 +1,32 @@
+---
+title: Ubiquitous Language
+order: 1
+oneSentence: A shared, precise vocabulary, agreed between business experts and developers and used the same way in conversations, stories, acceptance criteria and the software itself, within one bounded context.
+plain: The agreed words, used everywhere.
+whyItMatters:
+  - POs co-author the language (§14).
+  - Many requirement defects begin as a word that means different things to different people.
+  - When the software uses the same words as the backlog, reviews, testing and acceptance are easier.
+  - Language is the first sign of a boundary. When a word changes meaning, you have probably crossed into another context.
+analogy: Marine radio communication. Mariners use standard phrases with exact meanings, because ambiguity at sea is dangerous. HarborWatch needs the same discipline, with one phrasebook per context.
+misconceptions:
+  - myth: The ubiquitous language is one glossary for the whole company.
+    reality: It is defined per bounded context. A product-wide glossary can exist as an index that points to each context's definitions.
+  - myth: It's just naming, a cosmetic concern.
+    reality: Names carry rules. Treating "acknowledged" as "resolved" could hide an unsafe condition.
+  - myth: Developers can rename things later.
+    reality: Renaming late is expensive; misaligned names have already spread into reports, interfaces and training.
+  - myth: Synonyms make writing less repetitive.
+    reality: Within a ubiquitous language a synonym is a defect. One term per concept per context.
+prompts:
+  - Which word in your current backlog do people interpret differently?
+  - Does "resolved" mean the same thing for warnings and for incidents?
+  - When operators and engineers use different words for the same thing, who decides the official term?
+takeaway: Words are part of the model. Within a context, one term means one thing. Across contexts, the same word may mean different things, and that is fine as long as it is explicit.
+timing: { sixty: About 6 minutes, ninety: 10–12 minutes }
+sources: ['4', '6', '7', '13', '14']
+---
+
+"Observation" means four different things in HarborWatch: a **sensor observation** (a measurement), a **visual observation** (a recorded result), an **operator observation** (what someone reported seeing) and a **health observation** (a reading about the equipment itself). A story that says *"show the latest observation"* is ambiguous until the context is named.
+
+**Practices for POs:** name the context on every epic or story; keep a glossary per context with domain experts; no synonyms in acceptance criteria; treat *status, data, info, handle, process, update, manage* as red flags; listen for developers translating ("so in our system that means…").

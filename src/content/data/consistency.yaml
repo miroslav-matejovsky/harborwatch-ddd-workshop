@@ -1,0 +1,15 @@
+# What can go wrong across contexts, and the decisions that belong to POs (evaluation/19).
+- { id: delay, order: 1, kind: problem, title: Delay, text: 'Tracking updates arrive 90 seconds late. Navigation Safety evaluates an old position, and Visualization shows the vessel outside RA-07 when it is already inside.' }
+- { id: out-of-order, order: 2, kind: problem, title: Out of order, text: 'Two track updates arrive swapped, and the vessel appears to jump backwards.' }
+- { id: duplicates, order: 3, kind: problem, title: Duplicates, text: 'NavigationWarningRaised is delivered twice. Does the operator see two warnings? Does the incident reference it twice?' }
+- { id: partial-failure, order: 4, kind: problem, title: Missing information, text: 'CS-03 develops a fault. Tracking continues on predictions, the track quality drops, and eventually TrackLost?' }
+- { id: clocks, order: 5, kind: problem, title: Clocks disagree, text: 'The restriction ends at 16:00, but by whose clock? Sensor timestamps and server time may differ.' }
+- { id: uncertainty, order: 6, kind: problem, title: Uncertainty, text: 'The uncertainty around the estimated position overlaps the area boundary. Is the vessel inside or outside?' }
+- { id: d-age, order: 11, kind: decision, title: Acceptable information age, text: 'How old may a track position be before navigation evaluation treats it as stale?' }
+- { id: d-stale, order: 12, kind: decision, title: Behavior when stale, text: 'Suppress the warning, raise it with an "uncertain" flag, or escalate?' }
+- { id: d-uncertainty, order: 13, kind: decision, title: Handling uncertainty, text: 'Warn when the uncertainty area overlaps the boundary, or only when the estimate itself is inside?' }
+- { id: d-duplicates, order: 14, kind: decision, title: Handling duplicates, text: 'What should the operator see when the same fact arrives twice? Ideally, nothing changes.' }
+- { id: d-ordering, order: 15, kind: decision, title: Ordering, text: 'Does "latest" mean the most recent by event time or by arrival time?' }
+- { id: d-failures, order: 16, kind: decision, title: Behavior during failures, text: 'When Device Health cannot be reached, show the last known status with its age, or "unknown"?' }
+- { id: d-time, order: 17, kind: decision, title: Time source, text: 'Which clock defines validity periods? UTC for storage and local time for display?' }
+- { id: d-freshness, order: 18, kind: decision, title: Freshness indicators, text: 'Where must operators see how old the information is?' }

@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" title="Projector theme (T)">
+  <Icon name="monitor" />
+  <span>Projector theme</span>
+</button>
+
+<script>
+  import { applyTheme, storedTheme, toggleTheme } from '@/lib/theme';
+  import { isInWidget } from '@/lib/a11y/motion';
+
+  const sync = () => {
+    const on = document.documentElement.dataset['theme'] === 'projector';
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(on)));
+  };
+  applyTheme(storedTheme());
+  sync();
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) =>
+    b.addEventListener('click', () => {
+      toggleTheme();
+      sync();
+    }),
+  );
+  window.addEventListener('keydown', (e) => {
+    if ((e.key === 't' || e.key === 'T') && !e.altKey && !e.ctrlKey && !e.metaKey && !isInWidget(e.target)) {
+      if (document.body.dataset['ownThemeKey'] === 'true') return;
+      toggleTheme();
+      sync();
+    }
+  });
+  window.addEventListener('hw:theme', sync);
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .theme-toggle[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+/**
+ * Event Storming vocabulary (evaluation/32). Sticky colors appear only on these square, slightly rotated shapes.
+ * Events carry a colored left edge for the context that emitted them.
+ */
+export type StickyKind = 'event' | 'command' | 'actor' | 'policy' | 'aggregate' | 'external' | 'read-model' | 'hotspot';
+
+interface Props {
+  kind: StickyKind;
+  label: string;
+  /** Second line, for example the time or the context name. */
+  sub?: string | undefined;
+  /** Context family of the emitting context (events) for the colored edge. */
+  family?: string | undefined;
+  size?: 'sm' | 'md' | 'lg';
+  tilt?: number;
+  class?: string;
+  id?: string;
+}
+
+const kindName: Record<StickyKind, string> = {
+  event: 'Domain event',
+  command: 'Command',
+  actor: 'Actor',
+  policy: 'Policy',
+  aggregate: 'Aggregate',
+  external: 'External system',
+  'read-model': 'Read model',
+  hotspot: 'Hot spot',
+};
+
+const { kind, label, sub, family, size = 'md', tilt, class: className, id } = Astro.props;
+const rotation = tilt ?? (kind === 'hotspot' ? -4 : ((label.length * 7) % 5) - 2);
+---
+
+<div
+  class:list={['sticky-note', `is-${kind}`, `size-${size}`, className]}
+  data-family={family}
+  style={`--tilt: ${rotation}deg`}
+  id={id}
+>
+  <span class="kind">{kindName[kind]}</span>
+  <span class="label">{label}</span>
+  {sub && <span class="sub">{sub}</span>}
+</div>
+
+<style>
+  .sticky-note {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    padding: 0.55em 0.65em 0.6em;
+    min-height: 5.2em;
+    border-radius: var(--radius-sticky);
+    color: var(--color-sticky-ink);
+    box-shadow: var(--shadow-sticky);
+    transform: rotate(var(--tilt));
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .kind {
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .label {
+    font-weight: 700;
+    font-size: 0.95em;
+  }
+  .sub {
+    font-size: 0.78em;
+    opacity: 0.85;
+  }
+  .size-sm {
+    font-size: 0.85rem;
+  }
+  .size-md {
+    font-size: 1rem;
+  }
+  .size-lg {
+    font-size: 1.15rem;
+    min-height: 6.5em;
+  }
+  .is-event {
+    background: var(--color-sticky-event);
+    border-left: 0.45em solid var(--fam-border, transparent);
+  }
+  .is-command {
+    background: var(--color-sticky-command);
+  }
+  .is-actor {
+    background: var(--color-sticky-actor);
+    min-height: 3.6em;
+    font-size: 0.88em;
+  }
+  .is-policy {
+    background: var(--color-sticky-policy);
+  }
+  .is-aggregate {
+    background: var(--color-sticky-aggregate);
+    min-height: 6em;
+  }
+  .is-external {
+    background: var(--color-sticky-external);
+    min-height: 6em;
+  }
+  .is-read-model {
+    background: var(--color-sticky-read-model);
+  }
+  .is-hotspot {
+    background: var(--color-sticky-hotspot);
+    border: 2px dashed var(--color-sticky-ink);
+  }
+  :global([data-theme='projector']) .sticky-note {
+    outline: 2px solid var(--color-sticky-ink);
+  }
+</style>

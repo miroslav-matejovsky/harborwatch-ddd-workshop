@@ -1,0 +1,45 @@
+---
+order: 11
+section: consistency
+title: Consistency and Time
+minutes: 3
+variant: '60'
+---
+import KnowledgeLanes from '@/components/diagrams/KnowledgeLanes.astro';
+import FreshnessBadge from '@/components/diagrams/FreshnessBadge.astro';
+import EventTimeline from '@/components/interactive/EventTimeline.astro';
+
+<Slide id="consistency-lanes" density="dense" eyebrow="Consistency and Time" title="Contexts learn at different moments" layout="diagram" story="act-6-time">
+  <KnowledgeLanes />
+  <Notes>
+    - Inside an aggregate, rules hold instantly. Across contexts, information takes time to arrive.
+    - Each lane shows when a context *learns* something. The map may show the vessel inside a moment after Navigation Safety already knew.
+    - **Example:** <Ev id="NavigationWarningResolved" /> at 09:31; Incident Management records it a little later, through a policy.
+    - **Why it matters to you:** "a moment later" is usually fine, *if the business decided how long a moment may be*.
+    - **Transition:** "So: how old is too old?"
+  </Notes>
+</Slide>
+
+<Slide id="consistency-how-old" eyebrow="Consistency and Time" title="How old is too old?" layout="question" story="act-6-time">
+  <div style="display: flex; gap: 24px; font-size: var(--text-deck-lg);">
+    <FreshnessBadge seconds={4} />
+    <FreshnessBadge seconds={20} />
+    <FreshnessBadge seconds={45} />
+  </div>
+  <Ask minutes={1}>The vessel's position on the map is 45 seconds old. Is that still safe to act on? Who decides?</Ask>
+  <Notes>
+    - Hidden staleness is what's unsafe. Visible, explicitly bounded staleness is a business decision (§12).
+    - The badges show the information's age, never color alone: the icon and the word change too.
+    - **Question to the room:** take two or three answers. The real answer: "it depends on the purpose", which is exactly why the business must say.
+    - **Why it matters to you:** add "how old may this be?" to any story that shows or uses information from another context.
+    - **Transition:** "Now let's put all of this to work on a real requirement."
+  </Notes>
+</Slide>
+
+<Slide id="consistency-timeline" eyebrow="Consistency and Time" title="Move “now” through the scenario" layout="demo" variant="90" minutes={4}>
+  <EventTimeline size="deck" />
+  <Notes>
+    - Extended session only. Drag "now" and ask what each context knows at that moment.
+    - **Transition:** "Your role: Requirement A."
+  </Notes>
+</Slide>

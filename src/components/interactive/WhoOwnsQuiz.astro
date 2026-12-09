@@ -1,0 +1,31 @@
+---
+/** MDX/page wrapper for "Who owns this?" (inventory #7). */
+import WhoOwnsQuizIsland from '@/components/islands/WhoOwnsQuiz.svelte';
+import { list } from '@/lib/content/data';
+import { contextLites } from './islandData';
+
+interface Props {
+  mode?: 'presenter' | 'self';
+  /** Only the five items asked aloud in the 60-minute session. */
+  sixty?: boolean;
+  size?: 'deck' | 'page';
+}
+const { mode = 'self', sixty = false, size = 'page' } = Astro.props;
+const items = (await list('quiz'))
+  .filter((q) => !sixty || q.data.inSixty)
+  .map((q) => ({ id: q.id, item: q.data.item, answer: q.data.answer.id, why: q.data.why }));
+const contexts = (await contextLites()).filter((c) => !['identity-access', 'audit'].includes(c.id));
+---
+
+<div class="island-frame" data-island="who-owns">
+  <WhoOwnsQuizIsland client:visible {items} {contexts} {mode} {size} />
+  <noscript>
+    <ol>
+      {items.map((i) => (
+        <li>
+          {i.item}: {contexts.find((c) => c.id === i.answer)?.name}. {i.why}
+        </li>
+      ))}
+    </ol>
+  </noscript>
+</div>

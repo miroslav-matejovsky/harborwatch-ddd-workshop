@@ -1,0 +1,111 @@
+# DDD in plain words (evaluation/01 translation table and evaluation/31 cheat sheet).
+- id: ubiquitous-language
+  order: 1
+  term: Ubiquitous Language
+  plain: The agreed words, used everywhere within a context
+  anchor: Standard marine radio phrases
+  example: '"Monitored Vessel" in Navigation Safety'
+  concept: ubiquitous-language
+- id: bounded-context
+  order: 2
+  term: Bounded Context
+  plain: 'A boundary of meaning: the area where a model applies'
+  anchor: One of several maps of the same harbor
+  example: Navigation Safety
+  concept: bounded-contexts
+- id: subdomain
+  order: 3
+  term: Subdomain
+  plain: 'A business problem area, classified by strategic value: core, supporting or generic'
+  anchor: What a harbor authority keeps in-house, contracts out or buys
+  example: Navigation Safety (core)
+  concept: subdomains
+- id: context-map
+  order: 4
+  term: Context Map
+  plain: Who depends on whom, and through which contract
+  anchor: Relationships between harbor departments
+  example: Tracking → Navigation Safety
+  concept: context-mapping
+- id: anti-corruption-layer
+  order: 5
+  term: Anti-Corruption Layer
+  plain: A translation desk
+  anchor: An interpreter at the registry counter
+  example: Tracking translating a bought sensor format into its own terms
+  concept: context-mapping
+- id: entity
+  order: 6
+  term: Entity
+  plain: A thing with an identity that lasts
+  anchor: A ship keeps its permanent identification number through renaming
+  example: Track T-204
+  concept: entities
+- id: value-object
+  order: 7
+  term: Value Object
+  plain: A well-defined, always-valid value
+  anchor: 'A wind reading: "045°, 12 knots"'
+  example: Validity Period 08:00–16:00
+  concept: value-objects
+- id: aggregate
+  order: 8
+  term: Aggregate
+  plain: A consistency boundary with one guardian
+  anchor: An incident folder with one custodian
+  example: NavigationWarning
+  concept: aggregates
+- id: invariant
+  order: 9
+  term: Invariant
+  plain: A rule that must always hold, immediately
+  example: No double acknowledgment
+  concept: aggregates
+- id: repository
+  order: 10
+  term: Repository
+  plain: 'The records office: the whole thing, by identity'
+  anchor: Handing in a file number and getting the full folder back
+  example: '"Give me INC-0042"'
+  concept: repositories
+- id: domain-event
+  order: 11
+  term: Domain Event
+  plain: A business fact, in the past tense
+  anchor: An entry in the ship's deck log
+  example: NavigationWarningRaised
+  concept: domain-events
+- id: command
+  order: 12
+  term: Command
+  plain: A request that may be refused
+  anchor: An order given on the bridge
+  example: AcknowledgeNavigationWarning
+  concept: domain-events
+- id: policy
+  order: 13
+  term: Policy
+  plain: A "whenever… then…" rule
+  anchor: A standing order
+  example: When a camera goes offline, stop offering it
+  concept: domain-events
+- id: eventual-consistency
+  order: 14
+  term: Eventual consistency
+  plain: Consistent shortly afterwards, not instantly
+  anchor: A position report plotted on the board after the ship has moved
+  example: Visualization shows the warning a moment after it is raised
+  concept: consistency-and-time
+- id: safe-to-repeat
+  order: 15
+  term: Idempotent
+  plain: Safe to repeat
+  anchor: Acknowledging twice changes nothing
+  example: A second AcknowledgeNavigationWarning emits no event
+  concept: aggregates
+- id: upstream-downstream
+  order: 16
+  term: Upstream / downstream
+  plain: Supplier / consumer
+  example: Vessel Tracking is upstream of Navigation Safety
+  concept: context-mapping

@@ -1,0 +1,39 @@
+---
+order: 3
+act: III
+title: Does it matter?
+scenario: [s4-evaluation, s5-visualization, s5b-acknowledgment]
+concepts: [domain-events, aggregates]
+---
+import AckDemo from '@/components/interactive/AckDemo.astro';
+import WarningStateMachine from '@/components/diagrams/WarningStateMachine.astro';
+
+<Step id="act-3-policy" time="09:14" title="A rule reacts" concept="domain-events" scene="layers: area equipment track vessel warning; x: 600; y: 252; context: navigation-safety; label: Monitored Vessel; rail: s4-evaluation">
+<Ctx id="navigation-safety" /> sees the track's new estimate and the active area. A **policy** applies: *whenever a monitored vessel is estimated inside an active restricted area, raise a navigation warning.*
+
+<Ev id="NavigationWarningRaised" />: <Id ref="nw-5531" label /> is born. To Navigation Safety, <Id ref="northern-star" /> is now a <Term id="monitored-vessel" text="Monitored Vessel" />.
+</Step>
+
+<Step id="act-3-visualization" time="09:14" title="The map turns red, but doesn't decide" concept="bounded-contexts" scene="context: operational-visualization; rail: s5-visualization">
+<Ctx id="operational-visualization" /> shows the warning on the operator's map and every item's age. It **composes** information from several contexts; it doesn't own their rules.
+
+If the map calculated "inside the area" itself, there would be two versions of the rule, and they would disagree at the worst moment.
+</Step>
+
+<Step id="act-3-ack" time="09:15" title="Two operators, one acknowledgment" concept="aggregates" scene="context: navigation-safety; rail: s5b-acknowledgment">
+Two operators react to the warning one second apart. Press both buttons:
+
+<Figure>
+  <AckDemo />
+</Figure>
+
+The `NavigationWarning` **aggregate** guards an invariant: a warning is acknowledged only once. The second command bounces, and no second event is recorded.
+</Step>
+
+<Step id="act-3-not-resolved" title="Acknowledged is not resolved" concept="aggregates">
+<Figure>
+  <WarningStateMachine highlight="acknowledged" />
+</Figure>
+
+Acknowledging says "I've seen it". The warning stays active until its business conditions are met, such as the vessel being outside the area again. Who may resolve it, and when, is a decision the case study leaves to you.
+</Step>

@@ -1,0 +1,275 @@
+---
+/**
+ * `/deck/presenter`: notes, timer and next slide for the presenter's own screen (plan step 12).
+ * Open it from the deck with P, or directly; it stays in sync with the audience window.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import KeyboardHelp from '@/components/ui/KeyboardHelp.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { routeUrl } from '@/lib/content/links';
+---
+
+<BaseLayout title="Presenter view" description="Speaker notes, timer and next slide." bare bodyClass="presenter-body">
+  <main class="presenter" id="main" data-presenter data-deck-url={routeUrl('/deck')}>
+    <h1 class="sr-only">Presenter view</h1>
+    <section class="current" aria-label="Current slide">
+      <div class="frame-wrap">
+        <iframe data-frame-current title="Current slide" tabindex="-1"></iframe>
+      </div>
+      <p class="slide-title" data-slide-title aria-live="polite"></p>
+    </section>
+
+    <section class="side">
+      <div class="next" aria-label="Next">
+        <p class="label" data-next-label>
+          Next
+        </p>
+        <div class="frame-wrap small">
+          <iframe data-frame-next title="Next step or slide" tabindex="-1"></iframe>
+        </div>
+      </div>
+      <div class="timer" role="group" aria-label="Timer">
+        <p class="elapsed">
+          <span class="sr-only">Elapsed </span>
+          <span data-elapsed>00:00</span>
+        </p>
+        <p class="pace" data-pace data-pace-state="none"></p>
+        <p class="cue" data-cue></p>
+        <p class="clock">
+          Clock <span data-clock></span>
+        </p>
+        <div class="buttons">
+          <button type="button" data-timer-toggle>
+            Start
+          </button>
+          <button type="button" data-timer-reset>
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Notes</h2>
+      <div class="notes-body" data-notes-panel></div>
+    </section>
+
+    <section class="tools">
+      <div class="nav">
+        <button type="button" data-prev>
+          <Icon name="arrow-left" /> Back
+        </button>
+        <button type="button" data-next>
+          Next <Icon name="arrow-right" />
+        </button>
+        <button type="button" data-blank aria-pressed="false">
+          Blank screen
+        </button>
+        <label>
+          <span class="sr-only">Jump to slide</span>
+          <select data-jump>
+            <option value="">Jump to…</option>
+          </select>
+        </label>
+        <span class="counter" data-slide-counter></span>
+      </div>
+      <label class="parking">
+        <span>Parking lot (saved on this device)</span>
+        <textarea data-parking rows="3" placeholder="Questions to follow up on after the session…"></textarea>
+      </label>
+    </section>
+  </main>
+  <KeyboardHelp
+    title="Presenter shortcuts"
+    shortcuts={[
+      { keys: ['→', 'Space', 'PageDown'], action: 'Next step (both windows follow)' },
+      { keys: ['←', 'PageUp'], action: 'Previous step' },
+      { keys: ['B', '.'], action: 'Blank the audience screen' },
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  import { initPresenter } from '@/lib/deck/presenter';
+
+  document.body.dataset['ownThemeKey'] = 'true';
+  const root = document.querySelector<HTMLElement>('[data-presenter]');
+  if (root) void initPresenter(root);
+</script>
+
+<style>
+  :global(.presenter-body) {
+    margin: 0;
+    background: #0d1720;
+    color: #e6eef5;
+  }
+  .presenter {
+    height: 100vh;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'current side' 'notes notes' 'tools tools';
+    gap: 12px;
+    padding: 12px;
+  }
+  .current {
+    grid-area: current;
+  }
+  .side {
+    grid-area: side;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .frame-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+    outline: 2px solid #3a4b5c;
+  }
+  .frame-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  [data-frame-next][data-end] {
+    opacity: 0.3;
+  }
+  .presenter[data-blank] .current .frame-wrap {
+    outline: 4px solid #e4572e;
+  }
+  .slide-title {
+    margin: 6px 2px 0;
+    font-weight: 700;
+  }
+  .label {
+    margin: 0 0 4px;
+    color: #a8b8c7;
+    font-weight: 700;
+  }
+  .timer {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #13202c;
+  }
+  .timer p {
+    margin: 0;
+  }
+  .elapsed {
+    font-size: 3rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .pace {
+    font-weight: 800;
+    font-size: 1.2rem;
+  }
+  .pace[data-pace='behind'] {
+    color: #ff9b85;
+  }
+  .pace[data-pace='behind']::before {
+    content: '▼ ';
+  }
+  .pace[data-pace='ahead'] {
+    color: #9fd8ff;
+  }
+  .pace[data-pace='ahead']::before {
+    content: '▲ ';
+  }
+  .pace[data-pace='ok'] {
+    color: #a4e3b0;
+  }
+  .pace[data-pace='ok']::before {
+    content: '● ';
+  }
+  .cue,
+  .clock {
+    color: #a8b8c7;
+  }
+  .buttons,
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  button,
+  select {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 14px;
+    border: 1px solid #4b5d6e;
+    border-radius: 999px;
+    background: #1b2a38;
+    color: #e6eef5;
+    font: inherit;
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] {
+    background: #e4572e;
+    border-color: #e4572e;
+    color: #000;
+  }
+  .notes {
+    grid-area: notes;
+    overflow-y: auto;
+    padding: 6px 18px 18px;
+    border-radius: 10px;
+    background: #f7f4ee;
+    color: #12202e;
+    font-size: 1.3rem;
+    line-height: 1.45;
+  }
+  .notes h2 {
+    margin: 6px 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5b6773;
+  }
+  .notes-body :global(p),
+  .notes-body :global(ul) {
+    margin: 0.3em 0;
+  }
+  .notes-body :global(.cue) {
+    margin-top: 0.8em;
+    padding-top: 0.4em;
+    border-top: 1px solid #c9c2b6;
+    color: #39454f;
+  }
+  .tools {
+    grid-area: tools;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: end;
+  }
+  .counter {
+    color: #a8b8c7;
+    font-variant-numeric: tabular-nums;
+  }
+  .parking {
+    display: grid;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: #a8b8c7;
+  }
+  .parking textarea {
+    font: inherit;
+    font-size: 1rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #4b5d6e;
+    background: #13202c;
+    color: #e6eef5;
+    resize: vertical;
+  }
+</style>

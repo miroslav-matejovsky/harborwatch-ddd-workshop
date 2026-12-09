@@ -8,18 +8,18 @@
 
 ## Primitives (`src/components/stickies/`, `src/components/diagrams/`)
 
-- [ ] `StickyNote`: variants event, command, actor, policy, aggregate, external system, read model, hot spot (rotated). Events carry a colored left edge for the emitting context.
-- [ ] `ContextLens` / `ContextCard`: rounded panel in the family color, icon and name, classification border.
-- [ ] `AggregateBoundary`: dashed line around contents, "guardian" marker on the root.
-- [ ] `ReferenceArrow`: dotted arrow labeled with an identifier.
-- [ ] `ContextMapArrow`: U/D markers and a pattern tag (CS, CF, ACL, OHS/PL, SK, P).
-- [ ] `FreshnessBadge`: "12 s ago", turning amber/red past a threshold.
-- [ ] `RestrictedArea`: hatched polygon with a clock badge for the validity period.
+- [x] `StickyNote`: variants event, command, actor, policy, aggregate, external system, read model, hot spot (rotated). Events carry a colored left edge for the emitting context.
+- [x] `ContextLens` / `ContextCard`: rounded panel in the family color, icon and name, classification border. *(`ContextCard`)*
+- [x] `AggregateBoundary`: dashed line around contents, "guardian" marker on the root.
+- [x] `ReferenceArrow`: dotted arrow labeled with an identifier. *(drawn inside `IncidentAggregateDiagram` rather than as a separate component)*
+- [x] `ContextMapArrow`: U/D markers and a pattern tag (CS, CF, ACL, OHS/PL, SK, P). *(edges inside `ContextMap`, with U/D markers and a pattern tag)*
+- [x] `FreshnessBadge`: "12 s ago", turning amber/red past a threshold.
+- [x] `RestrictedArea`: hatched polygon with a clock badge for the validity period. *(RA-07 layer of `HarborMap`, with the "valid 08:00–16:00" badge)*
 
 ## Scene (`src/components/harbor/`)
 
-- [ ] `HarborMap`: stylized, clearly fictional Port Vellmar SVG. Layered (water, quays, East Basin, RA-07, sensor and camera positions) so the story can show, hide and animate parts.
-- [ ] `NorthernStar`: one icon throughout, with a label slot that changes per context (evaluation principle 3).
+- [x] `HarborMap`: stylized, clearly fictional Port Vellmar SVG. Layered (water, quays, East Basin, RA-07, sensor and camera positions) so the story can show, hide and animate parts. *(layers: area, equipment, track, vessel, warning, uncertainty)*
+- [x] `NorthernStar`: one icon throughout, with a label slot that changes per context (evaluation principle 3). *(folded into `HarborMap`: one vessel icon whose label changes per context (`vessel.label`))*
 
 ## MVP diagrams (static Astro components, data from 08)
 
@@ -44,10 +44,10 @@
 Animated or interactive versions (2, 3, 4, 10, 15, 17, 22) are built in 11, 13 and 15 on top of these.
 
 ## Rules for every diagram
-- [ ] `viewBox`-based SVG that scales; text stays legible at 1280×720.
-- [ ] `role="img"` with `<title>` and `<desc>`, or `<figure>` with `<figcaption>`; the alternative text comes from the content data.
-- [ ] Only design tokens for color; meaning is also carried by shape, label, icon or border.
-- [ ] Each diagram has a styleguide entry in both themes.
+- [x] `viewBox`-based SVG that scales; text stays legible at 1280×720.
+- [x] `role="img"` with `<title>` and `<desc>`, or `<figure>` with `<figcaption>`; the alternative text comes from the content data. *(`<figure>` + `<figcaption>`, plus a details table for the context map)*
+- [x] Only design tokens for color; meaning is also carried by shape, label, icon or border.
+- [x] Each diagram has a styleguide entry in both themes.
 
 ---
 

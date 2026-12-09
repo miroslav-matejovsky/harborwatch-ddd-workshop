@@ -1,0 +1,279 @@
+---
+/**
+ * Inventory #1: a stylized, clearly fictional Port Vellmar. Layered so the story can show, hide and move parts
+ * through CSS variables and data attributes (set by the step engine). Contexts are never drawn as zones here
+ * (evaluation/32, principle 4): only geography, equipment and the vessel.
+ */
+import { get } from '@/lib/content/data';
+
+interface Props {
+  /** Initial scene: which layers are visible and where the vessel is. */
+  layers?: string[];
+  vessel?: { x: number; y: number; label: string };
+  id?: string;
+  title?: string;
+}
+
+const area = await get('cast', 'ra-07');
+const sensor = await get('cast', 'cs-03');
+const camera = await get('cast', 'cam-e2');
+const {
+  layers = ['area', 'equipment', 'vessel'],
+  vessel = { x: 300, y: 330, label: 'Registered Vessel VR-1182' },
+  id = 'harbor-map',
+  title = 'Port Vellmar (fictional)',
+} = Astro.props;
+---
+
+<svg
+  class="harbor"
+  id={id}
+  viewBox="0 0 800 500"
+  role="img"
+  aria-labelledby={`${id}-title ${id}-desc`}
+  data-layers={layers.join(' ')}
+  style={`--vx: ${vessel.x}px; --vy: ${vessel.y}px;`}
+>
+  <title id={`${id}-title`}>{title}</title>
+  <desc id={`${id}-desc`}>
+    A stylized harbor. The East Basin lies to the east, with the temporary restricted area {area.data.display} marked by
+    hatching. Coastal sensor {sensor.data.display} stands on the southern headland and camera {camera.data.display} on
+    the basin mast. Northern Star moves in from the open sea.
+  </desc>
+  <defs>
+    <pattern id={`${id}-hatch`} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="12" class="hatch-line"></line>
+    </pattern>
+  </defs>
+
+  <!-- water -->
+  <rect class="water" x="0" y="0" width="800" height="500"></rect>
+  <path
+    class="water-deep"
+    d="M0 330 C 120 300, 200 380, 320 360 S 520 300, 620 330 S 760 380, 800 360 V500 H0 Z"
+  ></path>
+
+  <!-- land and quays -->
+  <path
+    class="land"
+    d="M0 0 H800 V90 C 700 110, 640 70, 560 95 C 500 115, 470 80, 400 100 C 330 120, 260 70, 180 110 C 120 140, 60 120, 0 150 Z"
+  ></path>
+  <path class="land" d="M520 500 C 540 450, 600 430, 660 450 C 720 470, 760 440, 800 420 V500 Z"></path>
+  <path class="land" d="M0 500 V430 C 40 420, 70 450, 110 440 L 150 500 Z"></path>
+  <rect class="quay" x="190" y="96" width="120" height="22" rx="3"></rect>
+  <rect class="quay" x="330" y="90" width="22" height="70" rx="3"></rect>
+  <rect class="quay" x="420" y="92" width="22" height="80" rx="3"></rect>
+  <text class="place" x="40" y="60">
+    PORT VELLMAR
+  </text>
+  <text class="place small" x="600" y="60">
+    East Basin
+  </text>
+  <text class="place small" x="30" y="300">
+    open sea
+  </text>
+
+  <!-- restricted area -->
+  <g class="layer layer-area" data-layer="area">
+    <path class="ra" d="M560 150 L700 140 L740 230 L700 320 L590 330 L540 240 Z" fill={`url(#${id}-hatch)`}></path>
+    <g class="ra-badge" transform="translate(600 168)">
+      <rect x="0" y="0" width="128" height="44" rx="8"></rect>
+      <text x="10" y="19" class="ra-id">
+        {area.data.display}
+      </text>
+      <text x="10" y="36" class="ra-time">
+        valid 08:00–16:00
+      </text>
+    </g>
+  </g>
+
+  <!-- equipment -->
+  <g class="layer layer-equipment" data-layer="equipment">
+    <g class="sensor" transform="translate(90 432)">
+      <circle r="9"></circle>
+      <path class="sweep" d="M0 0 L 70 -60 A 92 92 0 0 1 90 -20 Z"></path>
+      <text x="14" y="26">
+        {sensor.data.display}
+      </text>
+    </g>
+    <g class="camera" transform="translate(690 420)">
+      <rect x="-8" y="-28" width="6" height="30"></rect>
+      <rect x="-14" y="-38" width="22" height="13" rx="3"></rect>
+      <text x="14" y="-18">
+        {camera.data.display}
+      </text>
+    </g>
+  </g>
+
+  <!-- track trail and uncertainty -->
+  <g class="layer layer-track" data-layer="track">
+    <circle class="trail" cx="140" cy="360" r="4"></circle>
+    <circle class="trail" cx="210" cy="345" r="4"></circle>
+    <circle class="trail" cx="280" cy="325" r="4"></circle>
+    <circle class="trail" cx="350" cy="305" r="4"></circle>
+    <circle class="trail" cx="430" cy="285" r="4"></circle>
+    <circle class="trail" cx="500" cy="270" r="4"></circle>
+  </g>
+
+  <!-- the vessel: one icon throughout, only its label changes (principle 3) -->
+  <g class="layer layer-vessel vessel" data-layer="vessel">
+    <ellipse class="uncertainty" rx="38" ry="24"></ellipse>
+    <g class="ship-icon" transform="translate(-16 -16) scale(1.35)">
+      <path d="M12 10.189V14"></path>
+      <path d="M12 2v3"></path>
+      <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"></path>
+      <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76"></path>
+      <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+    </g>
+    <g class="vessel-label" transform="translate(0 -40)">
+      <rect class="label-bg" x="-120" y="-18" width="240" height="30" rx="15"></rect>
+      <text text-anchor="middle" y="3" data-vessel-label>
+        {vessel.label}
+      </text>
+    </g>
+  </g>
+
+  <!-- warning ping around the vessel -->
+  <g class="layer layer-warning" data-layer="warning">
+    <circle class="ping" r="54"></circle>
+  </g>
+</svg>
+
+<style>
+  .harbor {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-card);
+    font-family: var(--font-sans);
+  }
+  .water {
+    fill: var(--color-water);
+  }
+  .water-deep {
+    fill: var(--color-water-deep);
+    opacity: 0.6;
+  }
+  .land {
+    fill: var(--color-land);
+    stroke: var(--color-quay);
+    stroke-width: 2;
+  }
+  .quay {
+    fill: var(--color-quay);
+  }
+  .place {
+    fill: var(--color-muted);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+  }
+  .place.small {
+    font-size: 16px;
+    letter-spacing: 0.08em;
+  }
+  .hatch-line {
+    stroke: var(--color-ctx-safety-border);
+    stroke-width: 3;
+    opacity: 0.55;
+  }
+  .ra {
+    stroke: var(--color-ctx-safety-border);
+    stroke-width: 3;
+    stroke-dasharray: 10 6;
+  }
+  .ra-badge rect {
+    fill: var(--color-surface);
+    stroke: var(--color-ctx-safety-border);
+    stroke-width: 2;
+  }
+  .ra-id {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 16px;
+    fill: var(--color-ink);
+  }
+  .ra-time {
+    font-size: 13px;
+    fill: var(--color-ink);
+  }
+  .sensor circle,
+  .camera rect {
+    fill: var(--color-ctx-infra-border);
+  }
+  .sweep {
+    fill: var(--color-ctx-observe-border);
+    opacity: 0.18;
+  }
+  .sensor text,
+  .camera text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+  .trail {
+    fill: var(--color-ctx-observe-border);
+    opacity: 0.55;
+  }
+  .vessel {
+    transform: translate(var(--vx), var(--vy));
+    transition: transform var(--duration-slow) var(--ease-soft);
+  }
+  .ship-icon path {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .uncertainty {
+    fill: var(--color-ctx-observe-border);
+    opacity: 0.14;
+    stroke: var(--color-ctx-observe-border);
+    stroke-dasharray: 4 4;
+  }
+  .label-bg {
+    fill: var(--color-ink);
+  }
+  .vessel-label text {
+    fill: var(--color-paper);
+    font-size: 16px;
+    font-weight: 750;
+  }
+  .ping {
+    fill: none;
+    stroke: var(--color-ctx-safety-border);
+    stroke-width: 4;
+    transform: translate(var(--vx), var(--vy));
+    transition: transform var(--duration-slow) var(--ease-soft);
+  }
+  .layer {
+    transition: opacity var(--duration-base) var(--ease-soft);
+  }
+  .harbor:not([data-layers~='area']) .layer-area,
+  .harbor:not([data-layers~='equipment']) .layer-equipment,
+  .harbor:not([data-layers~='track']) .layer-track,
+  .harbor:not([data-layers~='vessel']) .layer-vessel,
+  .harbor:not([data-layers~='warning']) .layer-warning {
+    opacity: 0;
+  }
+  .harbor:not([data-layers~='uncertainty']) .uncertainty {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .harbor[data-layers~='warning'] .ping {
+      animation: ping 1.6s var(--ease-soft) 3;
+    }
+  }
+  @keyframes ping {
+    from {
+      stroke-width: 8;
+      opacity: 1;
+    }
+    to {
+      stroke-width: 1;
+      opacity: 0.4;
+    }
+  }
+</style>

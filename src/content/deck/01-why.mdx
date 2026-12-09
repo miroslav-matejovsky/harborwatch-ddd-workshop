@@ -1,0 +1,49 @@
+---
+order: 1
+section: why
+title: Why we're here
+minutes: 3
+variant: '60'
+---
+import HarborMap from '@/components/harbor/HarborMap.astro';
+import GodVessel from '@/components/interactive/GodVessel.astro';
+
+<Slide id="the-0914-question" layout="question" title="09:14 in Port Vellmar" story="prologue-1">
+  <Columns ratio="1.2fr 1fr">
+    <HarborMap layers={['area', 'equipment', 'track', 'vessel', 'warning']} vessel={{ x: 560, y: 262, label: 'Northern Star' }} id="q0914-harbor" />
+    <Ask minutes={1}>At 09:14, <Id ref="northern-star" /> crossed into <Id ref="ra-07" />. Which part of HarborWatch <em>knows</em> that?</Ask>
+  </Columns>
+  <Notes>
+    - Set the scene: a temporary works zone in the East Basin, <Id ref="ra-07" />, valid 08:00–16:00. A coastal sensor, <Id ref="cs-03" />, sees a vessel moving in.
+    - Ask the question and let two or three people answer. Typical answers: "the map", "the tracking system", "the alarm".
+    - Don't resolve it yet. The honest answer is "it depends what you mean by *know*": the sensor measured something, tracking estimated a position, Navigation Safety decided it matters.
+    - **Question to the room:** the one on the slide. One minute.
+    - **Transition:** "To see why that's a hard question, look at how most products would model this vessel."
+  </Notes>
+</Slide>
+
+<Slide id="god-vessel" layout="demo" title="One Vessel to rule them all?" story="prologue-3">
+  <GodVessel sceneKey="godVessel" size="deck" controls={false} />
+  <Reveal effect="scene" scene="godVessel:broken" />
+  <Notes>
+    - This is the naive model: one `Vessel` record that every team adds fields to. Thirty fields, and everyone changes it.
+    - **Question to the room:** "Who may change `status`? And what does `status` even mean?" Take one or two answers.
+    - Click: the card breaks apart. Each field flies to the context that really owns it. Notice `status` becomes five different statuses.
+    - **Example:** "warning status" is Navigation Safety's, "incident status" is Incident Management's, "track state" is Vessel Tracking's.
+    - **Why it matters to you:** every time a story says "update the vessel status", someone has to guess which one.
+    - **Transition:** "That picture is the whole session in one sentence."
+  </Notes>
+</Slide>
+
+<Slide id="core-message" layout="statement" title="The core message">
+  <Quote section="20">One real world does not require one universal software model.</Quote>
+  <Reveal>
+    <p style="font-size: var(--text-deck-lg); margin: 0;">A vessel can be a registered entity, an observed object, a track, a monitored subject, a communication party or an incident participant. <strong>Each exists for a different business purpose.</strong></p>
+  </Reveal>
+  <Notes>
+    - This is the sentence from the case study's final message (§20). Say it slowly.
+    - Click: the six representations. None is "the real vessel"; each is useful for one purpose.
+    - **Why it matters to you:** you contribute the business knowledge that tells these purposes apart. Architects turn it into boundaries.
+    - **Transition:** "Let's look at the vessel through each of those lenses."
+  </Notes>
+</Slide>

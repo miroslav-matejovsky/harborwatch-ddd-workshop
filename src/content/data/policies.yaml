@@ -1,0 +1,45 @@
+# Policies: "whenever… then…" reaction rules (§16 plus additions from the evaluation).
+- id: evaluate-navigation-condition
+  text: When a relevant navigation condition is detected, evaluate whether a warning must be raised.
+  context: navigation-safety
+  triggers: [TrackStateUpdated, RestrictedAreaPublished]
+  source: section-16
+- id: verify-resource-eligibility
+  text: When an operator requests a visual observation, verify that the resource is eligible.
+  context: visual-surveillance
+  triggers: [VisualObservationRequested]
+  source: section-16
+- id: update-responsibility
+  text: When an incident is assigned, update its responsibility information.
+  context: incident-management
+  triggers: [IncidentAssigned]
+  source: section-16
+- id: verify-closure-conditions
+  text: When closure of an incident is requested, verify the closure conditions.
+  context: incident-management
+  source: section-16
+- id: stop-offering-unavailable-camera
+  text: When DeviceAvailabilityChanged reports a camera as unavailable, stop offering it for new observation sessions.
+  context: visual-surveillance
+  triggers: [DeviceAvailabilityChanged]
+  source: addition
+- id: reevaluate-on-expiry
+  text: When AreaRestrictionExpired occurs, re-evaluate the active warnings that refer to that area.
+  context: navigation-safety
+  triggers: [AreaRestrictionExpired]
+  source: addition
+- id: raise-warning-on-entry
+  text: When a monitored vessel's estimated position is inside an active restricted area, according to the configured rule, raise a navigation warning, unless a warning is already active for that vessel and area.
+  context: navigation-safety
+  triggers: [TrackStateUpdated, RestrictedAreaPublished, AreaRestrictionModified]
+  source: requirement-a
+- id: resolve-warning-when-outside
+  text: When the monitored vessel is estimated to be outside the area again, resolve the warning if its resolution conditions are met.
+  context: navigation-safety
+  triggers: [TrackStateUpdated]
+  source: addition
+- id: record-resolved-warning
+  text: When NavigationWarningResolved arrives, record in the incident that the related warning is resolved.
+  context: incident-management
+  triggers: [NavigationWarningResolved]
+  source: addition

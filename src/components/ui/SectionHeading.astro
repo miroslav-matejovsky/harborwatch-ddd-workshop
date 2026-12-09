@@ -1,0 +1,57 @@
+---
+interface Props {
+  id: string;
+  eyebrow?: string;
+  level?: 2 | 3;
+}
+const { id, eyebrow, level = 2 } = Astro.props;
+const Tag = level === 2 ? 'h2' : 'h3';
+---
+
+<div class="section-heading">
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag id={id} class:list={[`is-h${level}`]}>
+    <slot />
+    <a class="anchor" href={`#${id}`} aria-label="Link to this section">
+      #
+    </a>
+  </Tag>
+</div>
+
+<style>
+  .section-heading {
+    margin: 3.5rem 0 1.25rem;
+  }
+  .eyebrow {
+    margin: 0;
+    color: var(--color-accent);
+    font-weight: 750;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .is-h2 {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 5rem;
+  }
+  .is-h3 {
+    font-size: 1.35rem;
+    font-weight: 750;
+    scroll-margin-top: 5rem;
+  }
+  .anchor {
+    margin-left: 0.4rem;
+    color: var(--color-line-strong);
+    text-decoration: none;
+    font-weight: 400;
+    opacity: 0;
+  }
+  h2:hover .anchor,
+  h3:hover .anchor,
+  .anchor:focus-visible {
+    opacity: 1;
+  }
+</style>

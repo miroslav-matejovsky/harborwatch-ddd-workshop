@@ -1,0 +1,25 @@
+---
+import { get } from '@/lib/content/data';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const command = await get('commands', id);
+---
+
+<span class="command-name" title={command.data.text}>
+  {command.id}
+</span>
+
+<style>
+  .command-name {
+    display: inline-block;
+    padding: 0 0.35em;
+    background: var(--color-sticky-command);
+    color: var(--color-sticky-ink);
+    font-weight: 650;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+</style>

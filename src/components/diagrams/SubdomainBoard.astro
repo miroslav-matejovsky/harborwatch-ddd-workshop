@@ -1,0 +1,109 @@
+---
+/** Inventory #7: the subdomain classification board (§5). Classification shown by border style and a label. */
+import Icon from '@/components/ui/Icon.astro';
+import { list } from '@/lib/content/data';
+
+interface Props {
+  showWhy?: boolean;
+}
+const { showWhy = true } = Astro.props;
+const subdomains = await list('subdomains');
+const columns = [
+  { key: 'core', title: 'Core', subtitle: 'Where we win: best people, deepest modeling' },
+  { key: 'supporting', title: 'Supporting', subtitle: 'Must work: build pragmatically' },
+  { key: 'generic', title: 'Generic', subtitle: 'Solved elsewhere: buy or adopt' },
+] as const;
+const inColumn = (key: string) =>
+  subdomains.filter((s) => s.data.class === key || (key === 'core' && s.data.class === 'core-or-supporting'));
+---
+
+<figure class="board">
+  <figcaption class="sr-only">
+    Subdomain classification: core, supporting and generic. Vessel Tracking is core or supporting depending on strategy.
+  </figcaption>
+  <div class="cols">
+    {columns.map((col) => (
+      <section class={`col col-${col.key}`} aria-labelledby={`sd-${col.key}`}>
+        <h3 id={`sd-${col.key}`}>{col.title}</h3>
+        <p class="subtitle">{col.subtitle}</p>
+        <ul>
+          {inColumn(col.key).map((s) => (
+            <li class:list={['sd', s.data.class === 'core-or-supporting' ? 'cls-open' : `sd-${col.key}`]}>
+              <strong>{s.data.name}</strong>
+              {s.data.class === 'core-or-supporting' && (
+                <span class="flag">
+                  <Icon name="question" /> core or supporting?
+                </span>
+              )}
+              {showWhy && <span class="why">{s.data.why}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .board {
+    margin: 0;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1em;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.2em;
+    font-weight: 800;
+  }
+  .subtitle {
+    margin: 0.1em 0 0.6em;
+    color: var(--color-muted);
+    font-size: 0.85em;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5em;
+  }
+  .sd {
+    display: grid;
+    gap: 0.2em;
+    padding: 0.55em 0.75em;
+    border-radius: 0.6em;
+    background: var(--color-surface);
+  }
+  .sd-core {
+    border: var(--border-core) solid var(--color-ink);
+  }
+  .sd-supporting {
+    border: var(--border-w) solid var(--color-ink);
+  }
+  .sd-generic {
+    border: var(--border-w) dashed var(--color-ctx-generic-border);
+  }
+  .cls-open {
+    --fam-border: var(--color-ink);
+  }
+  .flag {
+    display: inline-flex;
+    gap: 0.3em;
+    align-items: center;
+    font-size: 0.82em;
+    font-weight: 700;
+  }
+  .why {
+    font-size: 0.85em;
+    color: var(--color-muted);
+    line-height: 1.35;
+  }
+  @media (max-width: 48rem) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

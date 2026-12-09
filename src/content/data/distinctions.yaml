@@ -1,0 +1,43 @@
+# The "is not" list (§13), plus the healthy/accurate distinction (§6.10).
+- id: observation-track
+  order: 1
+  subject: An observation
+  relation: is not
+  object: a track
+  section: '13'
+  terms: [observation, track]
+- id: track-vessel
+  order: 2
+  subject: A track
+  relation: is not necessarily
+  object: an identified vessel
+  section: '13'
+  terms: [track, registered-vessel]
+- id: warning-incident
+  order: 3
+  subject: A warning
+  relation: is not necessarily
+  object: an incident
+  section: '13'
+  terms: [navigation-warning, incident]
+- id: acknowledge-resolve
+  order: 4
+  subject: Acknowledging a warning
+  relation: does not necessarily
+  object: resolve it
+  section: '13'
+  terms: [acknowledgment, resolved]
+- id: resolve-close
+  order: 5
+  subject: Resolving a navigation warning
+  relation: does not automatically
+  object: close an incident
+  section: '13'
+  terms: [resolved, incident]
+- id: healthy-accurate
+  order: 6
+  subject: A healthy device
+  relation: does not guarantee
+  object: accurate measurements
+  section: '6.10'
+  terms: [device]

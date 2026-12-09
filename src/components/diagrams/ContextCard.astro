@@ -1,0 +1,148 @@
+---
+/**
+ * A context as a panel ("lens") in its family color, with icon, name and classification border (evaluation/32).
+ */
+import ClassificationBadge from '@/components/ui/ClassificationBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { get } from '@/lib/content/data';
+
+interface Props {
+  id: string;
+  show?: ('question' | 'owns' | 'vessel' | 'classification')[];
+  headingLevel?: 2 | 3 | 4;
+  anchor?: boolean;
+}
+
+const { id, show = ['question', 'owns', 'classification'], headingLevel = 3, anchor = false } = Astro.props;
+const ctx = await get('contexts', id);
+const d = ctx.data;
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<article class:list={['ctx-card', `cls-${d.classification}`]} data-family={d.family} id={anchor ? id : undefined}>
+  <header>
+    <span class="icon">
+      <Icon name={d.icon} size="1.6em" />
+    </span>
+    <H class="name">{d.name}</H>
+    {show.includes('classification') && <ClassificationBadge classification={d.classification} />}
+  </header>
+  {show.includes('question') && <p class="question">{d.question}</p>}
+  {show.includes('owns') && (
+    <dl class="owns">
+      <div>
+        <dt>Owns</dt>
+        <dd>
+          <ul>
+            {d.owns.map((o) => (
+              <li>{o}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt>Does not own</dt>
+        <dd>
+          <ul>
+            {d.doesNotOwn.map((o) => (
+              <li>{o}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+  )}
+  {show.includes('vessel') && d.vessel && (
+    <div class="vessel">
+      <p class="vessel-label">
+        <Icon name="ship" /> <em>Northern Star</em> is: <strong>{d.vessel.label}</strong>
+      </p>
+      <ul class="props">
+        {d.vessel.properties.map((p) => (
+          <li>{p}</li>
+        ))}
+      </ul>
+      {d.vessel.note && <p class="note">{d.vessel.note}</p>}
+    </div>
+  )}
+  <slot />
+</article>
+
+<style>
+  .ctx-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    padding: 1rem 1.1rem 1.1rem;
+    box-shadow: var(--shadow-card);
+    scroll-margin-top: 5rem;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin: -1rem -1.1rem 0.75rem;
+    padding: 0.7rem 1.1rem;
+    background: var(--fam-surface);
+    color: var(--fam-ink);
+    border-radius: calc(var(--radius-card) - 4px) calc(var(--radius-card) - 4px) 0 0;
+  }
+  .name {
+    margin: 0;
+    margin-right: auto;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .question {
+    margin: 0 0 0.75rem;
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .owns {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+  }
+  dt {
+    font-weight: 750;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fam-ink);
+  }
+  dd {
+    margin: 0.15rem 0 0;
+  }
+  ul {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+  .vessel {
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--color-line);
+  }
+  .vessel-label {
+    margin: 0 0 0.3rem;
+  }
+  .props {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    padding: 0;
+    list-style: none;
+  }
+  .props li {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fam-surface);
+    color: var(--fam-ink);
+    font-size: 0.88rem;
+  }
+  .note {
+    margin: 0.4rem 0 0;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+</style>

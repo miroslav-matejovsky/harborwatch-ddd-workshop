@@ -1,0 +1,50 @@
+---
+order: 7
+section: entities
+title: Entities and Value Objects
+minutes: 4
+variant: '60'
+---
+import IdentityBadges from '@/components/diagrams/IdentityBadges.astro';
+import SameOrNew from '@/components/interactive/SameOrNew.astro';
+import EntityVsValueObject from '@/components/diagrams/EntityVsValueObject.astro';
+import ValueObjectCard from '@/components/diagrams/ValueObjectCard.astro';
+
+<Slide id="entity-identity" density="dense" eyebrow="Entities" title="Defined by who it is, not what it looks like" layout="diagram">
+  <IdentityBadges />
+  <Notes>
+    - An entity is something the business tracks as "the same thing" over time, even as its attributes change.
+    - <Id ref="northern-star" /> has a different identifier in each context: <Id ref="vr-1182" /> in the registry, <Id ref="t-204" /> as a track, a participant in <Id ref="inc-0042" />.
+    - Contexts reference each other by identifier, never by copying each other's whole record.
+    - **Why it matters to you:** deciding *when something is the same* is a business rule, and often an unwritten one.
+    - **Transition:** "Let's test that with one real question."
+  </Notes>
+</Slide>
+
+<Slide id="entity-same-or-new" eyebrow="Entities" title="Same or new?" layout="question" story="act-2-same-or-new">
+  <SameOrNew sixty size="deck" />
+  <Notes>
+    - Read the scenario: <Id ref="t-204" /> is lost for three minutes behind a container ship, then a contact reappears nearby.
+    - Show of hands: same track or a new one? Then open "What it affects".
+    - There is no right answer to reveal. It's a business decision: it changes the history, which warnings stay linked, and the track lifecycle.
+    - **Question to the room:** one minute. Two more scenarios are on the story page.
+    - **Why it matters to you:** "same or new" questions hide in many stories. Write the rule down as an acceptance criterion.
+    - **Transition:** "Some things don't have an identity at all. They're just values."
+  </Notes>
+</Slide>
+
+<Slide id="value-objects" density="dense" eyebrow="Value Objects" title="Values with rules built in" layout="compare">
+  <Columns ratio="1.15fr 1fr">
+    <EntityVsValueObject />
+    <Reveal>
+      <ValueObjectCard />
+    </Reveal>
+  </Columns>
+  <Notes>
+    - A value object describes something by its values: a position, a validity period, a severity. No identity; you replace it rather than change it.
+    - Its rules are checked once, when it's created. A validity period that ends before it starts is refused.
+    - **Example:** <Id ref="ra-07" /> is valid 08:00–16:00, with an explicit time zone. "Active" is only meaningful against that period.
+    - **Why it matters to you:** units, ranges and periods belong in acceptance criteria. Define them once and every context benefits.
+    - **Transition:** "Now the most important building block for business rules: the aggregate."
+  </Notes>
+</Slide>

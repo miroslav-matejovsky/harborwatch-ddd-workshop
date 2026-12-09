@@ -1,0 +1,32 @@
+---
+title: Context Mapping
+order: 4
+oneSentence: A context map shows how bounded contexts depend on each other and collaborate. Who supplies, who consumes, who adapts to whom, and through what contract.
+plain: The map of relationships and agreements between models.
+whyItMatters:
+  - Relationships are dependencies between capabilities, and often between teams and roadmaps.
+  - They determine whose roadmap can block whose.
+  - Contracts between contexts are product agreements (§14).
+  - The chosen pattern shapes how much coordination future changes need.
+analogy: The departments of a harbor authority. The registry office issues a standard form; the traffic service uses it as it is, or employs a clerk who translates foreign documents into local forms.
+misconceptions:
+  - myth: The arrows just show where data goes.
+    reality: Patterns describe power, coordination and translation, not just flow direction (§11).
+  - myth: One integration style fits everything.
+    reality: The pattern is chosen per relationship.
+  - myth: An Anti-Corruption Layer is waste.
+    reality: It is insurance for the models we depend on most.
+  - myth: Sharing a model saves effort.
+    reality: A shared model links both sides' change plans. Keep shared parts tiny.
+prompts:
+  - Which relationship causes the most coordination pain today?
+  - When Geographic Area Management changes area classifications, who needs to know?
+  - Who should own the link between a track and a registered vessel?
+takeaway: Contexts work together through explicit contracts. The context map shows who depends on whom, and that is where your roadmap negotiations happen.
+timing: { sixty: About 2 minutes, ninety: About 8 minutes }
+sources: ['11', '12', '14', '15', '17']
+---
+
+**Upstream** is the supplier: its changes affect others. **Downstream** is the consumer. The direction of information flow is not the same thing as the relationship pattern.
+
+The HarborWatch map on this site is a set of **hypotheses** (§11: patterns "must be selected based on actual collaboration and dependency requirements"). **Reference, don't take ownership:** Incident Management holds references to warnings, observations and sessions, not their lifecycles.

@@ -1,0 +1,207 @@
+# Bounded contexts (§6), plus the two generic capabilities that have no context in §6.
+# `vessel` is how Northern Star appears in the context (§7); `godVesselFields` feed the God Vessel card.
+- id: vessel-registry
+  name: Vessel Registry
+  family: observe-track
+  icon: ledger
+  classification: open
+  inSection6: true
+  section: '6.1'
+  question: Which vessels are registered, and what do we know about them on paper?
+  owns:
+    - Registered vessel information and identifiers
+  doesNotOwn:
+    - The vessel's current observed position
+  vessel:
+    label: Registered Vessel
+    identifier: vr-1182
+    properties: [Registry identifier, Name, Type, Physical characteristics]
+  godVesselFields: [registry identifier, name, type, length, beam]
+
+- id: sensor-observation
+  name: Sensor Observation
+  family: observe-track
+  icon: radar
+  classification: open
+  inSection6: true
+  section: '6.2'
+  question: What did the monitoring equipment measure, when, and how well?
+  owns:
+    - 'Observations: source, time, quality, uncertainty'
+  doesNotOwn:
+    - Confirmed vessel identity
+  vessel:
+    label: Observations from CS-03
+    identifier: cs-03
+    known: false
+    properties: [Observation identifier, Sensor, Timestamp, Observed position, Measurement quality]
+    note: Not known as a vessel at all. An observation does not imply a vessel identity.
+  godVesselFields: [last radar observation, observing sensor, measurement quality]
+
+- id: vessel-tracking
+  name: Vessel Tracking
+  family: observe-track
+  icon: trail
+  classification: open
+  inSection6: true
+  section: '6.3'
+  question: Where is the object probably going, and how sure are we?
+  owns:
+    - Tracks and estimated movement states
+  doesNotOwn:
+    - Confirmed identity (a track can exist without one)
+    - '"Physical truth": a track is an estimate'
+  vessel:
+    label: Track T-204
+    identifier: t-204
+    properties: [Estimated position, Estimated velocity, Track quality, Lifecycle state]
+  godVesselFields: [estimated position, estimated speed, course, track quality, track state]
+
+- id: navigation-safety
+  name: Navigation Safety
+  family: safety-areas
+  icon: shield
+  classification: core
+  inSection6: true
+  section: '6.4'
+  question: Does this movement require an operator's attention?
+  owns:
+    - Navigation rules and warnings
+    - The interpretation of areas for navigation
+  doesNotOwn:
+    - The area definitions themselves
+  vessel:
+    label: Monitored Vessel
+    properties: [Monitoring reference, Relevant movement state, Applicable restrictions, Active warnings]
+  godVesselFields: [inside restricted area?, warning status, warning severity, acknowledged by, acknowledged at]
+
+- id: visual-surveillance
+  name: Visual Surveillance
+  family: operations
+  icon: camera
+  classification: supporting
+  inSection6: true
+  section: '6.5'
+  question: What did we see when we looked, and which camera may look?
+  owns:
+    - Observation requests and sessions
+    - Operator observations
+  doesNotOwn:
+    - Device configuration and health
+  vessel:
+    label: Visual Subject
+    properties: [Subject reference, Requested observation, Session, Observation status]
+  godVesselFields: [camera session, camera used, visual observation notes]
+
+- id: communications
+  name: Communications
+  family: operations
+  icon: radio
+  classification: supporting
+  inSection6: true
+  section: '6.6'
+  question: Who are we talking to, and over which session?
+  owns:
+    - Communication endpoints and sessions
+  doesNotOwn:
+    - Whether an incident is resolved
+  vessel:
+    label: Communication Party
+    properties: [Party reference, Communication identity, Sessions]
+  godVesselFields: [radio channel, communication identity, communication session status]
+
+- id: incident-management
+  name: Incident Management
+  family: operations
+  icon: folder
+  classification: supporting
+  inSection6: true
+  section: '6.7'
+  question: Which situations are formally handled, by whom, and are they finished?
+  owns:
+    - Incidents, assignment, actions and resolution
+  doesNotOwn:
+    - The warning lifecycle
+    - Surveillance sessions
+    - Communication state
+  vessel:
+    label: Incident Participant
+    properties: [Incident reference, Participant reference, Role in the incident]
+  godVesselFields: [incident number, incident role, assigned operator, incident status]
+
+- id: operational-visualization
+  name: Operational Visualization
+  family: presentation
+  icon: layers
+  classification: open
+  inSection6: true
+  section: '6.8'
+  question: What does the operator need to see together, right now?
+  owns:
+    - Views, layers and workspaces
+  doesNotOwn:
+    - The business rules of the contexts it displays
+
+- id: device-management
+  name: Device Management
+  family: infrastructure
+  icon: wrench
+  classification: supporting
+  inSection6: true
+  section: '6.9'
+  question: What is this device, and how is it configured?
+  owns:
+    - Device inventory, configuration and capabilities
+  doesNotOwn:
+    - Health state
+
+- id: device-health
+  name: Device Health
+  family: infrastructure
+  icon: heartbeat
+  classification: supporting
+  inSection6: true
+  section: '6.10'
+  question: Is the equipment working right now?
+  owns:
+    - Health state, faults and availability
+  doesNotOwn:
+    - Measurement accuracy ("healthy does not mean accurate")
+  godVesselFields: [health of the sensor that saw it]
+
+- id: geographic-area-management
+  name: Geographic Area Management
+  family: safety-areas
+  icon: polygon
+  classification: open
+  inSection6: true
+  section: '6.11'
+  question: Where and when is an area defined, and in which revision?
+  owns:
+    - Area definitions, revisions and validity periods
+  doesNotOwn:
+    - Navigation-specific interpretation
+
+- id: identity-access
+  name: Identity & Access
+  family: generic
+  icon: key
+  classification: generic
+  inSection6: false
+  question: Who is this user, and what may they do?
+  owns:
+    - Identities, roles and permissions
+  doesNotOwn:
+    - The business rules that use those permissions (for example who may open an incident)
+
+- id: audit
+  name: Audit
+  family: generic
+  icon: stamp
+  classification: generic
+  inSection6: false
+  question: What happened, and can we prove it later?
+  owns:
+    - Audit records, retention and protection against modification
+  doesNotOwn:
+    - The business facts themselves; those belong to the contexts that emit them

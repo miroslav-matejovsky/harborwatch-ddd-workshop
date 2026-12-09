@@ -1,0 +1,44 @@
+---
+order: 7
+act: epilogue
+title: The whole picture
+concepts: [context-mapping, subdomains]
+---
+import ContextMap from '@/components/diagrams/ContextMap.astro';
+import SubdomainBoard from '@/components/diagrams/SubdomainBoard.astro';
+import EventWall from '@/components/diagrams/EventWall.astro';
+import Takeaways from '@/components/diagrams/Takeaways.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { routeUrl } from '@/lib/content/links';
+
+<Step id="epilogue-map" title="Eleven contexts, one journey" concept="context-mapping" wide>
+<Figure>
+  <ContextMap showList={false} />
+</Figure>
+
+The operator saw one smooth journey. Behind it, eleven contexts collaborated through explicit contracts. Each arrow is a relationship that someone has to plan and negotiate.
+</Step>
+
+<Step id="epilogue-classification" title="Not all of it is equally important" concept="subdomains" wide>
+<Figure>
+  <SubdomainBoard />
+</Figure>
+</Step>
+
+<Step id="epilogue-rail" title="The story, told as facts" concept="domain-events" wide>
+<Figure>
+  <EventWall />
+</Figure>
+
+Read the orange stickies in order: they tell the whole story in past-tense business facts.
+</Step>
+
+<Step id="epilogue-takeaways" title="Eight things to take home" wide>
+<Takeaways links />
+</Step>
+
+<Step id="epilogue-event-storming" title="Your turn" wide>
+This story was the happy path. What happens when the camera fails, the track is lost, or <Id ref="ra-07" /> expires with the vessel still inside?
+
+<LinkButton href={routeUrl('/event-storming')} variant="primary" icon="sticky">Explore it on the Event Storming board</LinkButton>
+</Step>

@@ -1,0 +1,118 @@
+---
+/** A concept module as a reference card (glossary): definition, why it matters, analogy, myths, takeaway. */
+import { render, type CollectionEntry } from 'astro:content';
+import Callout from '@/components/ui/Callout.astro';
+import Source from '@/components/content/Source.astro';
+import { contentComponents } from '@/components/content';
+
+interface Props {
+  concept: CollectionEntry<'concepts'>;
+}
+const { concept } = Astro.props;
+const d = concept.data;
+const { Content } = await render(concept);
+---
+
+<article
+  class="concept"
+  id={`concept-${concept.id}`}
+  data-filter-item
+  data-filter-text={`${d.title} ${d.plain} ${d.oneSentence}`}
+>
+  <h3>{d.title}</h3>
+  <p class="plain">{d.plain}</p>
+  <p class="one">{d.oneSentence}</p>
+  <details>
+    <summary>Why it matters, the harbor analogy and common myths</summary>
+    <h4>Why it matters to you</h4>
+    <ul>
+      {d.whyItMatters.map((w) => (
+        <li>{w}</li>
+      ))}
+    </ul>
+    <Callout variant="analogy">{d.analogy}</Callout>
+    <h4>Myths</h4>
+    <dl class="myths">
+      {d.misconceptions.map((m) => (
+        <>
+          <dt>“{m.myth}”</dt>
+          <dd>{m.reality}</dd>
+        </>
+      ))}
+    </dl>
+    <h4>In HarborWatch</h4>
+    <div class="body">
+      <Content components={contentComponents} />
+    </div>
+    <h4>Questions for your team</h4>
+    <ul>
+      {d.prompts.map((p) => (
+        <li>{p}</li>
+      ))}
+    </ul>
+  </details>
+  <p class="takeaway">
+    <strong>Takeaway:</strong> {d.takeaway}
+  </p>
+  <p class="sources">
+    Sources:{' '}
+    {d.sources.map((s) => (
+      <Source section={s} />
+    ))}
+  </p>
+</article>
+
+<style>
+  .concept {
+    padding: 1.1rem 1.3rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    scroll-margin-top: 5rem;
+  }
+  .concept:target {
+    outline: 3px solid var(--color-accent);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+  h4 {
+    margin: 1rem 0 0.3rem;
+    font-size: 1rem;
+  }
+  .plain {
+    margin: 0.2rem 0 0.5rem;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .one {
+    margin: 0 0 0.6rem;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .myths dt {
+    font-weight: 700;
+    margin-top: 0.4rem;
+  }
+  .myths dd {
+    margin: 0 0 0 1rem;
+  }
+  .body :global(p) {
+    margin: 0.4rem 0;
+  }
+  .takeaway {
+    margin: 0.8rem 0 0.2rem;
+  }
+  .sources {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+</style>

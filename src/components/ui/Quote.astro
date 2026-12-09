@@ -1,0 +1,34 @@
+---
+/** A quotation from the business document, with its § source. */
+interface Props {
+  section: string;
+}
+const { section } = Astro.props;
+---
+
+<figure class="quote">
+  <blockquote>
+    <slot />
+  </blockquote>
+  <figcaption>HarborWatch case study, §{section}</figcaption>
+</figure>
+
+<style>
+  .quote {
+    margin: 0;
+  }
+  blockquote {
+    margin: 0;
+    font-size: 1.2em;
+    font-style: italic;
+    line-height: 1.4;
+    border-left: 0.3em solid var(--color-accent);
+    padding-left: 0.8em;
+  }
+  figcaption {
+    margin-top: 0.4em;
+    padding-left: 1.1em;
+    color: var(--color-muted);
+    font-size: 0.85em;
+  }
+</style>

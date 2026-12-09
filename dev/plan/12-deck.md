@@ -7,15 +7,15 @@
 ---
 
 ## Engine (finish what the spike started)
-- [ ] Navigation, fragments, hash per slide, clicker support.
-- [ ] Overview / jump mode (for reaching backup slides on request).
-- [ ] Variants: each slide has `variant: 60 | 90 | backup`; `/deck` shows the 60-minute set, `/deck?variant=90` adds the extended slides, backup slides follow the closing slide.
-- [ ] Embedded islands keep their state when leaving and returning to a slide.
+- [x] Navigation, fragments, hash per slide, clicker support.
+- [x] Overview / jump mode (for reaching backup slides on request). *(`O`; the presenter view also has a jump list)*
+- [x] Variants: each slide has `variant: 60 | 90 | backup`; `/deck` shows the 60-minute set, `/deck?variant=90` adds the extended slides, backup slides follow the closing slide. *(45 slides in the 60-minute set)*
+- [x] Embedded islands keep their state when leaving and returning to a slide.
 
 ## Slide components (`src/components/deck/`)
-- [ ] `Slide`, `Notes`, `Fragment`.
-- [ ] Layouts: title, statement, diagram, two-column comparison, quotation (§ sources), question to the room, demo, section divider.
-- [ ] "See it in the story" link on slides that have a matching story step.
+- [x] `Slide`, `Notes`, `Fragment`. *(`Fragment` is called `Reveal`, because MDX reserves `Fragment`)*
+- [x] Layouts: title, statement, diagram, two-column comparison, quotation (§ sources), question to the room, demo, section divider. *(plus `density` (compact, dense) for the heavier slides)*
+- [x] "See it in the story" link on slides that have a matching story step.
 
 ## Content (`src/content/deck/*.mdx`, one file per section)
 
@@ -37,18 +37,18 @@
 | 13 | Takeaways, next steps (pointer to `/event-storming`), Q&A | 3 | 8 |
 | — | Backup: Requirements B and C, context-map patterns, subdomain ↔ context mapping, internal vs. integration events, FAQ answers | ~8 | — |
 
-- [ ] Write the slides section by section, visuals from the kit (09) and islands (11); text kept short.
-- [ ] Speaker notes for every slide: 2–4 talking points, the HarborWatch example (cast ids), the "why it matters to you" line, the question to the room, a transition sentence, and a cumulative timing cue ("should be at 22:00 here") ([evaluation/03](../evaluation/03-narrative-and-session-plan.md#speaker-notes)).
-- [ ] Opening: reuse the `GodVessel` island directly in the slide rather than embedding the story page.
+- [x] Write the slides section by section, visuals from the kit (09) and islands (11); text kept short. *(sections 0–13 plus nine backup slides; slide counts per section close to the table above)*
+- [x] Speaker notes for every slide: 2–4 talking points, the HarborWatch example (cast ids), the "why it matters to you" line, the question to the room, a transition sentence, and a cumulative timing cue ("should be at 22:00 here") ([evaluation/03](../evaluation/03-narrative-and-session-plan.md#speaker-notes)). *(every slide has notes (enforced by a unit test). The cumulative timing cue is computed from section minutes by `plannedCues` and shown in the presenter view, so the notes don't repeat it)*
+- [x] Opening: reuse the `GodVessel` island directly in the slide rather than embedding the story page. *(slide `god-vessel`; the break-apart is a fragment)*
 
 ## Presenter view `/deck/presenter`
-- [ ] Current slide, next slide preview, notes, elapsed timer, planned timing cue with ahead/behind indicator.
-- [ ] Sync with the audience window (from the spike; `BroadcastChannel`). Either window can drive.
-- [ ] Optional: a parking-lot text box saved in `localStorage`, for questions to follow up on.
+- [x] Current slide, next slide preview, notes, elapsed timer, planned timing cue with ahead/behind indicator.
+- [x] Sync with the audience window (from the spike; `BroadcastChannel`). Either window can drive. *(covered by `tests/e2e/deck.spec.ts`)*
+- [x] Optional: a parking-lot text box saved in `localStorage`, for questions to follow up on.
 
 ## PDF export
-- [ ] Print stylesheet: one slide per page, 16:9, islands rendered in their static state, fragments all visible.
-- [ ] `scripts/export-pdf.ts` (Playwright `page.pdf()`), run as `pnpm deck:pdf`; optional variant with notes.
+- [x] Print stylesheet: one slide per page, 16:9, islands rendered in their static state, fragments all visible. *(`?print=1`, and `@media print`)*
+- [x] `scripts/export-pdf.ts` (Playwright `page.pdf()`), run as `pnpm deck:pdf`; optional variant with notes. *(`pnpm deck:pdf` (45 pages), `deck:pdf:notes`, and `--variant=90`)*
 
 ---
 

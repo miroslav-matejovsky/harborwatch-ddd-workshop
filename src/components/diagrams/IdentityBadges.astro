@@ -1,0 +1,112 @@
+---
+/** Inventory #11: Northern Star with one identifier per context. Not the same identity, linked by references. */
+import Icon from '@/components/ui/Icon.astro';
+import { castDisplays, list } from '@/lib/content/data';
+
+const contexts = (await list('contexts')).filter((c) => c.data.vessel);
+const displays = await castDisplays();
+const refs: Record<string, string> = {
+  'navigation-safety': 'monitoring reference',
+  'visual-surveillance': 'visual subject reference',
+  communications: 'communication party reference',
+  'incident-management': 'incident participant reference',
+};
+---
+
+<figure class="identity">
+  <div class="center">
+    <Icon name="ship" size="3.2em" />
+    <p class="name">
+      <em>Northern Star</em>
+    </p>
+    <p class="hint">one real vessel</p>
+  </div>
+  <ul>
+    {contexts.map((c) => {
+      const v = c.data.vessel!;
+      const ident = v.identifier ? displays[v.identifier] : undefined;
+      return (
+        <li data-family={c.data.family}>
+          <span class="ctx">
+            <Icon name={c.data.icon} /> {c.data.name}
+          </span>
+          <span class="badge-id">{ident ? <code>{ident}</code> : <span class="ref">{refs[c.id] ?? '—'}</span>}</span>
+          <span class="label">{v.label}</span>
+        </li>
+      );
+    })}
+  </ul>
+  <figcaption>
+    These are not the same identity. Each context has its own, linked through explicit references.
+  </figcaption>
+</figure>
+
+<style>
+  .identity {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5em 1.5em;
+    align-items: center;
+  }
+  .center {
+    text-align: center;
+    padding: 1em 1.2em;
+    border: var(--border-w) solid var(--color-ink);
+    border-radius: 50%;
+    aspect-ratio: 1;
+    display: grid;
+    place-content: center;
+    background: var(--color-water);
+  }
+  .center p {
+    margin: 0;
+  }
+  .name {
+    font-weight: 800;
+    font-size: 1.1em;
+  }
+  .hint {
+    font-size: 0.8em;
+    color: var(--color-muted);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5em;
+  }
+  li {
+    display: grid;
+    gap: 0.1em;
+    padding: 0.45em 0.7em;
+    border-left: 0.4em solid var(--fam-border);
+    background: var(--fam-surface);
+    color: var(--fam-ink);
+    border-radius: 0.4em;
+  }
+  .ctx {
+    font-size: 0.8em;
+    font-weight: 700;
+  }
+  .badge-id code {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.05em;
+  }
+  .ref {
+    font-style: italic;
+    font-size: 0.9em;
+  }
+  .label {
+    font-weight: 650;
+    font-size: 0.9em;
+  }
+  figcaption {
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+    font-size: 0.9em;
+  }
+</style>

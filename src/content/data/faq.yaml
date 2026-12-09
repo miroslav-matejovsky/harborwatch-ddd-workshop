@@ -1,0 +1,66 @@
+# Prepared FAQ (evaluation/30). Also used for backup slides.
+- id: developer-thing
+  order: 1
+  question: Isn't DDD a developer thing? Why should I care?
+  answer: 'The most important DDD decisions are business decisions: language, boundaries, rules, priorities, acceptable staleness. You are the main source of that knowledge.'
+  sources: ['14', '20']
+- id: microservice
+  order: 2
+  question: Does every bounded context become a microservice or a team?
+  answer: No. Contexts are modeling boundaries. Deployment and team structure are separate decisions.
+  sources: ['6', 'Principle 9']
+- id: slow-down
+  order: 3
+  question: Will this slow us down?
+  answer: There is an upfront cost to modeling. It pays off most in core areas; generic and supporting areas get a light touch. The aim is fewer misunderstandings and fewer changes that ripple across the platform.
+  sources: ['18']
+- id: who-owns-vessel
+  order: 4
+  question: So who owns the vessel?
+  answer: Nobody owns all of it. Each context owns its own representation.
+  sources: ['7']
+- id: one-glossary
+  order: 5
+  question: Can't we just have one company-wide glossary?
+  answer: A product-wide index is fine, but definitions live per context. The same word may legitimately mean different things.
+  sources: ['13']
+- id: ui-calculate
+  order: 6
+  question: Why can't the UI just calculate it?
+  answer: Then there would be two versions of the rule, and they will disagree at the critical moment. Visualization displays; the owning context decides.
+  sources: ['Principle 8']
+- id: wrong-boundaries
+  order: 7
+  question: What if we get the boundaries wrong?
+  answer: Expect to. They are hypotheses, validated and adjusted over time.
+  sources: ['16', 'Principle 11']
+- id: eventual-safe
+  order: 8
+  question: Is eventual consistency safe for safety-relevant information?
+  answer: Only when it is explicit, meaning the information's age is visible and the acceptable staleness is defined by the business. Hidden staleness is what is unsafe.
+  sources: ['12']
+- id: own-context
+  order: 9
+  question: Do I own a bounded context now?
+  answer: Product ownership does not automatically mean technical ownership of a context.
+  sources: ['14']
+- id: more-meetings
+  order: 10
+  question: Does this mean more meetings?
+  answer: Some focused discovery, such as Event Storming, replaces many rounds of clarification in tickets.
+  sources: ['16']
+- id: monday
+  order: 11
+  question: What should I do differently on Monday?
+  answer: Name the context in stories, use its terms, write invariants as acceptance criteria, flag ambiguous words, and walk through the Event Storming page.
+  sources: ['14']
+- id: guaranteed
+  order: 12
+  question: Is DDD guaranteed to deliver these benefits?
+  answer: 'No. "These are intended outcomes, not automatic consequences." They depend on discovery, discipline and ongoing validation.'
+  sources: ['18']
+- id: iam
+  order: 13
+  question: Where does Identity & Access Management fit?
+  answer: It is a generic subdomain, probably a bought product. HarborWatch contexts use it but don't remodel it.
+  sources: ['5.8']

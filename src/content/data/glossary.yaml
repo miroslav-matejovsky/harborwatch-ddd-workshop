@@ -1,0 +1,248 @@
+# The ubiquitous language per context (§13, §6, evaluation/10). One entry per word; each definition names its context.
+# sameWord = a word that legitimately means different things in different contexts.
+- id: observation
+  term: Observation
+  sameWord: true
+  definitions:
+    - context: sensor-observation
+      name: Sensor Observation
+      text: A measurement from monitoring equipment, with a source, time, quality and uncertainty. It does not imply a vessel identity.
+      source: '6.2'
+    - context: visual-surveillance
+      name: Visual Observation
+      text: The recorded result of an authorized visual surveillance activity.
+      source: '13'
+    - context: visual-surveillance
+      name: Operator Observation
+      text: What the operator reported seeing during an observation session.
+      source: '6.5'
+    - context: device-health
+      name: Health Observation
+      text: A reading about the equipment's own condition.
+      source: '6.10'
+  isNot: [An observation is not a track.]
+  related: [track, visual-subject]
+- id: available
+  term: Available
+  sameWord: true
+  definitions:
+    - context: device-health
+      name: Availability Status
+      text: Whether the equipment is working right now. Healthy does not mean accurate.
+      source: '6.10'
+    - context: visual-surveillance
+      name: Eligible resource
+      text: A camera must be available and authorized for the requested operation. Good health is necessary but not sufficient.
+      source: '6.5'
+    - context: communications
+      name: Communication availability
+      text: Whether an endpoint can be reached for a session; its absence is the event CommunicationEndpointUnavailable.
+      source: '6.6'
+  related: [observation]
+- id: active
+  term: Active
+  sameWord: true
+  definitions:
+    - context: geographic-area-management
+      name: Active restriction
+      text: A restriction inside its validity period. Whose clock decides is itself a decision.
+      source: '6.11'
+    - context: navigation-safety
+      name: Active warning
+      text: A warning that is raised or acknowledged and not yet resolved.
+      source: '10.2'
+    - context: incident-management
+      name: Active incident
+      text: An incident that is open, assigned or reopened, and not yet closed.
+      source: '10.3'
+    - context: communications
+      name: Active session
+      text: A communication session that has started and not yet ended.
+      source: '10.4'
+- id: resolved
+  term: Resolved
+  sameWord: true
+  definitions:
+    - context: navigation-safety
+      name: Resolved warning
+      text: The business conditions for resolving the warning are satisfied, for example the vessel is outside the area again.
+      source: '13'
+    - context: incident-management
+      name: Resolved incident
+      text: The responsible operator has recorded the operational outcome. The incident is not closed yet.
+      source: '8'
+    - context: incident-management
+      name: Closed incident
+      text: The incident's closure conditions are satisfied. Not the same state as resolved.
+      source: '6.7'
+  isNot: [Acknowledging a warning does not necessarily resolve it., Resolving a navigation warning does not automatically close an incident.]
+  related: [acknowledgment, navigation-warning, incident]
+- id: session
+  term: Session
+  sameWord: true
+  definitions:
+    - context: visual-surveillance
+      name: Observation Session
+      text: The period in which an eligible camera is used to look at a visual subject.
+      source: '6.5'
+    - context: communications
+      name: Communication Session
+      text: A bounded interaction using a communication capability.
+      source: '13'
+- id: status
+  term: Status
+  sameWord: true
+  definitions:
+    - context: vessel-tracking
+      name: Track lifecycle state
+      text: Whether the track is being updated, lost or terminated.
+      source: '10.1'
+    - context: navigation-safety
+      name: Warning status
+      text: Raised, acknowledged or resolved.
+      source: '10.2'
+    - context: incident-management
+      name: Incident status
+      text: Opened, assigned, resolved or closed, by the incident's own rules.
+      source: '10.3'
+    - context: device-health
+      name: Availability Status
+      text: Whether the device is available right now.
+      source: '6.10'
+    - context: communications
+      name: Session status
+      text: Whether the communication session is active or ended.
+      source: '10.4'
+  related: [active, resolved]
+- id: track
+  term: Track
+  definitions:
+    - context: vessel-tracking
+      name: Track
+      text: A maintained estimate of an object's movement state. It may exist without a confirmed vessel identity.
+      source: '13'
+  isNot: [A track is not necessarily an identified vessel., A track is an estimate, not the physical truth.]
+  related: [observation, registered-vessel, monitored-vessel]
+- id: registered-vessel
+  term: Registered Vessel
+  definitions:
+    - context: vessel-registry
+      name: Registered Vessel
+      text: A vessel represented by registry information, such as its registry identifier, name, type and characteristics.
+      source: '13'
+  related: [track, monitored-vessel]
+- id: monitored-vessel
+  term: Monitored Vessel
+  definitions:
+    - context: navigation-safety
+      name: Monitored Vessel
+      text: A vessel representation used for navigation-related evaluation.
+      source: '13'
+  related: [track, navigation-warning]
+- id: visual-subject
+  term: Visual Subject
+  definitions:
+    - context: visual-surveillance
+      name: Visual Subject
+      text: What a visual observation looks at. Its position comes from Tracking.
+      source: '7'
+- id: communication-party
+  term: Communication Party
+  definitions:
+    - context: communications
+      name: Communication Party
+      text: The party a communication session is held with, with its own communication identity.
+      source: '7'
+- id: incident-participant
+  term: Incident Participant
+  definitions:
+    - context: incident-management
+      name: Incident Participant
+      text: A party involved in an incident, with a role in it.
+      source: '7'
+- id: restricted-area
+  term: Restricted Area
+  definitions:
+    - context: geographic-area-management
+      name: Restricted Area
+      text: A geographical area subject to defined operational restrictions, with a boundary, classification, validity period and revision.
+      source: '13'
+    - context: navigation-safety
+      name: Applicable restriction
+      text: An area as Navigation Safety interprets it for navigation, according to its configured rules.
+      source: '6.11'
+  related: [validity-period, area-revision]
+- id: validity-period
+  term: Validity Period
+  definitions:
+    - context: geographic-area-management
+      name: Validity Period
+      text: When a restriction applies. It always ends after it starts, its time zone is explicit, and it can answer "is it active at 09:14?".
+      source: '6.11'
+  related: [restricted-area, active]
+- id: area-revision
+  term: Area Revision
+  definitions:
+    - context: geographic-area-management
+      name: Revision
+      text: A published version of an area's definition. RA-07 revision 2 replaced revision 1; the area stays the same area.
+      source: '6.11'
+- id: navigation-warning
+  term: Navigation Warning
+  definitions:
+    - context: navigation-safety
+      name: Navigation Warning
+      text: A domain notification indicating that configured navigation conditions require attention.
+      source: '13'
+  isNot: [A warning is not necessarily an incident.]
+  related: [acknowledgment, resolved, incident]
+- id: acknowledgment
+  term: Acknowledgment
+  definitions:
+    - context: navigation-safety
+      name: Acknowledgment
+      text: An explicit recognition of a warning. It does not resolve the warning.
+      source: '13'
+  isNot: [Acknowledging a warning does not necessarily resolve it.]
+  related: [navigation-warning, resolved]
+- id: incident
+  term: Incident
+  definitions:
+    - context: incident-management
+      name: Incident
+      text: A formally managed operational situation requiring coordinated handling.
+      source: '13'
+  isNot: [A warning is not necessarily an incident.]
+  related: [navigation-warning, resolved]
+- id: resolution
+  term: Resolution
+  definitions:
+    - context: navigation-safety
+      name: Resolution
+      text: A business-defined transition indicating that the conditions for resolution have been satisfied.
+      source: '13'
+  related: [resolved]
+- id: device
+  term: Device
+  definitions:
+    - context: device-management
+      name: Device
+      text: A piece of equipment with its configuration and capabilities, such as camera CAM-E2.
+      source: '6.9'
+    - context: device-health
+      name: Device health state
+      text: Faults and availability of the same equipment, changing continuously and automatically.
+      source: '6.10'
+  isNot: [A healthy device does not guarantee accurate measurements.]
+  related: [available]
+- id: information-age
+  term: Information Age
+  definitions:
+    - context: operational-visualization
+      name: Information age
+      text: How old a piece of information on screen is. Safety-relevant items show their age and source.
+      source: '12'
+    - context: navigation-safety
+      name: Acceptable information age
+      text: How old movement information may be before evaluation treats it as stale. A business decision.
+      source: '12'

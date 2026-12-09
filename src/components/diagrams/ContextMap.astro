@@ -1,0 +1,262 @@
+---
+/**
+ * Inventory #9 (static): the HarborWatch candidate context map. Relationships are hypotheses (§11),
+ * drawn with U/D markers and pattern tags. Identity & Access and Audit are generic and listed below the map.
+ */
+import Badge from '@/components/ui/Badge.astro';
+import { index, list } from '@/lib/content/data';
+
+interface Props {
+  /** Show the relationship list under the map (the text alternative). */
+  showList?: boolean;
+  caption?: boolean;
+}
+const { showList = true, caption = true } = Astro.props;
+
+const W = 230;
+const H = 64;
+const pos: Record<string, [number, number]> = {
+  'sensor-observation': [30, 40],
+  'vessel-registry': [30, 230],
+  'device-management': [30, 600],
+  'vessel-tracking': [340, 40],
+  'geographic-area-management': [340, 380],
+  'device-health': [340, 600],
+  'navigation-safety': [650, 200],
+  'visual-surveillance': [650, 470],
+  'operational-visualization': [950, 40],
+  'incident-management': [950, 330],
+  communications: [950, 600],
+};
+
+const contexts = await index('contexts');
+const relations = (await list('relations')).filter((r) => r.data.upstream.id in pos);
+
+const center = (id: string): [number, number] => {
+  const [x, y] = pos[id]!;
+  return [x + W / 2, y + H / 2];
+};
+/** The point where the line from a box's center towards (tx, ty) leaves the box. */
+const edgePoint = (id: string, tx: number, ty: number): [number, number] => {
+  const [cx, cy] = center(id);
+  const dx = tx - cx;
+  const dy = ty - cy;
+  const sx = dx === 0 ? Infinity : W / 2 / Math.abs(dx);
+  const sy = dy === 0 ? Infinity : H / 2 / Math.abs(dy);
+  const s = Math.min(sx, sy);
+  return [cx + dx * s, cy + dy * s];
+};
+
+const edges = relations.flatMap((r) =>
+  r.data.downstream
+    .filter((d) => d.id in pos)
+    .slice(0, r.data.downstream.length > 2 ? 1 : 2)
+    .map((d) => {
+      const [ux, uy] = center(r.data.upstream.id);
+      const [dx, dy] = center(d.id);
+      const [x1, y1] = edgePoint(r.data.upstream.id, dx, dy);
+      const [x2, y2] = edgePoint(d.id, ux, uy);
+      const more = r.data.downstream.length > 2 ? r.data.downstream.length - 1 : 0;
+      const tag = r.data.patterns.filter((p) => p !== 'REF').join(' · ') || 'ref by id';
+      return { id: `${r.id}-${d.id}`, x1, y1, x2, y2, tag, more, inSection11: r.data.inSection11 };
+    }),
+);
+const generic = (await list('contexts')).filter((c) => c.data.classification === 'generic');
+---
+
+<figure class="cmap">
+  <svg viewBox="0 0 1210 700" role="img" aria-labelledby="cmap-title cmap-desc">
+    <title id="cmap-title">HarborWatch candidate context map</title>
+    <desc id="cmap-desc">
+      {relations
+        .map(
+          (r) =>
+            `${contexts.get(r.data.upstream.id)?.data.name} supplies ${r.data.downstream.map((d) => contexts.get(d.id)?.data.name).join(', ')}: ${r.data.flows} (${r.data.pattern})`,
+        )
+        .join('. ')}
+    </desc>
+    <defs>
+      <marker id="cmap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+      </marker>
+    </defs>
+    <g class="edges">
+      {edges.map((e) => {
+        const mx = (e.x1 + e.x2) / 2;
+        const my = (e.y1 + e.y2) / 2;
+        const ux = e.x1 + (e.x2 - e.x1) * 0.12;
+        const uy = e.y1 + (e.y2 - e.y1) * 0.12;
+        const dx = e.x1 + (e.x2 - e.x1) * 0.86;
+        const dy = e.y1 + (e.y2 - e.y1) * 0.86;
+        return (
+          <g class:list={['edge', !e.inSection11 && 'is-added']}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} marker-end="url(#cmap-arrow)" />
+            <text x={ux} y={uy - 8} class="ud">
+              U
+            </text>
+            <text x={dx} y={dy - 8} class="ud">
+              D
+            </text>
+            <g transform={`translate(${mx} ${my})`}>
+              <rect x={-(e.tag.length * 6 + 14)} y="-14" width={e.tag.length * 12 + 28} height="28" rx="14" />
+              <text text-anchor="middle" y="6" class="tag">
+                {e.tag}
+                {e.more ? ` (+${e.more})` : ''}
+              </text>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+    <g class="nodes">
+      {Object.entries(pos).map(([id, [x, y]]) => {
+        const c = contexts.get(id)!;
+        return (
+          <g class={`node fam-${c.data.family} cls-${c.data.classification}`}>
+            <rect x={x} y={y} width={W} height={H} rx="14" />
+            <text x={x + W / 2} y={y + H / 2 + 7} text-anchor="middle">
+              {c.data.name}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  </svg>
+  {caption && (
+    <figcaption>
+      <Badge tone="hypothesis">Hypotheses</Badge> Candidate relationships for discussion, not decisions (§11). Dashed
+      arrows were added from the context responsibilities; §11 doesn't mention them. U = upstream (supplier), D =
+      downstream (consumer). {generic.map((g) => g.data.name).join(' and ')} are generic: every context uses Identity
+      &amp; Access, and Audit is cross-cutting.
+    </figcaption>
+  )}
+  {showList && (
+    <details class="rel-list">
+      <summary>All relationships as a list</summary>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Upstream → downstream</th>
+            <th scope="col">What flows</th>
+            <th scope="col">Candidate pattern</th>
+            <th scope="col">Question for POs</th>
+          </tr>
+        </thead>
+        <tbody>
+          {relations.concat((await list('relations')).filter((r) => !(r.data.upstream.id in pos))).map((r) => (
+            <tr>
+              <th scope="row">
+                {contexts.get(r.data.upstream.id)?.data.name} →{' '}
+                {r.data.downstream.map((d) => contexts.get(d.id)?.data.name).join(', ')}
+                {!r.data.inSection11 && (
+                  <>
+                    {' '}
+                    <Badge tone="hypothesis">added</Badge>
+                  </>
+                )}
+              </th>
+              <td>{r.data.flows}</td>
+              <td>{r.data.pattern}</td>
+              <td>{r.data.question}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  )}
+</figure>
+
+<style>
+  .cmap {
+    margin: 0;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    color: var(--color-ink);
+  }
+  .edge line {
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+  .edge.is-added line {
+    stroke-dasharray: 9 7;
+  }
+  .edge rect {
+    fill: var(--color-paper);
+    stroke: var(--color-line-strong);
+    stroke-width: 1.5;
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+  .ud {
+    font-size: 17px;
+    font-weight: 800;
+    fill: var(--color-accent);
+  }
+  .node rect {
+    stroke-width: 3;
+  }
+  .node text {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .node.cls-core rect {
+    stroke-width: 7;
+  }
+  .node.cls-open rect {
+    stroke-dasharray: 3 5;
+    stroke-linecap: round;
+  }
+  .fam-observe-track rect {
+    fill: var(--color-ctx-observe-surface);
+    stroke: var(--color-ctx-observe-border);
+  }
+  .fam-observe-track text {
+    fill: var(--color-ctx-observe-ink);
+  }
+  .fam-safety-areas rect {
+    fill: var(--color-ctx-safety-surface);
+    stroke: var(--color-ctx-safety-border);
+  }
+  .fam-safety-areas text {
+    fill: var(--color-ctx-safety-ink);
+  }
+  .fam-operations rect {
+    fill: var(--color-ctx-ops-surface);
+    stroke: var(--color-ctx-ops-border);
+  }
+  .fam-operations text {
+    fill: var(--color-ctx-ops-ink);
+  }
+  .fam-infrastructure rect {
+    fill: var(--color-ctx-infra-surface);
+    stroke: var(--color-ctx-infra-border);
+  }
+  .fam-infrastructure text {
+    fill: var(--color-ctx-infra-ink);
+  }
+  .fam-presentation rect {
+    fill: var(--color-ctx-present-surface);
+    stroke: var(--color-ctx-present-border);
+  }
+  .fam-presentation text {
+    fill: var(--color-ctx-present-ink);
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    color: var(--color-muted);
+    font-size: 0.92em;
+  }
+  .rel-list {
+    margin-top: 0.8rem;
+  }
+  .rel-list summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+</style>

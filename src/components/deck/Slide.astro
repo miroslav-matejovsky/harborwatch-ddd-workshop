@@ -1,0 +1,64 @@
+---
+/**
+ * One slide (plan step 12). The deck page wraps each MDX section in `data-deck-section`, which supplies the
+ * section, the planned minutes and the variant; a slide can override the variant (a 90-minute extra inside a
+ * 60-minute section) or the minutes it takes.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { storyStepUrl } from '@/lib/content/links';
+
+export type SlideLayout =
+  'title' | 'statement' | 'diagram' | 'compare' | 'quote' | 'question' | 'demo' | 'divider' | 'default';
+
+interface Props {
+  id: string;
+  layout?: SlideLayout;
+  title?: string;
+  eyebrow?: string;
+  variant?: '60' | '90' | 'backup';
+  minutes?: number;
+  /** A story step id: adds a "See it in the story" link. */
+  story?: string;
+  /** Smaller body text for diagram-heavy slides: compact ≈ 28px, dense ≈ 22px (titles keep their size). */
+  density?: 'normal' | 'compact' | 'dense';
+  class?: string;
+}
+
+const {
+  id,
+  layout = 'default',
+  title,
+  eyebrow,
+  variant,
+  minutes,
+  story,
+  density = 'normal',
+  class: className,
+} = Astro.props;
+const showTitle = title && layout !== 'title' && layout !== 'divider';
+---
+
+<section
+  data-slide
+  id={id}
+  data-layout={layout}
+  data-variant={variant}
+  data-minutes={minutes}
+  data-title={title}
+  class:list={['slide', `layout-${layout}`, `density-${density}`, className]}
+  aria-roledescription="slide"
+  aria-label={title ?? id}
+>
+  <div class="slide-inner">
+    {eyebrow && <p class="slide-eyebrow">{eyebrow}</p>}
+    {showTitle && <h2 class="slide-title">{title}</h2>}
+    <div class="slide-body">
+      <slot />
+    </div>
+    {story && (
+      <a class="story-link" href={storyStepUrl(story)} data-story-link>
+        See it in the story <Icon name="arrow-right" />
+      </a>
+    )}
+  </div>
+</section>
