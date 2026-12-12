@@ -42,6 +42,22 @@ test('approach navigation lists Use-Case 2.0, DDD, and Event Storming in order',
   expect(labels.map((label) => label.trim())).toEqual(['Overview', 'Use-Case 2.0', 'DDD', 'Event Storming']);
 });
 
+test('header links to maintainer personal page and footer links to GitHub repository', async ({ page }) => {
+  for (const route of ['./', 'ddd/']) {
+    await page.goto(route);
+    const header = page.locator('header.site-header');
+    await expect(header).toContainText('Maintained by');
+    const maintainerLink = header.getByRole('link', { name: 'Miroslav Matejovsky' });
+    await expect(maintainerLink).toBeVisible();
+    await expect(maintainerLink).toHaveAttribute('href', 'https://miroslavmatejovsky.com/');
+
+    const footer = page.locator('footer.site-footer');
+    const repoLink = footer.getByRole('link', { name: 'GitHub repository' });
+    await expect(repoLink).toBeVisible();
+    await expect(repoLink).toHaveAttribute('href', 'https://github.com/miroslav-matejovsky/harborwatch');
+  }
+});
+
 test('approach tiles align primary buttons and quick links uniformly', async ({ page }) => {
   for (const width of [1280, 1440, 1600]) {
     await page.setViewportSize({ width, height: 900 });
