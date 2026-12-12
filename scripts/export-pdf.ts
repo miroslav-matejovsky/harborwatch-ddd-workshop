@@ -15,7 +15,7 @@ const target = process.argv[2] ?? 'deck';
 const notes = process.argv.includes('--notes');
 const variant = process.argv.find((a) => a.startsWith('--variant='))?.split('=')[1] === '90' ? '90' : '60';
 const port = 4329;
-const base = (process.env['BASE'] ?? '/harborwatch-ddd-workshop').replace(/\/$/, '');
+const base = (process.env['BASE'] ?? '/harborwatch').replace(/\/$/, '');
 const origin = `http://localhost:${port}${base}`;
 
 async function waitForServer(url: string, tries = 60): Promise<void> {

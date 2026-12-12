@@ -1,5 +1,5 @@
 {
-  "name": "harborwatch-ddd-workshop",
+  "name": "harborwatch",
   "description": "Presenting Domain-Driven Design to the HarborWatch Product Owners: story, deck, reference pages and an Event Storming page.",
   "type": "module",
   "version": "0.1.0",

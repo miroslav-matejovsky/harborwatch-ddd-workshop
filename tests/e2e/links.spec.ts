@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 const dist = join(import.meta.dirname, '../../dist');
-const base = (process.env['BASE'] ?? '/harborwatch-ddd-workshop').replace(/\/$/, '');
+const base = (process.env['BASE'] ?? '/harborwatch').replace(/\/$/, '');
 
 function htmlFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

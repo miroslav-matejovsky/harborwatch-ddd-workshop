@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4321;
-const base = process.env['BASE'] ?? '/harborwatch-ddd-workshop';
+const base = process.env['BASE'] ?? '/harborwatch';
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -20,9 +20,9 @@ export default defineConfig({
     },
     ...(process.env['ALL_BROWSERS']
       ? [
-          { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 720 } } },
-          { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 720 } } },
-        ]
+        { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 720 } } },
+        { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 720 } } },
+      ]
       : []),
   ],
   webServer: {

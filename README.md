@@ -26,7 +26,7 @@ The toolchain is pinned in `mise.toml` (Node 26, pnpm 12).
 ```sh
 mise install
 pnpm install
-pnpm dev            # http://localhost:4321/harborwatch-ddd-workshop/
+pnpm dev            # http://localhost:4321/harborwatch/
 ```
 
 The first time on a new machine, install the Playwright browser and its system libraries:
@@ -64,7 +64,7 @@ sudo pnpm exec playwright install-deps chromium   # Linux only
 
 `.github/workflows/github-pages.yml` builds and deploys the site to GitHub Pages on every push to `main` (or via
 manual dispatch). One-time setup: **Settings → Pages → Source: GitHub Actions**. The Pages URL and base path come from
-the repository settings; locally they default to `/harborwatch-ddd-workshop` (see `astro.config.ts`, overridable with
+the repository settings; locally they default to `/harborwatch` (see `astro.config.ts`, overridable with
 `SITE` and `BASE`).
 
 ## Project layout

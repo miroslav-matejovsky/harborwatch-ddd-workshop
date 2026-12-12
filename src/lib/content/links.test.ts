@@ -5,8 +5,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 describe('joinBase', () => {
   it('joins a base path and a route without doubling slashes', () => {
-    expect(joinBase('/harborwatch-ddd-workshop', '/story/')).toBe('/harborwatch-ddd-workshop/story/');
-    expect(joinBase('/harborwatch-ddd-workshop/', 'story/')).toBe('/harborwatch-ddd-workshop/story/');
+    expect(joinBase('/harborwatch', '/story/')).toBe('/harborwatch/story/');
+    expect(joinBase('/harborwatch/', 'story/')).toBe('/harborwatch/story/');
     expect(joinBase('/', '/story/')).toBe('/story/');
   });
 });
