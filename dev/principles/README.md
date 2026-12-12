@@ -1,12 +1,14 @@
-# Principles
+## Guiding Principles
 
-Principles capture the truths that define a system and the way it is built. They outlive
-technologies, frameworks, and implementation details.
+### 1. Clarity Over Completeness
+Make concepts understandable before making them comprehensive.
+Use plain language, concise explanations, and progressive detail.
+The portal must remain accessible to Product Owners regardless of their technical background.
 
-Principles always apply. Consider them before every decision. One principle per file.
+### 2. Learning by Example
+Demonstrate concepts through realistic product scenarios rather than abstract theory.
+Use consistent examples across methodologies to illustrate their practical value, differences, and limitations.
 
-| Principle | Description |
-|-----------|-------------|
-| [Experimentation](experimentation.md) | Maximize learning by minimizing commitments |
-| [Configuration Is Documentation](configuration.md) | Operationally significant behavior is explicitly configurable, documented, visible, and owned. |
-| [Evidence Before Assumption](evidence.md) | Observe and measure before concluding, so unverified hypotheses never become engineering facts. |
+### 3. Exploration Over Prescription
+Present DDD, Use-Case 2.0, and other approaches as tools for understanding and maintaining product knowledge, not mandatory methodologies.
+Enable informed comparison without prescribing a single solution.
