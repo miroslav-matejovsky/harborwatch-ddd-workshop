@@ -11,9 +11,6 @@ experimental = true
 node = "26"
 pnpm = "12"
 python = "3.15.2"
-gh = "latest"
-antigravity-cli = "latest"
-claude-code = "latest"
 
 [task_config]
 # Pin shared task packs to a semver tag.
