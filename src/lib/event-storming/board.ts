@@ -12,6 +12,76 @@ export interface BoardState {
   dddLens?: boolean;
 }
 
+/** Matches the CSS grid metrics in `Board.astro` (lane label gutter, cell size, and top padding in px). */
+export const BOARD_GRID = {
+  laneWidth: 140,
+  cellWidth: 168,
+  cellHeight: 112,
+  topPad: 10,
+} as const;
+
+export interface BoardZoomOptions {
+  fitAll: boolean;
+  viewportWidth: number;
+  boardWidth: number;
+  readableZoom?: number;
+}
+
+/** Compute CSS `zoom` for either readable panning or fitting the whole board width into the viewport. */
+export function computeBoardZoom({ fitAll, viewportWidth, boardWidth, readableZoom = 0.85 }: BoardZoomOptions): number {
+  if (fitAll) {
+    if (viewportWidth <= 0 || boardWidth <= 0) return 1;
+    return Math.min(1, viewportWidth / boardWidth);
+  }
+  return readableZoom > 0 ? Math.min(1, readableZoom) : 1;
+}
+
+/** Parse a non-negative focus coordinate (`focusCol` / `focusRow`) from a step's `data-scene` attribute. */
+export function parseFocusCoord(raw: string | undefined): number | undefined {
+  if (!raw) return undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+export interface BoardScrollTargetOptions {
+  focusCol?: number | undefined;
+  focusRow?: number | undefined;
+  zoom: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  scrollWidth: number;
+  scrollHeight: number;
+}
+
+const clampScroll = (value: number, max: number) => Math.min(Math.max(value, 0), Math.max(0, max));
+
+/** Compute clamped `scrollLeft` / `scrollTop` offsets to center a focused board column and row in view. */
+export function computeBoardScrollTarget({
+  focusCol,
+  focusRow,
+  zoom,
+  viewportWidth,
+  viewportHeight,
+  scrollWidth,
+  scrollHeight,
+}: BoardScrollTargetOptions): { left: number | undefined; top: number | undefined } {
+  const left =
+    focusCol !== undefined
+      ? clampScroll(
+          (BOARD_GRID.laneWidth + (focusCol + 0.5) * BOARD_GRID.cellWidth) * zoom - viewportWidth / 2,
+          scrollWidth - viewportWidth,
+        )
+      : undefined;
+  const top =
+    focusRow !== undefined
+      ? clampScroll(
+          (BOARD_GRID.topPad + (focusRow + 0.5) * BOARD_GRID.cellHeight) * zoom - viewportHeight / 2,
+          scrollHeight - viewportHeight,
+        )
+      : undefined;
+  return { left, top };
+}
+
 export function applyBoardState(board: HTMLElement, items: HTMLElement[], state: BoardState, forward = false): number {
   board.dataset.boardStep = String(state.step);
   if (state.disruption !== undefined) board.toggleAttribute('data-disruption', state.disruption);

@@ -1,7 +1,8 @@
 ---
 /**
  * `/event-storming/story`: the ~10-minute Event Storming scrollytelling story on Port Vellmar 09:14.
- * Driven by `initStoryShell` and synced to a sticky compact `<Board />` via `applyBoardState`.
+ * Uses a full-width top-sticky `<Board compact />` above centered steps, with readable default zoom,
+ * a Fit-whole-board toggle, and per-step horizontal/vertical auto-pan driven by `initStoryShell`.
  */
 import { getCollection, render } from 'astro:content';
 import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
@@ -68,6 +69,19 @@ const shortcuts = [
     ))}
 
     <div class="story-scroller">
+      <aside class="story-scene" data-story-scene aria-label="The Event Storming board">
+        <div class="scene-sticky">
+          <div class="board-bar">
+            <p class="board-badge" data-es-story-badge>
+              Board view: all core steps
+            </p>
+            <button type="button" class="board-zoom-toggle" data-es-fit-toggle aria-pressed="false">
+              Fit whole board
+            </button>
+          </div>
+          <Board compact />
+        </div>
+      </aside>
       <div class="story-steps">
         {acts.map(({ entry, Content }) => (
           <section class="act" aria-labelledby={`act-${entry.id}`}>
@@ -78,14 +92,6 @@ const shortcuts = [
           </section>
         ))}
       </div>
-      <aside class="story-scene" data-story-scene aria-label="The Event Storming board">
-        <div class="scene-sticky">
-          <p class="board-badge" data-es-story-badge>
-            Board view: all core steps
-          </p>
-          <Board compact />
-        </div>
-      </aside>
     </div>
 
     <p class="sr-only" aria-live="polite" data-story-live></p>
@@ -93,7 +99,13 @@ const shortcuts = [
 </ReferenceLayout>
 
 <script>
-  import { applyBoardState } from '@/lib/event-storming/board';
+  import { prefersReducedMotion } from '@/lib/a11y/motion';
+  import {
+    applyBoardState,
+    computeBoardScrollTarget,
+    computeBoardZoom,
+    parseFocusCoord,
+  } from '@/lib/event-storming/board';
   import { initStoryShell } from '@/lib/story/controller';
 
   const STEP_LABELS: Record<number, string> = {
@@ -111,18 +123,56 @@ const shortcuts = [
     const board = root.querySelector<HTMLElement>('[data-board]');
     const scroll = root.querySelector<HTMLElement>('[data-board-scroll]');
     const badge = root.querySelector<HTMLElement>('[data-es-story-badge]');
+    const fitBtn = root.querySelector<HTMLButtonElement>('[data-es-fit-toggle]');
     const items = board ? [...board.querySelectorAll<HTMLElement>('.item')] : [];
 
-    const fitBoard = () => {
+    let fitAll = false;
+    let prevStep = 0;
+    let currentZoom = 0.85;
+    let initialized = false;
+    let lastFocus: { col: number | undefined; row: number | undefined } = { col: undefined, row: undefined };
+
+    const readableZoom = () => (window.innerWidth <= 640 ? 0.7 : 0.85);
+
+    const applyZoom = () => {
       if (!board || !scroll) return;
       board.style.setProperty('--fit', '1');
-      const scale = Math.min(1, scroll.clientWidth / board.scrollWidth);
-      board.style.setProperty('--fit', String(scale));
+      currentZoom = computeBoardZoom({
+        fitAll,
+        viewportWidth: scroll.clientWidth,
+        boardWidth: board.scrollWidth,
+        readableZoom: readableZoom(),
+      });
+      board.style.setProperty('--fit', String(currentZoom));
     };
 
-    let prevStep = 0;
+    const panToFocus = (instant = false) => {
+      if (!scroll) return;
+      const behavior: ScrollBehavior = instant || prefersReducedMotion() ? 'auto' : 'smooth';
+      if (fitAll) {
+        scroll.scrollTo({ left: 0, top: 0, behavior });
+        return;
+      }
+      const target = computeBoardScrollTarget({
+        focusCol: lastFocus.col,
+        focusRow: lastFocus.row,
+        zoom: currentZoom,
+        viewportWidth: scroll.clientWidth,
+        viewportHeight: scroll.clientHeight,
+        scrollWidth: scroll.scrollWidth,
+        scrollHeight: scroll.scrollHeight,
+      });
+      if (target.left === undefined && target.top === undefined) return;
+      scroll.scrollTo({
+        left: target.left ?? scroll.scrollLeft,
+        top: target.top ?? scroll.scrollTop,
+        behavior,
+      });
+    };
 
     initStoryShell(root, {
+      readingLine: 0.8,
+      scrollOffset: 0.66,
       onScene(scene) {
         if (!board) return;
         const step = Number(scene['boardStep'] ?? '1') || 1;
@@ -136,7 +186,13 @@ const shortcuts = [
           const base = STEP_LABELS[step] ?? `Step ${step}`;
           badge.textContent = extras ? `${base} · ${extras}` : base;
         }
-        fitBoard();
+        lastFocus = {
+          col: parseFocusCoord(scene['focusCol']),
+          row: parseFocusCoord(scene['focusRow']),
+        };
+        applyZoom();
+        panToFocus(!initialized);
+        initialized = true;
       },
       announce(stepEl, index, total, scene) {
         const title = stepEl.querySelector('.step-title')?.textContent ?? '';
@@ -145,14 +201,74 @@ const shortcuts = [
       },
     });
 
-    fitBoard();
-    window.addEventListener('resize', fitBoard);
+    fitBtn?.addEventListener('click', () => {
+      fitAll = !fitAll;
+      fitBtn.setAttribute('aria-pressed', String(fitAll));
+      applyZoom();
+      panToFocus();
+    });
+
+    applyZoom();
+    window.addEventListener('resize', applyZoom);
   }
 </script>
 
 <style>
+  .es-story .story-scroller {
+    display: block;
+    max-width: none;
+  }
+  .es-story .story-scene {
+    position: sticky;
+    top: 3.8rem;
+    height: auto;
+    z-index: 10;
+    background: var(--color-paper);
+    padding: 0.5rem 0 0.65rem;
+    border-bottom: 1px solid var(--color-line);
+    margin-bottom: 1.5rem;
+  }
+  @media (min-width: 92rem) {
+    /* On wide desktops, span the wall across the viewport while avoiding horizontal page overflow. */
+    .es-story .story-scene {
+      width: min(calc(100vw - 3rem), 120rem);
+      margin-inline: calc(50% - min(calc(50vw - 1.5rem), 60rem));
+    }
+  }
+  .es-story[data-wide-active] .story-scene {
+    opacity: 1;
+  }
+  .es-story .scene-sticky {
+    gap: 0.45rem;
+    height: auto;
+  }
+  .es-story .story-scene :global(.board-scroll) {
+    max-height: clamp(14rem, 44vh, 28rem);
+  }
+  .es-story .story-steps {
+    max-width: 46rem;
+    margin: 0 auto;
+  }
+  :global(.js) .es-story .story-steps :global(.story-step) {
+    min-height: 0;
+    display: block;
+    margin-bottom: 35vh;
+    scroll-margin-top: calc(clamp(14rem, 44vh, 28rem) + 9rem);
+  }
+  :global(.js) .es-story .act-wide :global(.story-step) {
+    min-height: 0;
+    display: block;
+    margin-bottom: 2rem;
+  }
+  .board-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
   .board-badge {
-    margin: 0 0 0.5rem;
+    margin: 0;
     padding: 0.35rem 0.75rem;
     border-radius: 999px;
     border: 1px solid var(--color-line-strong);
@@ -161,5 +277,44 @@ const shortcuts = [
     font-weight: 750;
     font-size: 0.88rem;
     display: inline-block;
+  }
+  .board-zoom-toggle {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: var(--border-w) solid var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .board-zoom-toggle[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  @media (max-width: 60rem) {
+    .es-story .story-scene {
+      top: 3.6rem;
+    }
+    .es-story .story-scene :global(.board-scroll) {
+      max-height: 40vh;
+    }
+  }
+  @media (max-width: 40rem) {
+    .es-story .story-scene {
+      top: 0;
+    }
+    .es-story .story-scene :global(.board-scroll) {
+      max-height: 34vh;
+    }
+  }
+  @media print {
+    .es-story .story-scene {
+      display: none;
+    }
+    :global(.js) .es-story .story-steps :global(.story-step) {
+      margin-bottom: 1.5rem;
+    }
   }
 </style>

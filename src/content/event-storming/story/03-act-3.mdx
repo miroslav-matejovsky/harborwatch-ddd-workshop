@@ -7,7 +7,7 @@ import { routeUrl } from '@/lib/content/links';
 
 <Step
   id="es-act-3-commands"
-  scene="boardStep: 3"
+  scene="boardStep: 3; focusCol: 7; focusRow: 1"
   title="Who starts each step, and what do they need to see?"
   linkLabel="Board step 3"
   linkHref={`${routeUrl('/event-storming/board')}#board-step-3`}
@@ -19,7 +19,7 @@ Small yellow **actors** sit beside the commands to show which role acts (Maritim
 
 <Step
   id="es-act-3-policies"
-  scene="boardStep: 4"
+  scene="boardStep: 4; focusCol: 14; focusRow: 2.5"
   title="The automatic rules between events"
   linkLabel="Board step 4"
   linkHref={`${routeUrl('/event-storming/board')}#board-step-4`}
@@ -29,7 +29,7 @@ Not every event starts with a person clicking a button. Nobody manually commands
 Lilac **policies** capture the "whenever X happens, then do Y" rules that bridge one event to the next: whenever a track updates near an active area, evaluate the navigation condition; whenever the vessel leaves the area, resolve the warning and record that fact for any open incident.
 </Step>
 
-<Step id="es-act-3-handoffs" title="Reading the rhythm of the wall">
+<Step id="es-act-3-handoffs" scene="focusCol: 5; focusRow: 2" title="Reading the rhythm of the wall">
 Step back and scan left to right: Actor looks at Read Model, issues Command, emits Event, triggers Policy, starts the next Command.
 
 For a Product Owner, this rhythm turns vague requirements into concrete acceptance criteria. Every missing actor, missing view, or unclear policy jumps out visually.

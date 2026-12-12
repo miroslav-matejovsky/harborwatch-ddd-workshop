@@ -10,6 +10,13 @@ import { activeFromTops, applyAction, indexOfStep, parseHash, sceneAt, stepKeyAc
 export interface StoryShellOptions {
   onScene?: (scene: SceneState, step: HTMLElement, index: number) => void;
   announce?: (step: HTMLElement, index: number, total: number, scene: SceneState) => string;
+  /** Fraction of viewport height where a scrolling step becomes active (default 0.55). */
+  readingLine?: number;
+  /**
+   * Fraction of viewport height where a jumped step's top lands (for stories with a sticky scene above the text).
+   * When omitted, steps scroll to the vertical center of the viewport.
+   */
+  scrollOffset?: number;
 }
 
 export function initStoryShell(root: HTMLElement, options: StoryShellOptions = {}) {
@@ -23,6 +30,7 @@ export function initStoryShell(root: HTMLElement, options: StoryShellOptions = {
 
   let active = -1;
   let stepper = new URLSearchParams(location.search).has('stepper');
+  let lockUntil = 0;
 
   function activate(index: number, opts: { hash?: boolean } = {}) {
     if (index === active || index < 0) return;
@@ -45,14 +53,14 @@ export function initStoryShell(root: HTMLElement, options: StoryShellOptions = {
     if (opts.hash !== false) history.replaceState(null, '', `${location.pathname}${location.search}#${step.id}`);
   }
 
-  // Scroll tracking: the reading line sits at 55% of the viewport.
+  // Scroll tracking: the reading line sits at `readingLine` (default 55% of the viewport).
   let ticking = false;
   const onScroll = () => {
-    if (ticking) return;
+    if (ticking || performance.now() < lockUntil) return;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const line = window.innerHeight * 0.55;
+      const line = window.innerHeight * (options.readingLine ?? 0.55);
       const index = activeFromTops(
         steps.map((s) => s.getBoundingClientRect().top),
         line,
@@ -61,12 +69,22 @@ export function initStoryShell(root: HTMLElement, options: StoryShellOptions = {
     });
   };
 
-  function scrollToStep(index: number) {
+  function scrollToStep(index: number, opts: { instant?: boolean; hash?: boolean; focus?: boolean } = {}) {
     const step = steps[index];
     if (!step) return;
-    step.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    activate(index);
-    step.querySelector<HTMLElement>('.step-card')?.focus({ preventScroll: true });
+    const smooth = !opts.instant && !prefersReducedMotion();
+    if (options.scrollOffset !== undefined) {
+      const top = Math.max(
+        0,
+        step.getBoundingClientRect().top + window.scrollY - window.innerHeight * options.scrollOffset,
+      );
+      if (smooth) lockUntil = performance.now() + 800;
+      window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    } else {
+      step.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    }
+    activate(index, opts.hash !== undefined ? { hash: opts.hash } : {});
+    if (opts.focus !== false) step.querySelector<HTMLElement>('.step-card')?.focus({ preventScroll: true });
   }
 
   function setStepper(on: boolean) {
@@ -103,8 +121,7 @@ export function initStoryShell(root: HTMLElement, options: StoryShellOptions = {
   root.dataset.ready = '';
   const initial = indexOfStep(ids, parseHash(location.hash));
   if (initial >= 0) {
-    steps[initial]!.scrollIntoView({ block: 'center' });
-    activate(initial, { hash: false });
+    scrollToStep(initial, { instant: true, hash: false, focus: false });
   } else {
     onScroll();
   }
