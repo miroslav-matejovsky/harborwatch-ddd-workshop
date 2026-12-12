@@ -1,0 +1,35 @@
+# Delivery increments: 4 Release 1 increments + deferred Release 2 backlog.
+- id: inc-1
+  label: Increment 1
+  release: R1
+  title: Thin end-to-end safety thread
+  goal: Prove the core 09:14 loop from CS-03 sensor update to RA-07 warning display (UC-3 Simplest Story Fulfilled).
+  slices: [slice-1-1, slice-2-1, slice-3-1]
+
+- id: inc-2
+  label: Increment 2
+  release: R1
+  title: Operator response loop
+  goal: Prevent duplicate alerts, allow authorized acknowledgment, resolve on exit, and enable CAM-E2 visual checks.
+  slices: [slice-3-2, slice-3-3, slice-4-1]
+
+- id: inc-3
+  label: Increment 3
+  release: R1
+  title: Coordination and unidentified craft
+  goal: Cover unidentified tracks (T-311), radio contact (COM-881), and incident tracking (INC-0042) to reach UC-3 Sufficient Stories Fulfilled.
+  slices: [slice-2-2, slice-3-4, slice-5-1, slice-6-1]
+
+- id: inc-4
+  label: Increment 4
+  release: R1
+  title: Resilience and Release 1 candidate
+  goal: Surface stale data and sensor faults, block unavailable cameras, enforce incident closure rules, and ship Release 1.
+  slices: [slice-3-5, slice-4-2, slice-6-2, slice-7-1]
+
+- id: r2-backlog
+  label: Release 2 Backlog
+  release: R2
+  title: Deferred after Sufficient Stories Fulfilled
+  goal: Deliberately deferred lower-frequency edge cases kept visible on the use-case map without bloating Release 1.
+  slices: [slice-1-2, slice-2-3, slice-3-6, slice-3-7, slice-4-3, slice-5-2, slice-6-3, slice-7-2]

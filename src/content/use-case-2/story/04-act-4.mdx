@@ -1,0 +1,24 @@
+---
+order: 4
+act: IV
+title: Deliver in increments, Scrum or Kanban
+---
+import { routeUrl } from '@/lib/content/links';
+
+<Step id="uc-act-4-increments" title="Combining slices across use cases" scene="scene: increments">
+A real product increment rarely comes from one use case alone. For Increment 1, the team pairs `Slice 1.1` (publish <Id ref="ra-07" />), `Slice 2.1` (ingest healthy <Id ref="cs-03" /> readings into <Id ref="t-204" />), and `Slice 3.1` (raise and display <Id ref="nw-5531" />).
+
+At the end of Sprint 1, stakeholders see a live end-to-end safety thread working on Port Vellmar data instead of half-built technical layers.
+</Step>
+
+<Step id="uc-act-4-release" title="Four increments to Release 1, eight slices deferred" scene="scene: increments">
+Increment 2 adds operator acknowledgment, exit resolution, and visual confirmation (<Id ref="vor-118" /> via <Id ref="cam-e2" />). Increment 3 adds unidentified track <Id ref="t-311" />, radio session <Id ref="com-881" />, and incident <Id ref="inc-0042" />. Increment 4 hardens stale data, unavailable cameras, and incident closure rules.
+
+Eight lower-frequency slices stay visibly parked in the Release 2 backlog, still attached to their parent use cases on the big-picture map.
+</Step>
+
+<Step id="uc-act-4-kanban" title="The exact same slices flow through Kanban" scene="scene: kanban">
+If the team prefers continuous flow over fixed sprints, nothing changes in the model. Every slice moves one by one through its own five-state lifecycle: **Scoped** -> **Prepared** -> **Analyzed** -> **Implemented** -> **Verified**.
+
+WIP limits on Prep, Dev, and System Verification keep slices thin and moving to Live without waiting for an entire use case to finish. Compare both views in the <a href={`${routeUrl('/use-case-2/explorer')}#delivery`}>Delivery View</a>.
+</Step>

@@ -1,0 +1,262 @@
+---
+/**
+ * `/use-case-2/cheat-sheet/`: one printable A4 page covering the six principles, terminology bridge,
+ * two state ladders, slice card checklist, and SME-access x error-severity fit grid.
+ * `pnpm cheatsheet:uc:pdf` prints it to `exports/use-case-2-cheat-sheet.pdf`.
+ */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import { list } from '@/lib/content/data';
+import { routeUrl } from '@/lib/content/links';
+import { USE_CASE_STATES } from '@/lib/use-case-2/explorer';
+
+const comparisons = await list('useCaseComparisons');
+const principles = comparisons.filter((c) => c.data.kind === 'principle');
+const termBridge = comparisons.filter((c) => c.data.kind === 'term-bridge');
+const fitQuadrants = comparisons.filter((c) => c.data.kind === 'fit-quadrant');
+const sliceStates = ['Scoped', 'Prepared', 'Analyzed', 'Implemented', 'Verified'] as const;
+---
+
+<ReferenceLayout
+  title="Cheat sheet"
+  description="One printable A4 page: six Use-Case 2.0 principles, terminology bridge, state ladders, slice checklist, and when it fits."
+  approach="use-case-2"
+  current="/use-case-2/cheat-sheet"
+>
+  <div class="sheet">
+    <header class="sheet-head">
+      <h1>Use-Case 2.0 for Product Owners: the one-page version</h1>
+      <p>
+        HarborWatch case study &middot;{' '}
+        <em>Keep the big picture visible while slicing work small enough to ship and test.</em>
+      </p>
+      <button type="button" class="print" onclick="window.print()">
+        Print this page
+      </button>
+    </header>
+
+    <section class="block full" aria-labelledby="uc-cs-principles">
+      <h2 id="uc-cs-principles">Six principles</h2>
+      <ol class="two-col">
+        {principles.map((p) => (
+          <li>
+            <strong>{p.data.title}:</strong> {p.data.summary}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="uc-cs-bridge">
+      <h2 id="uc-cs-bridge">Translating the words</h2>
+      <dl class="bridge">
+        {termBridge.map((row) => (
+          <div>
+            <dt>{row.data.ucTerm}</dt>
+            <dd>
+              {row.data.meaning} <em>(Scrum: {row.data.scrumEquivalent})</em>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="block" aria-labelledby="uc-cs-ladders">
+      <h2 id="uc-cs-ladders">The two state ladders</h2>
+      <p class="ladder-label">
+        <strong>Use-Case states</strong> (scope control per goal):
+      </p>
+      <p class="ladder-seq">{USE_CASE_STATES.map((s) => s.label).join(' → ')}</p>
+      <p class="ladder-label">
+        <strong>Slice states</strong> (delivery progress per work item):
+      </p>
+      <p class="ladder-seq">{sliceStates.join(' → ')}</p>
+      <p class="ladder-tip">
+        Ship Release 1 at <strong>Sufficient Stories Fulfilled</strong>; park lower-frequency slices cleanly on the map
+        for Release 2.
+      </p>
+    </section>
+
+    <section class="block" aria-labelledby="uc-cs-checklist">
+      <h2 id="uc-cs-checklist">Slice card checklist (4 required fields)</h2>
+      <ol>
+        <li>
+          <strong>Story / value name:</strong> observable goal delivered to the actor (human or machine).
+        </li>
+        <li>
+          <strong>Flows covered:</strong> exact Basic Flow steps, Alternative Flows, and Special Requirements.
+        </li>
+        <li>
+          <strong>Upfront test cases:</strong> concrete pass/fail acceptance checks agreed before coding finishes.
+        </li>
+        <li>
+          <strong>Estimate &amp; priority:</strong> rough size, MoSCoW priority, and target increment or Kanban queue.
+        </li>
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="uc-cs-fit">
+      <h2 id="uc-cs-fit">When to use it (SME access &times; error severity)</h2>
+      <ul class="fit-list">
+        {fitQuadrants.map((q) => (
+          <li>
+            <strong>
+              {q.data.smeAccess} + {q.data.errorSeverity}:
+            </strong>{' '}
+            <em>{q.data.recommendation}</em> -- {q.data.summary}
+          </li>
+        ))}
+      </ul>
+      <p class="pairing-tip">
+        <strong>Pairing tip:</strong> Use Event Storming to discover events and hot spots; use DDD when shared words
+        collide across bounded contexts.
+      </p>
+    </section>
+
+    <footer class="sheet-foot">
+      More: story, deck, interactive explorer, Event Storming, and DDD at{' '}
+      {Astro.site ? new URL(routeUrl('/'), Astro.site).href : routeUrl('/')}
+    </footer>
+  </div>
+</ReferenceLayout>
+
+<style>
+  .sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem 1.4rem;
+    max-width: 62rem;
+    margin: 0 auto;
+  }
+  .sheet-head,
+  .sheet-foot,
+  .full {
+    grid-column: 1 / -1;
+  }
+  .sheet-head h1 {
+    margin: 0.5rem 0 0.2rem;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 800;
+  }
+  .sheet-head p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .print {
+    margin-top: 0.6rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: var(--border-w) solid var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .block {
+    padding: 0.75rem 0.95rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .block h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--color-accent);
+  }
+  .two-col {
+    columns: 2;
+    column-gap: 1.4rem;
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  .two-col li {
+    break-inside: avoid;
+    margin-bottom: 0.25rem;
+  }
+  ul,
+  ol {
+    margin: 0;
+    padding-left: 1.15rem;
+  }
+  li {
+    margin-bottom: 0.22rem;
+  }
+  .bridge {
+    display: grid;
+    gap: 0.28rem;
+    margin: 0;
+  }
+  .bridge div {
+    display: grid;
+    grid-template-columns: 7.4rem 1fr;
+    gap: 0.45rem;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+  }
+  .ladder-label {
+    margin: 0.25rem 0 0.1rem;
+  }
+  .ladder-seq {
+    margin: 0 0 0.35rem;
+    font-weight: 650;
+  }
+  .ladder-tip,
+  .pairing-tip {
+    margin: 0.4rem 0 0;
+    color: var(--color-muted);
+  }
+  .ladder-tip strong,
+  .pairing-tip strong {
+    color: var(--color-ink);
+  }
+  .sheet-foot {
+    font-size: 0.84rem;
+    color: var(--color-muted);
+  }
+  @media (max-width: 44rem) {
+    .sheet {
+      grid-template-columns: 1fr;
+    }
+    .two-col {
+      columns: 1;
+    }
+  }
+  @media print {
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+    :global(.site-header),
+    :global(.sub-nav),
+    :global(.site-footer),
+    :global(.skip-link),
+    .print {
+      display: none !important;
+    }
+    :global(.ref-main) {
+      padding: 0 !important;
+      max-width: none !important;
+    }
+    .sheet {
+      font-size: 8.4pt;
+      line-height: 1.3;
+      gap: 2.8mm 4.5mm;
+      max-width: none;
+    }
+    .block {
+      padding: 2.5mm 3.5mm;
+      break-inside: avoid;
+    }
+    .sheet-head h1 {
+      font-size: 14.5pt;
+      margin-top: 0;
+    }
+    .block h2 {
+      font-size: 9.8pt;
+    }
+  }
+</style>

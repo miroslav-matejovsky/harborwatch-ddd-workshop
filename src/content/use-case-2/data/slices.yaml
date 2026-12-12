@@ -1,0 +1,339 @@
+# 19 vertical Use-Case Slices across UC-1..UC-7 (7 detailed slices for UC-3 + 12 companion slices).
+# --- UC-3 Detailed Slices ---
+- id: slice-3-1
+  code: '3.1'
+  useCase: uc-3
+  title: Raise and show warning on active area entry
+  storySummary: Northern Star (T-204) enters active RA-07 at 09:14 and raises NW-5531; inactive RA-07 at 16:05 raises nothing.
+  flows: [BF-1, BF-2, BF-3, BF-4, A1]
+  tests:
+    - 'AC1: T-204 enters active RA-07 (rev 2) at 09:14 -> NW-5531 raised and displayed with severity and age.'
+    - 'AC2: T-204 inside expired RA-07 at 16:05 -> no warning raised.'
+  estimate: 5
+  priority: MUST
+  increment: inc-1
+  release: R1
+  kanbanStage: live
+  sliceState: verified
+  ucStateMilestone: simplest-story-fulfilled
+
+- id: slice-3-2
+  code: '3.2'
+  useCase: uc-3
+  title: Suppress duplicates and allow single acknowledgment
+  storySummary: Further updates inside RA-07 do not duplicate NW-5531; authorized operator acknowledges once while warning stays active.
+  flows: [BF-2, BF-5, BF-6, A2, A5, SR4]
+  tests:
+    - 'AC3: Repeated updates for T-204 inside RA-07 -> no duplicate warning.'
+    - 'AC6: First acknowledgment succeeds while warning stays active; second acknowledgment is refused.'
+  estimate: 5
+  priority: MUST
+  increment: inc-2
+  release: R1
+  kanbanStage: live
+  sliceState: verified
+
+- id: slice-3-3
+  code: '3.3'
+  useCase: uc-3
+  title: Resolve warning when vessel exits area
+  storySummary: Northern Star leaves RA-07 at 09:31 and NW-5531 resolves cleanly with a recorded reason.
+  flows: [BF-7, BF-8]
+  tests:
+    - 'AC7: T-204 confirmed outside RA-07 at 09:31 (past PO flicker window) -> NW-5531 resolved with reason.'
+  estimate: 3
+  priority: MUST
+  increment: inc-2
+  release: R1
+  kanbanStage: live
+  sliceState: verified
+
+- id: slice-3-4
+  code: '3.4'
+  useCase: uc-3
+  title: Warn on unidentified tracks entering restricted area
+  storySummary: Unidentified track T-311 crosses into RA-07 and raises a warning using the PO-defined severity rule.
+  flows: [BF-1, BF-2, BF-3, BF-4, A3]
+  tests:
+    - 'AC4: Unidentified track T-311 enters RA-07 -> warning raised with PO-approved severity.'
+  estimate: 3
+  priority: MUST
+  increment: inc-3
+  release: R1
+  kanbanStage: system-doing
+  sliceState: implemented
+  ucStateMilestone: sufficient-stories-fulfilled
+
+- id: slice-3-5
+  code: '3.5'
+  useCase: uc-3
+  title: Flag stale data and sensor faults (CS-03)
+  storySummary: Operator sees explicit information age and degraded status when track data is stale or CS-03 reports a fault.
+  flows: [BF-2, BF-4, A4, SR1]
+  tests:
+    - 'AC5: Stale track age or CS-03 fault -> warning displays degraded age badge per PO threshold.'
+  estimate: 8
+  priority: SHOULD
+  increment: inc-4
+  release: R1
+  kanbanStage: prep-doing
+  sliceState: prepared
+
+- id: slice-3-6
+  code: '3.6'
+  useCase: uc-3
+  title: Handle area expiry and live revisions during warning
+  storySummary: Decide and apply warning behavior when RA-07 expires or moves from rev 2 to rev 3 while a vessel is inside.
+  flows: [BF-4, BF-7, BF-8, A6, A7]
+  tests:
+    - 'AC8: RA-07 expires while T-204 is inside -> warning resolves with "restriction expired" per PO rule.'
+    - 'Area rev 2 -> rev 3 while NW-5531 active -> warning re-evaluated cleanly.'
+  estimate: 5
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped
+
+- id: slice-3-7
+  code: '3.7'
+  useCase: uc-3
+  title: Handle lost-track reactivation and false-alarm dispute
+  storySummary: Apply PO rule when T-204 disappears and returns, and allow recording false-alarm disputes without deleting history.
+  flows: [BF-5, BF-7, BF-8, A8, A9, SR3]
+  tests:
+    - 'T-204 lost and reappears -> reactivation rule matches PO policy.'
+    - 'Operator marks false alarm -> corrective fact recorded; prior warning history remains immutable.'
+  estimate: 5
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped
+  ucStateMilestone: all-stories-fulfilled
+
+# --- Companion Slices (UC-1, UC-2, UC-4, UC-5, UC-6, UC-7) ---
+- id: slice-1-1
+  code: '1.1'
+  useCase: uc-1
+  title: Publish active restricted area (RA-07)
+  storySummary: Coordinator publishes RA-07 rev 2 with validity window 08:00-16:00.
+  flows: []
+  tests:
+    - 'Published RA-07 rev 2 becomes active for navigation evaluation.'
+  estimate: 3
+  priority: MUST
+  increment: inc-1
+  release: R1
+  kanbanStage: live
+  sliceState: verified
+
+- id: slice-1-2
+  code: '1.2'
+  useCase: uc-1
+  title: Revise and expire restricted area
+  storySummary: Coordinator updates area geometry to rev 3 or expires a restriction early.
+  flows: []
+  tests:
+    - 'Revised area emits new revision while keeping prior revision history.'
+  estimate: 3
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped
+
+- id: slice-2-1
+  code: '2.1'
+  useCase: uc-2
+  title: Ingest healthy CS-03 observations into T-204
+  storySummary: Coastal Sensor CS-03 streams healthy positions that update Track T-204 for Northern Star.
+  flows: []
+  tests:
+    - 'Healthy CS-03 observation updates T-204 position and freshness timestamp.'
+  estimate: 5
+  priority: MUST
+  increment: inc-1
+  release: R1
+  kanbanStage: live
+  sliceState: verified
+
+- id: slice-2-2
+  code: '2.2'
+  useCase: uc-2
+  title: Maintain unidentified track (T-311)
+  storySummary: Track objects without confirmed vessel registry identity so safety checks still see them.
+  flows: []
+  tests:
+    - 'Unidentified contact creates and updates T-311 without requiring VR record.'
+  estimate: 5
+  priority: MUST
+  increment: inc-3
+  release: R1
+  kanbanStage: system-doing
+  sliceState: implemented
+
+- id: slice-2-3
+  code: '2.3'
+  useCase: uc-2
+  title: Handle lost tracks and rejected observations
+  storySummary: Mark tracks lost after timeout and isolate rejected sensor observations.
+  flows: []
+  tests:
+    - 'Corrupt CS-03 reading is rejected without poisoning T-204.'
+  estimate: 5
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped
+
+- id: slice-4-1
+  code: '4.1'
+  useCase: uc-4
+  title: Request and record VOR-118 via CAM-E2
+  storySummary: Surveillance operator selects eligible CAM-E2 and records visual confirmation of Northern Star.
+  flows: []
+  tests:
+    - 'Eligible CAM-E2 opens VOR-118 and logs operator observation.'
+  estimate: 5
+  priority: SHOULD
+  increment: inc-2
+  release: R1
+  kanbanStage: live
+  sliceState: verified
+
+- id: slice-4-2
+  code: '4.2'
+  useCase: uc-4
+  title: Reject unavailable or unauthorized cameras
+  storySummary: Block camera selection when equipment health is unavailable or role lacks access.
+  flows: []
+  tests:
+    - 'Unavailable CAM-E2 cannot be selected for a new observation request.'
+  estimate: 3
+  priority: SHOULD
+  increment: inc-4
+  release: R1
+  kanbanStage: prep-done
+  sliceState: analyzed
+
+- id: slice-4-3
+  code: '4.3'
+  useCase: uc-4
+  title: Handle mid-session camera failure (hs-13)
+  storySummary: Notify operator and mark observation degraded when CAM-E2 drops mid-session.
+  flows: []
+  tests:
+    - 'Camera drop during VOR-118 surfaces status alert and records partial session.'
+  estimate: 5
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped
+
+- id: slice-5-1
+  code: '5.1'
+  useCase: uc-5
+  title: Start, log, and end radio session (COM-881)
+  storySummary: Communications operator contacts Northern Star and records session metadata.
+  flows: []
+  tests:
+    - 'Authorized operator opens COM-881 and logs start/end timestamps.'
+  estimate: 5
+  priority: SHOULD
+  increment: inc-3
+  release: R1
+  kanbanStage: dev-done
+  sliceState: implemented
+
+- id: slice-5-2
+  code: '5.2'
+  useCase: uc-5
+  title: Handle unreachable communication endpoint
+  storySummary: Record failed contact attempts and surface retry guidance when vessel does not answer.
+  flows: []
+  tests:
+    - 'Unanswered radio call logs failed attempt without losing session context.'
+  estimate: 3
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped
+
+- id: slice-6-1
+  code: '6.1'
+  useCase: uc-6
+  title: Open and assign INC-0042 with references
+  storySummary: Coordinator opens INC-0042 referencing NW-5531, VOR-118, and COM-881 and assigns responsibility.
+  flows: []
+  tests:
+    - 'INC-0042 stores references by ID and assigns an operational owner.'
+  estimate: 5
+  priority: MUST
+  increment: inc-3
+  release: R1
+  kanbanStage: dev-doing
+  sliceState: analyzed
+
+- id: slice-6-2
+  code: '6.2'
+  useCase: uc-6
+  title: Record outcome and enforce closure rules (hs-9)
+  storySummary: Prevent closing an incident until harbor closure conditions and outcome notes are satisfied.
+  flows: []
+  tests:
+    - 'Closing INC-0042 without required outcome is refused.'
+  estimate: 5
+  priority: MUST
+  increment: inc-4
+  release: R1
+  kanbanStage: prep-done
+  sliceState: analyzed
+
+- id: slice-6-3
+  code: '6.3'
+  useCase: uc-6
+  title: Reopen closed incident (hs-10)
+  storySummary: Apply PO reopening policy when new operational facts emerge after closure.
+  flows: []
+  tests:
+    - 'Reopening follows authorized policy and appends new audit event.'
+  estimate: 3
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped
+
+- id: slice-7-1
+  code: '7.1'
+  useCase: uc-7
+  title: Surface device faults and unavailable status
+  storySummary: Infrastructure technician sees CS-03 and CAM-E2 faults immediately to prioritize repair.
+  flows: []
+  tests:
+    - 'CS-03 fault marks sensor unavailable in technician and operator views.'
+  estimate: 5
+  priority: SHOULD
+  increment: inc-4
+  release: R1
+  kanbanStage: dev-doing
+  sliceState: analyzed
+
+- id: slice-7-2
+  code: '7.2'
+  useCase: uc-7
+  title: Track device recovery and maintenance
+  storySummary: Record maintenance completion and restore equipment availability cleanly.
+  flows: []
+  tests:
+    - 'Restored sensor transitions back to healthy with timestamped log.'
+  estimate: 3
+  priority: COULD
+  increment: r2-backlog
+  release: R2
+  kanbanStage: input
+  sliceState: scoped

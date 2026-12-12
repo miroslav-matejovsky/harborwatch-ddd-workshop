@@ -15,6 +15,12 @@ export const routes = [
   'event-storming/deck/',
   'event-storming/deck/presenter/',
   'event-storming/board/',
+  'use-case-2/',
+  'use-case-2/story/',
+  'use-case-2/deck/',
+  'use-case-2/deck/presenter/',
+  'use-case-2/explorer/',
+  'use-case-2/cheat-sheet/',
 ];
 
 /** Collects console errors and page errors; call `errors()` at the end of a test. */

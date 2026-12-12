@@ -51,6 +51,7 @@ test('deck slide hashes used in links exist as slides', () => {
   const decks: [string, RegExp][] = [
     ['ddd/deck/index.html', /href="[^"]*\/ddd\/deck\/#([^"/]+)/g],
     ['event-storming/deck/index.html', /href="[^"]*\/event-storming\/deck\/#([^"/]+)/g],
+    ['use-case-2/deck/index.html', /href="[^"]*\/use-case-2\/deck\/#([^"/]+)/g],
   ];
   for (const [htmlPath, linkPattern] of decks) {
     const deck = readFileSync(join(dist, htmlPath), 'utf8');

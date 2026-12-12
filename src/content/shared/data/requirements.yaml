@@ -115,3 +115,17 @@
   notes:
     - Identity & Access supplies the authorization, but the rule of who may open an incident is an incident policy.
     - 'Invariant: the closure conditions must be satisfied before closing.'
+- id: req-d
+  label: Requirement D
+  text: As an infrastructure technician, I want to identify unavailable monitoring equipment so that maintenance activities can be prioritized.
+  primary: device-health
+  supporting: [device-management, operational-visualization]
+  notes:
+    - 'Device Health owns operational availability; Device Management owns equipment configuration.'
+- id: req-e
+  label: Requirement E
+  text: As a communications operator, I want to establish a communication session with an authorized communication party so that operational information can be exchanged.
+  primary: communications
+  supporting: [identity-access, incident-management]
+  notes:
+    - 'Authorization comes from Identity & Access; session metadata and lifecycle belong to Communications.'

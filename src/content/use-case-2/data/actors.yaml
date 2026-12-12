@@ -1,0 +1,54 @@
+# Actors in Port Vellmar HarborWatch: 6 shared human roles plus 3 machine/external actors.
+- id: harbor-coordinator
+  name: Harbor Coordinator
+  kind: human
+  roleRef: harbor-coordinator
+  summary: Publishes restricted areas and coordinates operational incident response.
+
+- id: maritime-traffic-operator
+  name: Maritime Traffic Operator
+  kind: human
+  roleRef: maritime-traffic-operator
+  summary: Monitors vessel movement, reviews navigation warnings, and acknowledges alerts.
+
+- id: surveillance-operator
+  name: Surveillance Operator
+  kind: human
+  roleRef: surveillance-operator
+  summary: Selects eligible cameras and records visual observations of maritime objects.
+
+- id: communications-operator
+  name: Communications Operator
+  kind: human
+  roleRef: communications-operator
+  summary: Establishes and logs radio communication sessions with authorized parties.
+
+- id: infrastructure-technician
+  name: Infrastructure Technician
+  kind: human
+  roleRef: infrastructure-technician
+  summary: Tracks sensor and camera health, investigates faults, and prioritizes maintenance.
+
+- id: system-administrator
+  name: System Administrator
+  kind: human
+  roleRef: system-administrator
+  summary: Maintains user roles, access-control rules, and audit trail integrity.
+
+- id: coastal-sensor
+  name: Coastal Sensor (CS-03)
+  kind: machine
+  castRef: cs-03
+  summary: Machine actor that initiates traffic tracking updates and reports equipment health.
+
+- id: surveillance-camera
+  name: Surveillance Camera (CAM-E2)
+  kind: machine
+  castRef: cam-e2
+  summary: Machine actor on the East Basin mast providing live imagery and health signals.
+
+- id: vessel-party
+  name: Vessel / Radio Party (Northern Star)
+  kind: external
+  castRef: northern-star
+  summary: External maritime party contacted during radio communication sessions.

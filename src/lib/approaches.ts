@@ -1,7 +1,7 @@
 import type { Route } from '@/lib/content/links';
 
-export type ApproachId = 'event-storming' | 'ddd';
-export type ApproachIcon = 'sticky' | 'map';
+export type ApproachId = 'event-storming' | 'use-case-2' | 'ddd';
+export type ApproachIcon = 'sticky' | 'layers' | 'map';
 
 export interface ApproachNavItem {
   route: Route;
@@ -41,6 +41,26 @@ export const APPROACHES: readonly ApproachDefinition[] = [
       { route: '/event-storming/story', label: 'Story' },
       { route: '/event-storming/deck', label: 'Deck' },
       { route: '/event-storming/board', label: 'Board' },
+    ],
+  },
+  {
+    id: 'use-case-2',
+    name: 'Use-Case 2.0',
+    shortName: 'Use-Case 2.0',
+    icon: 'layers',
+    baseRoute: '/use-case-2',
+    tagline: 'See the big picture, deliver in thin slices',
+    purpose: 'Turn user goals and edge cases into a coherent big picture and thin, testable increments.',
+    bestWhen: 'A flat user-story backlog loses the big picture, error cost is high, or release slicing is unclear.',
+    primaryQuestion: 'What goals must the system fulfill, and how do we slice them into testable increments?',
+    startingPoint: 'Actors, user and system goals, basic and alternative flows, and vertical slices',
+    poOutput: 'Big-picture use-case map, flow outlines, thin testable slices, and an increment plan',
+    navItems: [
+      { route: '/use-case-2', label: 'Overview' },
+      { route: '/use-case-2/story', label: 'Story' },
+      { route: '/use-case-2/deck', label: 'Deck' },
+      { route: '/use-case-2/explorer', label: 'Explorer' },
+      { route: '/use-case-2/cheat-sheet', label: 'Cheat sheet' },
     ],
   },
   {

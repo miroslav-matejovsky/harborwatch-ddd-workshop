@@ -1,0 +1,93 @@
+---
+order: 3
+section: flows
+title: Telling stories through flows
+minutes: 10
+variant: '60'
+---
+<Slide id="uc-3-intro" title="Zooming into UC-3: Handle Navigation Warning" story="uc-act-2-basic">
+  <p><strong>Requirement A:</strong> As a maritime traffic operator, I want to be notified when a monitored vessel enters an active restricted area so that I can assess the situation.</p>
+  <ul>
+    <li><strong>Primary actor:</strong> Maritime Traffic Operator (triggered by movement into active <Id ref="ra-07" />)</li>
+    <li><strong>Priority / Release:</strong> MUST &middot; Release 1 &middot; Large / High complexity</li>
+    <li><strong>Goal:</strong> Alert the operator, track acknowledgment, and resolve the warning cleanly.</li>
+  </ul>
+  <Notes>
+    - Notice how Requirement A maps cleanly to UC-3's goal, without losing any of the edge cases that a single user story hides.
+  </Notes>
+</Slide>
+
+<Slide id="uc-3-basic-flow" density="dense" title="UC-3 Basic Flow: eight concise bullets" story="uc-act-2-basic">
+  <ol>
+    <li><strong>BF-1:</strong> System receives movement update placing <Id ref="northern-star" /> (<Id ref="t-204" />) inside active <Id ref="ra-07" /> rev 2.</li>
+    <li><strong>BF-2:</strong> System confirms <Id ref="ra-07" /> is active and no warning is already active for this vessel and area.</li>
+    <li><strong>BF-3:</strong> System raises <Id ref="nw-5531" /> (severity High) referencing <Id ref="ra-07" /> rev 2 and <Id ref="t-204" />.</li>
+    <li><strong>BF-4:</strong> System displays <Id ref="nw-5531" /> with severity and track information age.</li>
+    <li><strong>BF-5:</strong> Operator inspects the situation and acknowledges <Id ref="nw-5531" />.</li>
+    <li><strong>BF-6:</strong> System records acknowledgment while keeping <Id ref="nw-5531" /> active.</li>
+    <li><strong>BF-7:</strong> <Id ref="northern-star" /> leaves <Id ref="ra-07" /> and updates confirm the vessel is outside.</li>
+    <li><strong>BF-8:</strong> System resolves <Id ref="nw-5531" /> and records the resolution reason.</li>
+  </ol>
+  <Notes>
+    - Eight short lines -- no prose paragraphs, no UI widget details.
+    - Anyone in the room (PO, operator, QA, engineer) can read this in 30 seconds and spot missing steps.
+  </Notes>
+</Slide>
+
+<Slide id="uc-3-alt-flows" density="dense" title="UC-3 Alternative Flows: edge cases in plain sight" story="uc-act-2-alternatives">
+  <Columns count={2}>
+    <ul>
+      <li><strong>A1</strong> (at BF-2): Area inactive &rarr; no warning (AC2)</li>
+      <li><strong>A2</strong> (at BF-2): Warning already active &rarr; suppress duplicate (AC3)</li>
+      <li><strong>A3</strong> (at BF-1): Unidentified <Id ref="t-311" /> &rarr; <em>PO decision</em> (AC4)</li>
+      <li><strong>A4</strong> (at BF-2/4): Stale data / <Id ref="cs-03" /> fault &rarr; <em>PO decision</em> (AC5)</li>
+      <li><strong>A5</strong> (at BF-5/6): Duplicate ack &rarr; refused (AC6)</li>
+    </ul>
+    <ul>
+      <li><strong>A6</strong> (at BF-7): Area expires while inside &rarr; <em>PO decision</em> (AC8)</li>
+      <li><strong>A7</strong> (at BF-4..7): Area revised while active &rarr; <em>PO decision</em></li>
+      <li><strong>A8</strong> (at BF-7): Track lost &amp; reappears &rarr; <em>PO decision</em></li>
+      <li><strong>A9</strong> (at BF-5): Operator disputes false alarm &rarr; <em>PO decision</em></li>
+    </ul>
+  </Columns>
+  <Notes>
+    - Six of the nine alternative flows carry explicit PO decisions.
+    - Ask the room: how many of these nine would have shown up as surprise bugs mid-sprint in a flat backlog?
+  </Notes>
+</Slide>
+
+<Slide id="uc-3-special-reqs" density="compact" title="Special Requirements travel with the flows">
+  <ul>
+    <li><strong>SR1 (Freshness):</strong> Show track information age on every warning; flag stale readings as degraded.</li>
+    <li><strong>SR2 (Alert latency):</strong> Display warning within PO latency target after qualifying track update.</li>
+    <li><strong>SR3 (Auditability):</strong> Keep all warning state transitions immutable and timestamped.</li>
+    <li><strong>SR4 (Authorization):</strong> Allow only authorized roles to acknowledge a warning (linked to <strong>UC-I1</strong>).</li>
+  </ul>
+  <Notes>
+    - Special Requirements capture non-functional rules tied directly to UC-3 so they are sliced and tested alongside functional flows.
+  </Notes>
+</Slide>
+
+<Slide id="uc-infra-deep-dive" variant="90" minutes={6} density="compact" title="Deep dive: Special Requirements vs. UC-I1">
+  <Columns count={2}>
+    <div>
+      <h3>Attach as Special Requirement (SR)</h3>
+      <p>Use when a rule belongs to one use case or a few specific steps:</p>
+      <ul>
+        <li><strong>SR1:</strong> Track freshness badge on UC-3 warnings</li>
+        <li><strong>SR2:</strong> Alert latency on UC-3 display</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Extract as Infrastructure Use Case (UC-I1)</h3>
+      <p>Use when a cross-cutting capability serves many use cases and has its own actor (System Administrator):</p>
+      <ul>
+        <li><strong>UC-I1:</strong> Enforce Access and Audit Trail across UC-1..UC-7</li>
+        <li>Keeps authorization and audit rules consistent everywhere</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - 90-minute extension: helps POs decide when a non-functional concern stays a bullet on UC-3 versus earning its own infrastructure use case `UC-I1`.
+  </Notes>
+</Slide>

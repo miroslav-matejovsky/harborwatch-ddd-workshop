@@ -160,3 +160,75 @@ test('the cheat sheet prints on one A4 page', async ({ page, browserName }) => {
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
   expect(pages).toBe(1);
 });
+
+test('the Use-Case 2.0 cheat sheet prints on one A4 page', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'PDF printing is Chromium-only in Playwright');
+  await page.goto('use-case-2/cheat-sheet/');
+  await page.emulateMedia({ media: 'print' });
+  const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true, printBackground: true });
+  const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  expect(pages).toBe(1);
+});
+
+test('Use-Case 2.0 explorer switches views, traces UC-3 slices, toggles Scrum/Kanban and lenses', async ({ page }) => {
+  await page.goto('use-case-2/explorer/');
+  await page.waitForSelector('[data-uc-explorer][data-ready]');
+  const explorer = page.locator('[data-uc-explorer]');
+
+  // View 1: selecting UC-2 updates the inspector and shows the machine actor.
+  await page.locator('[data-uc-select="uc-2"]').click();
+  await expect(page.locator('[data-uc-detail="uc-2"]')).toBeVisible();
+  await expect(page.locator('[data-uc-detail="uc-2"]')).toContainText('Coastal Sensor (CS-03)');
+
+  // Optional Hot-Spot and DDD lenses toggle cleanly.
+  const hsToggle = page.getByLabel('Show Event Storming hot spots');
+  const dddToggle = page.getByLabel('Show DDD contexts');
+  await expect(explorer).not.toHaveAttribute('data-hotspot-lens', '');
+  await hsToggle.check();
+  await expect(explorer).toHaveAttribute('data-hotspot-lens', '');
+  await dddToggle.check();
+  await expect(explorer).toHaveAttribute('data-ddd-lens', '');
+  await hsToggle.uncheck();
+  await dddToggle.uncheck();
+
+  // Keyboard tab switch to View 2 (UC-3 Flow & Slice Tracer).
+  const mapTab = page.getByRole('tab', { name: /1\. Big-Picture Map/ });
+  await mapTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /2\. UC-3 Flow & Slice Tracer/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.locator('[data-uc-state-summary]')).toHaveText('Simplest Story Fulfilled');
+
+  // Selecting Slice 3.4 cumulatively advances UC-3 to Sufficient Stories Fulfilled.
+  await page.locator('[data-slice-select="slice-3-4"]').click();
+  await expect(page.locator('[data-uc-state-summary]')).toHaveText('Sufficient Stories Fulfilled');
+  await expect(page.locator('[data-flow-id="A3"]')).toHaveAttribute('data-covered', '');
+
+  // Selecting Slice 3.7 cumulatively advances UC-3 to All Stories Fulfilled.
+  await page.locator('[data-slice-select="slice-3-7"]').click();
+  await expect(page.locator('[data-uc-state-summary]')).toHaveText('All Stories Fulfilled');
+
+  // Switch to View 3 (Delivery View) and toggle Kanban.
+  await page.getByRole('tab', { name: /3\. Delivery View/ }).click();
+  await expect(page.locator('[data-delivery-panel="increments"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Kanban Slice Flow' }).click();
+  await expect(page.locator('[data-delivery-panel="kanban"]')).toBeVisible();
+});
+
+test('Use-Case 2.0 explorer hash loads open the matching view and target', async ({ page }) => {
+  await page.goto('use-case-2/explorer/#uc-3');
+  await page.waitForSelector('[data-uc-explorer][data-ready]');
+  await expect(page.locator('[data-uc-explorer]')).toHaveAttribute('data-active-view', 'map');
+  await expect(page.locator('[data-uc-detail="uc-3"]')).toBeVisible();
+
+  await page.goto('use-case-2/explorer/#slice-3-1');
+  await page.waitForSelector('[data-uc-explorer][data-ready]');
+  await expect(page.locator('[data-uc-explorer]')).toHaveAttribute('data-active-view', 'tracer');
+  await expect(page.locator('[data-slice-card="slice-3-1"]')).toBeVisible();
+
+  await page.goto('use-case-2/explorer/#delivery');
+  await page.waitForSelector('[data-uc-explorer][data-ready]');
+  await expect(page.locator('[data-uc-explorer]')).toHaveAttribute('data-active-view', 'delivery');
+});

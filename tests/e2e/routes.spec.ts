@@ -27,6 +27,9 @@ test('the fictional disclaimer is on every reading page', async ({ page }) => {
     'event-storming/',
     'event-storming/story/',
     'event-storming/board/',
+    'use-case-2/',
+    'use-case-2/story/',
+    'use-case-2/explorer/',
   ]) {
     await page.goto(route);
     await expect(page.getByText('Fictional case study.')).toBeVisible();
@@ -52,6 +55,10 @@ test.describe('without JavaScript', () => {
       ['event-storming/', 'Put the business story on a wall of stickies'],
       ['event-storming/story/', 'Put the story on the wall'],
       ['event-storming/board/', 'Event Storming: Port Vellmar, 09:14'],
+      ['use-case-2/', 'See the big picture, deliver in thin slices'],
+      ['use-case-2/story/', 'From 47 flat tickets to thin, testable slices'],
+      ['use-case-2/explorer/', 'Use-Case & Slice Explorer'],
+      ['use-case-2/cheat-sheet/', 'Six principles'],
       ['ddd/cheat-sheet/', 'Eight takeaways'],
       ['ddd/faq/', 'Questions Product Owners ask'],
     ] as const) {
@@ -77,6 +84,16 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('[data-board]')).toHaveAttribute('data-board-step', '7');
     await expect(page.locator('[data-board] .item.kind-command').first()).toBeVisible();
 
+    // Use-Case 2.0 story: all 7 acts visible without JavaScript.
+    await page.goto('use-case-2/story/');
+    await expect(page.locator('.act')).toHaveCount(7);
+
+    // Use-Case 2.0 Explorer: all three views render linearly without JavaScript.
+    await page.goto('use-case-2/explorer/');
+    await expect(page.locator('#uc-panel-map')).toBeVisible();
+    await expect(page.locator('#uc-panel-tracer')).toBeVisible();
+    await expect(page.locator('#uc-panel-delivery')).toBeVisible();
+
     // Deck: slides render as one readable document instead of staying hidden.
     await page.goto('ddd/deck/');
     await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
@@ -93,5 +110,14 @@ test.describe('without JavaScript', () => {
       .evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').length);
     expect(visibleEsSlides).toBeGreaterThanOrEqual(20);
     await expect(page.locator('body')).toContainText('Event Storming for Product Owners');
+
+    // Use-Case 2.0 deck: slides render as one readable document without JavaScript.
+    await page.goto('use-case-2/deck/');
+    await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
+    const visibleUcSlides = await page
+      .locator('[data-slide]')
+      .evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').length);
+    expect(visibleUcSlides).toBeGreaterThanOrEqual(20);
+    await expect(page.locator('body')).toContainText('Use-Case 2.0 for Product Owners');
   });
 });

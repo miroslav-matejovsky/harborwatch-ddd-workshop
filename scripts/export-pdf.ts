@@ -19,10 +19,12 @@ const approach = process.argv.find((a) => a.startsWith('--approach='))?.split('=
 const deckTargets: Record<string, { route: string; prefix: string }> = {
   ddd: { route: '/ddd/deck/', prefix: 'ddd-deck' },
   'event-storming': { route: '/event-storming/deck/', prefix: 'event-storming-deck' },
+  'use-case-2': { route: '/use-case-2/deck/', prefix: 'use-case-2-deck' },
 };
 
 const cheatSheetTargets: Record<string, { route: string; file: string }> = {
   ddd: { route: '/ddd/cheat-sheet/', file: 'exports/ddd-cheat-sheet.pdf' },
+  'use-case-2': { route: '/use-case-2/cheat-sheet/', file: 'exports/use-case-2-cheat-sheet.pdf' },
 };
 const port = 4329;
 const base = (process.env['BASE'] ?? '/harborwatch').replace(/\/$/, '');

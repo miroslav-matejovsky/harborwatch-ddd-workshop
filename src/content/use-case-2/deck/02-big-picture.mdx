@@ -1,0 +1,58 @@
+---
+order: 2
+section: big-picture
+title: 'The big picture: actors and use cases'
+minutes: 8
+variant: '60'
+---
+<Slide id="uc-big-picture-map" density="dense" title="Eight HarborWatch use cases on one map" story="uc-act-1-map">
+  <Columns count={2}>
+    <ul>
+      <li><strong>UC-1:</strong> Manage Restricted Area (Harbor Coordinator)</li>
+      <li><strong>UC-2:</strong> Track Maritime Traffic (<Id ref="cs-03" /> <em>[Machine]</em>)</li>
+      <li><strong>UC-3:</strong> Handle Navigation Warning (Maritime Traffic Operator)</li>
+      <li><strong>UC-4:</strong> Perform Visual Observation (Surveillance Operator + <Id ref="cam-e2" />)</li>
+    </ul>
+    <ul>
+      <li><strong>UC-5:</strong> Establish Vessel Communication (Communications Operator)</li>
+      <li><strong>UC-6:</strong> Manage Operational Incident (Harbor Coordinator)</li>
+      <li><strong>UC-7:</strong> Monitor Equipment Health (Infrastructure Technician)</li>
+      <li><strong>UC-I1:</strong> Enforce Access &amp; Audit Trail <em>[Infra]</em> (System Admin)</li>
+    </ul>
+  </Columns>
+  <Notes>
+    - Point out how 47 flat tickets immediately collapse into 7 functional use cases plus 1 infrastructure use case.
+    - Highlight `UC-3` as our hero use case for today, aligned 1:1 with Requirement A.
+  </Notes>
+</Slide>
+
+<Slide id="uc-machine-actors" title="Machines and sensors are first-class actors" story="uc-act-1-machine">
+  <Columns count={2}>
+    <div>
+      <h3>UC-2: Track Maritime Traffic</h3>
+      <p>Primary actor: <strong>Coastal Sensor (<Id ref="cs-03" />) [Machine]</strong>.</p>
+      <p>No human clicks a button to start tracking. <Id ref="cs-03" /> streams readings that update <Id ref="t-204" /> and unidentified <Id ref="t-311" />.</p>
+    </div>
+    <div>
+      <h3>UC-3: Handle Navigation Warning</h3>
+      <p>Primary actor: <strong>Maritime Traffic Operator</strong>.</p>
+      <p>Triggered by vessel movement updates into active <Id ref="ra-07" />, delivering safety value to the operator.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Splitting `UC-2` (sensor-initiated tracking) from `UC-3` (operator-facing warning lifecycle) keeps each flow concise and aligns `UC-3` directly with Requirement A.
+  </Notes>
+</Slide>
+
+<Slide id="uc-granularity-check" title="Granularity check: is it a real use case?">
+  <Ask prompt="Which of these is a good use case, and which is too small or too big?">
+    <ul>
+      <li>"Click Acknowledge button" &rarr; <strong>Too small</strong> (a single UI step inside UC-3)</li>
+      <li>"Run Port Vellmar Harbor" &rarr; <strong>Too big</strong> (the whole system)</li>
+      <li>"Handle Navigation Warning (UC-3)" &rarr; <strong>Just right</strong> (complete goal with measurable value)</li>
+    </ul>
+  </Ask>
+  <Notes>
+    - Use the simple "coffee-break test": a good use case represents a complete goal an actor sits down (or a sensor triggers) to accomplish, delivering observable value.
+  </Notes>
+</Slide>

@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Slide from '@/components/deck/Slide.astro';
+
+type Props = Omit<ComponentProps<typeof Slide>, 'storyRoute'>;
+---
+
+<Slide {...Astro.props} storyRoute="/use-case-2/story">
+  <slot />
+</Slide>

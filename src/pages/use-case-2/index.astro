@@ -1,0 +1,477 @@
+---
+/**
+ * `/use-case-2/`: standalone overview for the Use-Case 2.0 approach on the HarborWatch 09:14 scenario.
+ */
+import { getCollection } from 'astro:content';
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { list } from '@/lib/content/data';
+import { routeUrl } from '@/lib/content/links';
+
+const comparisons = await list('useCaseComparisons');
+const principles = comparisons.filter((c) => c.data.kind === 'principle');
+const hubSpokes = comparisons.filter((c) => c.data.kind === 'hub-spoke');
+const termBridge = comparisons.filter((c) => c.data.kind === 'term-bridge');
+const myths = comparisons.filter((c) => c.data.kind === 'myth');
+const fitQuadrants = comparisons.filter((c) => c.data.kind === 'fit-quadrant');
+const agenda = (await getCollection('useCaseDeck'))
+  .filter((d) => d.data.variant === '60')
+  .sort((a, b) => a.data.order - b.data.order)
+  .filter((d) => d.data.minutes > 0);
+const agendaMinutes = agenda.reduce((sum, d) => sum + d.data.minutes, 0);
+---
+
+<ReferenceLayout
+  title="Overview"
+  description="Use-Case 2.0 for Product Owners: keep the big picture visible while slicing Port Vellmar 09:14 into thin, testable increments."
+  approach="use-case-2"
+  current="/use-case-2"
+  wide
+>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Use-Case 2.0 for Product Owners</p>
+      <h1>See the big picture, deliver in thin slices</h1>
+      <p class="lede">
+        When a flat backlog of user stories grows past a few sprints, teams lose sight of how goals, edge cases, and
+        tests fit together. On the Port Vellmar 09:14 scenario (<em>Northern Star</em> entering restricted area{' '}
+        <code>RA-07</code>), Use-Case 2.0 keeps actors and goals visible on one map while slicing work small enough to
+        ship and verify every sprint.
+      </p>
+      <p class="actions">
+        <LinkButton href={routeUrl('/use-case-2/story')} variant="primary" icon="story">
+          Read the story
+        </LinkButton>
+        <LinkButton href={routeUrl('/use-case-2/deck')} icon="presentation">
+          Open the deck
+        </LinkButton>
+        <LinkButton href={routeUrl('/use-case-2/explorer')} icon="layers" variant="quiet">
+          Explore use cases &amp; slices
+        </LinkButton>
+      </p>
+    </div>
+    <figure class="hub-card" aria-labelledby="hub-caption">
+      <div class="hub-core">
+        <span class="hub-core-badge">The Hub</span>
+        <strong>Use-Case 2.0</strong>
+        <span>Actors, flows &amp; thin slices</span>
+      </div>
+      <ul class="hub-spokes" aria-label="Eight practices connected by Use-Case 2.0">
+        {hubSpokes.map((spoke) => (
+          <li>
+            <strong>{spoke.data.title}</strong>
+            <span>{spoke.data.summary}</span>
+          </li>
+        ))}
+      </ul>
+      <figcaption id="hub-caption">
+        Use-Case 2.0 acts as the hub connecting eight delivery practices around shared user and system goals.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="callout" aria-labelledby="uc-core-title">
+    <h2 id="uc-core-title" class="sr-only">
+      The core idea
+    </h2>
+    <blockquote>
+      <p>Keep the big picture visible while slicing work small enough to ship and test.</p>
+    </blockquote>
+    <p class="corollary">
+      A use case is not a 40-page upfront document. It is a living goal with a concise basic flow, explicit alternative
+      flows, and thin vertical slices that carry upfront acceptance tests into Scrum sprints or Kanban flow.
+    </p>
+  </section>
+
+  <section class="grid-section" aria-labelledby="principles-title">
+    <h2 id="principles-title">Six principles in plain words</h2>
+    <ol class="principles-grid">
+      {principles.map((p) => (
+        <li class="card">
+          <p class="principle-num">Principle {p.data.number}</p>
+          <h3>{p.data.title}</h3>
+          <p>{p.data.summary}</p>
+          {p.data.harborwatch && (
+            <p class="hw-note">
+              <strong>Port Vellmar:</strong> {p.data.harborwatch}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="grid-section" aria-labelledby="myths-title">
+    <h2 id="myths-title">Use-Case 2.0 vs. 1990s Use Cases</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">1990s Use-Case 1.0 stereotype</th>
+            <th scope="col">Use-Case 2.0 in practice</th>
+          </tr>
+        </thead>
+        <tbody>
+          {myths.map((m) => (
+            <tr>
+              <td>{m.data.oldWay}</td>
+              <td>{m.data.newWay}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid-section" aria-labelledby="bridge-title">
+    <h2 id="bridge-title">Translating the words</h2>
+    <p class="section-intro">
+      Use-Case 2.0 uses the word <strong>Story</strong> to mean a scenario (story) through the flows of a use case. The
+      backlog work item that matches a sprint-sized Scrum User Story is a <strong>Use-Case Slice</strong>.
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Use-Case 2.0 term</th>
+            <th scope="col">Plain meaning</th>
+            <th scope="col">Closest Scrum equivalent</th>
+            <th scope="col">Closest BDD equivalent</th>
+            <th scope="col">HarborWatch example</th>
+          </tr>
+        </thead>
+        <tbody>
+          {termBridge.map((row) => (
+            <tr>
+              <th scope="row">{row.data.ucTerm}</th>
+              <td>{row.data.meaning}</td>
+              <td>{row.data.scrumEquivalent}</td>
+              <td>{row.data.bddEquivalent}</td>
+              <td>{row.data.harborwatch}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid-section" aria-labelledby="fit-title">
+    <h2 id="fit-title">When to choose Use-Case 2.0 (and when plain user stories win)</h2>
+    <p class="section-intro">
+      No approach fits every product. Use-Case 2.0 pays off when mistakes are costly or domain experts are hard to
+      reach; plain User Stories are lighter when experts sit beside the team and error severity is low.
+    </p>
+    <div class="fit-grid">
+      {fitQuadrants.map((q) => (
+        <article class:list={['fit-card', `fit-${q.data.recommendedApproach}`]}>
+          <p class="fit-axes">
+            {q.data.smeAccess} &middot; {q.data.errorSeverity}
+          </p>
+          <h3>{q.data.recommendation}</h3>
+          <p>{q.data.summary}</p>
+          {q.data.harborwatch && (
+            <p class="hw-note">
+              <strong>Example:</strong> {q.data.harborwatch}
+            </p>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="grid-section" aria-labelledby="uc-session-title">
+    <h2 id="uc-session-title">The presenter-led session ({agendaMinutes} minutes)</h2>
+    <div class="session-grid">
+      <div>
+        <ol class="agenda">
+          {agenda.map((d) => (
+            <li>
+              <span>{d.data.title}</span>
+              <span class="mins">{d.data.minutes} min</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        <p>
+          Open the <a href={routeUrl('/use-case-2/deck')}>Use-Case 2.0 deck</a> on the projector and press <kbd>P</kbd>{' '}
+          for the presenter view with notes and timing cues (add <code>?variant=90</code> for the 90-minute edition).
+          Share the <a href={routeUrl('/use-case-2/story')}>10-minute story</a> as a pre-read and use the{' '}
+          <a href={routeUrl('/use-case-2/explorer')}>interactive explorer</a> during Q&amp;A, and hand out the{' '}
+          <a href={routeUrl('/use-case-2/cheat-sheet')}>one-page A4 cheat sheet</a> afterward.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="next-steps" aria-labelledby="connect-title">
+    <h2 id="connect-title">Where Use-Case 2.0 connects</h2>
+    <p>Use-Case 2.0 works as a standalone product-slicing approach or alongside the other two lenses in HarborWatch:</p>
+    <ul>
+      <li>
+        <strong>
+          Pair with <a href={routeUrl('/event-storming')}>Event Storming</a>:
+        </strong>{' '}
+        turn past-tense events and hot spots from the discovery wall directly into alternative flows, special
+        requirements, and explicit Product Owner decisions.
+      </li>
+      <li>
+        <strong>
+          Pair with <a href={routeUrl('/ddd')}>Domain-Driven Design</a>:
+        </strong>{' '}
+        when words like <em>vessel</em>, <em>available</em>, or <em>resolved</em> collide across use cases, DDD defines
+        the bounded contexts and per-context glossaries that keep slices clean.
+      </li>
+    </ul>
+  </section>
+</ReferenceLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 2.2rem;
+    align-items: start;
+    margin: 1.5rem 0 2.8rem;
+  }
+  .eyebrow {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-size: 0.85rem;
+  }
+  h1 {
+    margin: 0.3rem 0 0.6rem;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: 1.15rem;
+    color: var(--color-muted);
+    max-width: 44rem;
+  }
+  .actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1.2rem;
+  }
+  .hub-card {
+    margin: 0;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .hub-core {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.7rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.9rem;
+    border-radius: var(--radius-card);
+    background: var(--color-accent-soft, color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)));
+    border: 1px solid var(--color-accent);
+  }
+  .hub-core-badge {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+  .hub-core strong {
+    font-size: 1.05rem;
+  }
+  .hub-core span:last-child {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+  .hub-spokes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .hub-spokes li {
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4rem;
+    background: var(--color-paper);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .hub-spokes strong {
+    font-size: 0.9rem;
+  }
+  .hub-spokes span {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    line-height: 1.3;
+  }
+  .hub-card figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    color: var(--color-muted);
+  }
+  .callout {
+    margin: 0 0 2.5rem;
+    padding: 1.4rem 1.6rem;
+    border-left: 0.4rem solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  }
+  .callout blockquote {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .callout blockquote p {
+    margin: 0;
+  }
+  .corollary {
+    margin: 0.6rem 0 0;
+    max-width: 66ch;
+    color: var(--color-muted);
+    font-size: 1.06rem;
+  }
+  .grid-section,
+  .next-steps {
+    margin-top: 2.6rem;
+  }
+  h2 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin: 0 0 0.9rem;
+  }
+  .section-intro {
+    margin: 0 0 1.1rem;
+    max-width: 68ch;
+    color: var(--color-muted);
+  }
+  .section-intro strong {
+    color: var(--color-ink);
+  }
+  .principles-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.1rem;
+  }
+  .card {
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .principle-num {
+    margin: 0 0 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+  .card h3,
+  .fit-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.12rem;
+    font-weight: 800;
+  }
+  .card p,
+  .fit-card p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .hw-note {
+    margin-top: 0.55rem !important;
+    font-size: 0.92rem;
+  }
+  .hw-note strong {
+    color: var(--color-ink);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .fit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.1rem;
+  }
+  .fit-card {
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .fit-user-stories {
+    border-style: dashed;
+  }
+  .fit-axes {
+    margin: 0 0 0.25rem !important;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-accent) !important;
+  }
+  .next-steps p,
+  .next-steps ul {
+    max-width: 62rem;
+  }
+  .next-steps li {
+    margin-bottom: 0.5rem;
+  }
+  .session-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .agenda {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .agenda li {
+    margin-bottom: 0.3rem;
+  }
+  .agenda li span:first-child {
+    margin-right: 0.5rem;
+  }
+  .mins {
+    color: var(--color-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+  kbd {
+    border: 1px solid var(--color-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 0.35em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 34rem) {
+    .hub-spokes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

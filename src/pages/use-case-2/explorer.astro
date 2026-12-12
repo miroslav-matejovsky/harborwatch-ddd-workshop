@@ -1,0 +1,63 @@
+---
+/**
+ * `/use-case-2/explorer/`: interactive Use-Case & Slice Explorer for Port Vellmar 09:14.
+ */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import Explorer from '@/components/use-case-2/Explorer.astro';
+---
+
+<ReferenceLayout
+  title="Explorer"
+  description="Explore Port Vellmar 09:14 in Use-Case 2.0: big-picture map, UC-3 flow-to-slice tracer, and Scrum vs. Kanban delivery."
+  approach="use-case-2"
+  current="/use-case-2/explorer"
+  wide
+>
+  <header class="uc-page-head">
+    <p class="uc-page-eyebrow">Use-Case 2.0 &middot; Port Vellmar, 09:14</p>
+    <h1>Use-Case &amp; Slice Explorer</h1>
+    <p class="uc-page-lede">
+      Inspect all eight HarborWatch use cases, trace how <strong>UC-3: Handle Navigation Warning</strong> splits into
+      seven vertical slices with upfront acceptance tests, and compare the same slices across Scrum Increments and
+      Kanban flow. Toggle the optional Event Storming and DDD lenses whenever you want to compare approaches.
+    </p>
+  </header>
+
+  <Explorer />
+</ReferenceLayout>
+
+<script>
+  import { initExplorer } from '@/lib/use-case-2/explorer';
+
+  const root = document.querySelector<HTMLElement>('[data-uc-explorer]');
+  if (root) initExplorer(root);
+</script>
+
+<style>
+  .uc-page-head {
+    margin: 1rem 0 1.8rem;
+  }
+  .uc-page-eyebrow {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+  h1 {
+    margin: 0.3rem 0 0.5rem;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.08;
+  }
+  .uc-page-lede {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--color-muted);
+    font-size: 1.06rem;
+  }
+  .uc-page-lede strong {
+    color: var(--color-ink);
+  }
+</style>

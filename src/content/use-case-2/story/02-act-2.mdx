@@ -1,0 +1,22 @@
+---
+order: 2
+act: II
+title: Tell the stories inside UC-3
+---
+<Step id="uc-act-2-basic" time="09:14" title="One concise basic flow, not a 40-page spec" scene="scene: flows; focus: basic">
+Instead of writing a heavy specification document, the team captures `UC-3: Handle Navigation Warning` as an eight-step bulleted Basic Flow (`BF-1` to `BF-8`).
+
+<Id ref="northern-star" /> (<Id ref="t-204" />) enters active <Id ref="ra-07" /> rev 2. HarborWatch confirms the area is active and no warning exists, raises <Id ref="nw-5531" /> with severity High, shows it with track age, records the operator's acknowledgment while keeping the warning active, and resolves <Id ref="nw-5531" /> when the vessel leaves at 09:31.
+</Step>
+
+<Step id="uc-act-2-alternatives" title="Alternative flows put edge cases in plain sight" scene="scene: flows; focus: alt">
+Real maritime operations rarely stay on the happy path. Right below the Basic Flow, the team lists nine short Alternative Flows (`A1` through `A9`): inactive area (`A1`), duplicate warning suppression (`A2`), unidentified track <Id ref="t-311" /> (`A3`), stale <Id ref="cs-03" /> data (`A4`), refused duplicate acknowledgment (`A5`), area expiry (`A6`), live area revision (`A7`), lost-and-reappearing track (`A8`), and false-alarm dispute (`A9`).
+
+Principle 6 ("Adapt to meet the team's needs") keeps these to one-line bullets at first. Six of them carry explicit Product Owner decisions so ambiguity is surfaced before coding rather than buried in assumptions.
+</Step>
+
+<Step id="uc-act-2-special" title="Special requirements travel with the use case" scene="scene: flows; focus: special">
+Non-functional rules belong next to the flows they protect. `UC-3` attaches four Special Requirements: track information freshness (`SR1`), alert latency (`SR2`), immutable auditability (`SR3`), and role authorization (`SR4`, linked to `UC-I1`).
+
+Keeping `BF-1..8`, `A1..9`, and `SR1..4` on a single concise outline gives Product Owners, testers, and engineers one shared reference without drowning anyone in paperwork.
+</Step>

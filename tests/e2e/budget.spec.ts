@@ -49,6 +49,8 @@ test('routes without Svelte islands stay tiny and ship no island runtime', () =>
     'ddd/cheat-sheet/index.html',
     'ddd/faq/index.html',
     'event-storming/index.html',
+    'use-case-2/index.html',
+    'use-case-2/cheat-sheet/index.html',
     '404.html',
   ];
   for (const rel of staticPages) {
@@ -66,6 +68,10 @@ test('routes without Svelte islands stay tiny and ship no island runtime', () =>
     'event-storming/deck/index.html',
     'event-storming/deck/presenter/index.html',
     'ddd/deck/presenter/index.html',
+    'use-case-2/story/index.html',
+    'use-case-2/deck/index.html',
+    'use-case-2/deck/presenter/index.html',
+    'use-case-2/explorer/index.html',
   ]) {
     const { files, total } = pageJs(rel);
     expect(

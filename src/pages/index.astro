@@ -1,7 +1,7 @@
 ---
 /**
  * Portal index: introduces the shared Port Vellmar 09:14 scenario and the peer approaches
- * (Event Storming and Domain-Driven Design) for Product Owners.
+ * (Event Storming, Use-Case 2.0, and Domain-Driven Design) for Product Owners.
  */
 import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
 import HarborMap from '@/components/harbor/HarborMap.astro';
@@ -28,10 +28,13 @@ import { routeUrl } from '@/lib/content/links';
       </p>
       <p class="actions">
         <LinkButton href={routeUrl('/event-storming')} variant="primary" icon="sticky">
-          Start with Event Storming
+          Event Storming
+        </LinkButton>
+        <LinkButton href={routeUrl('/use-case-2')} icon="layers">
+          Use-Case 2.0
         </LinkButton>
         <LinkButton href={routeUrl('/ddd')} icon="map">
-          Explore Domain-Driven Design
+          Domain-Driven Design
         </LinkButton>
       </p>
     </div>
@@ -121,10 +124,11 @@ import { routeUrl } from '@/lib/content/links';
       </table>
     </div>
     <p class="connect-note">
-      <strong>How they connect:</strong> Teams often start with <strong>Event Storming</strong> to map what happens over
-      time and collect open questions (hot spots). Those same events and hot spots then feed naturally into{' '}
-      <strong>Domain-Driven Design</strong> when you need explicit model boundaries, per-context terminology, and
-      testable business invariants, or into any other product design method your team prefers.
+      <strong>How they connect:</strong> There is no mandatory sequence. Teams can start with{' '}
+      <strong>Event Storming</strong> to map what happens over time and surface hot spots, with{' '}
+      <strong>Use-Case 2.0</strong> to frame actors, flows, and thin testable increments, or with{' '}
+      <strong>Domain-Driven Design</strong> when language collisions and model boundaries are the main risk. Each
+      approach can feed into the others on the exact same Port Vellmar scenario.
     </p>
   </section>
 
@@ -227,7 +231,7 @@ import { routeUrl } from '@/lib/content/links';
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     gap: 1.25rem;
   }
   .approach-card {

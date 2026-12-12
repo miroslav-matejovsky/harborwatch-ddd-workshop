@@ -4,7 +4,7 @@ Run `pnpm verify` before opening a pull request. It is what CI runs.
 
 ## Approaches and Navigation
 
-- Top-level approaches (`event-storming`, `ddd`) are registered once in `src/lib/approaches.ts`.
+- Top-level approaches (`event-storming`, `use-case-2`, `ddd`) are registered once in `src/lib/approaches.ts`.
 - All typed routes and cross-link builders live in `src/lib/content/links.ts`. Every internal link must go through `routeUrl(...)` or a typed helper so `BASE_URL` works at both `/` and `/harborwatch`.
 
 ## Content
@@ -13,6 +13,7 @@ Run `pnpm verify` before opening a pull request. It is what CI runs.
   - `src/content/shared/data/*.yaml` holds facts shared by all approaches (cast, roles, scenario, requirements, events, commands, policies).
   - `src/content/ddd/` holds DDD YAML data (`data/`), `concepts/`, `story/`, and `deck/`.
   - `src/content/event-storming/` holds Event Storming YAML data (`data/`), board `steps/`, `story/`, and `deck/`.
+  - `src/content/use-case-2/` holds Use-Case 2.0 YAML data (`data/`), `story/`, and `deck/`.
   - Pages and components read from Astro collections defined in `src/content.config.ts`; never repeat facts by hand.
 - **Never type an identifier by hand** if it exists in a collection. In MDX use the inline components: `<Id ref="t-204" />`,
   `<Term id="status" />`, `<Ev id="NavigationWarningRaised" />`, `<Cmd id="OpenIncident" />`, `<Ctx id="vessel-tracking" />`.
@@ -46,9 +47,9 @@ Run `pnpm verify` before opening a pull request. It is what CI runs.
 
 ## Decks and Stories
 
-- Decks use the shared `DeckPage.astro` and `PresenterPage.astro` components with a unique `deckId` (`ddd` or `event-storming`), which scopes BroadcastChannel (`harborwatch-deck:<deckId>`) and presenter storage keys (`hw-parking-lot:<deckId>`, `hw-presenter-timer:<deckId>`).
-- Slides are `<Slide id layout title …>` blocks in `src/content/ddd/deck/*.mdx` or `src/content/event-storming/deck/*.mdx`; `<Reveal>` adds a fragment.
-- Story pages use `initStoryShell` from `src/lib/story/controller.ts`. Story steps are `<Step id scene={…}>` blocks in `src/content/ddd/story/*.mdx` or `src/content/event-storming/story/*.mdx`. The `scene` object holds only what changes; the controller merges steps up to the active one.
+- Decks use the shared `DeckPage.astro` and `PresenterPage.astro` components with a unique `deckId` (`ddd`, `event-storming`, or `use-case-2`), which scopes BroadcastChannel (`harborwatch-deck:<deckId>`) and presenter storage keys (`hw-parking-lot:<deckId>`, `hw-presenter-timer:<deckId>`).
+- Slides are `<Slide id layout title …>` blocks in `src/content/ddd/deck/*.mdx`, `src/content/event-storming/deck/*.mdx`, or `src/content/use-case-2/deck/*.mdx`; `<Reveal>` adds a fragment.
+- Story pages use `initStoryShell` from `src/lib/story/controller.ts`. Story steps are `<Step id scene={…}>` blocks in `src/content/ddd/story/*.mdx`, `src/content/event-storming/story/*.mdx`, or `src/content/use-case-2/story/*.mdx`. The `scene` object holds only what changes; the controller merges steps up to the active one.
 
 ## Tests
 

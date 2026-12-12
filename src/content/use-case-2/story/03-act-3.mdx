@@ -1,0 +1,24 @@
+---
+order: 3
+act: III
+title: Slice for value and test upfront
+---
+import { sliceUrl } from '@/lib/content/links';
+
+<Step id="uc-act-3-bridge" title="Clearing up the word 'Story'" scene="scene: slices; slice: 3.1">
+Before slicing `UC-3`, one word needs translation for Scrum teams. In Use-Case 2.0, a **Story** is a scenario (story) through the basic and alternative flows of a use case -- much like a BDD scenario.
+
+The sprint-sized backlog item that matches a Scrum User Story is a **Use-Case Slice**: one or more stories selected for delivery together with upfront acceptance test cases and an estimate.
+</Step>
+
+<Step id="uc-act-3-slices" title="Seven thin slices with upfront tests" scene="scene: slices; slice: 3.1; ucState: simplest-story-fulfilled">
+The team never builds all of `UC-3` in one giant batch. Instead, they carve out seven vertical slices (`3.1` through `3.7`). `Slice 3.1` pairs `BF-1..4` and `A1` with two concrete acceptance tests: `AC1` (09:14 raise for <Id ref="northern-star" />) and `AC2` (16:05 inactive area raises nothing).
+
+Subsequent slices add duplicate suppression and single acknowledgment (`3.2`), resolution on exit (`3.3`), unidentified track <Id ref="t-311" /> (`3.4`), stale data and <Id ref="cs-03" /> faults (`3.5`), area expiry and live revisions (`3.6`), and lost-track reactivation plus false-alarm disputes (`3.7`). Try tracing every slice in the <a href={sliceUrl('slice-3-1')}>Slice Tracer</a>.
+</Step>
+
+<Step id="uc-act-3-states" title="Progressing up the Use-Case state ladder" scene="scene: slices; slice: 3.4; ucState: sufficient-stories-fulfilled">
+Use-Case 2.0 tracks progress on a five-state ladder: **Goal Established** -> **Story Structure Understood** -> **Simplest Story Fulfilled** (reached with `Slice 3.1`) -> **Sufficient Stories Fulfilled** (reached with `Slice 3.4` and `3.5`) -> **All Stories Fulfilled**.
+
+That fourth state is a Product Owner superpower. Once `Slices 3.1` through `3.5` are verified, HarborWatch is safe for Release 1. `Slices 3.6` and `3.7` defer cleanly to Release 2 without pretending they were forgotten.
+</Step>

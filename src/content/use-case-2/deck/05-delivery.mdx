@@ -1,0 +1,114 @@
+---
+order: 5
+section: delivery
+title: Increments, Scrum, and Kanban
+minutes: 8
+variant: '60'
+---
+<Slide id="uc-increments" density="dense" title="Combining slices into Release 1 increments" story="uc-act-4-increments">
+  <Columns count={2}>
+    <div>
+      <h3>Release 1 (4 increments)</h3>
+      <ul>
+        <li><strong>Inc 1:</strong> 1.1 + 2.1 + 3.1 (thin end-to-end 09:14 warning thread)</li>
+        <li><strong>Inc 2:</strong> 3.2 + 3.3 + 4.1 (duplicates, ack, exit, <Id ref="vor-118" />)</li>
+        <li><strong>Inc 3:</strong> 2.2 + 3.4 + 5.1 + 6.1 (<Id ref="t-311" />, <Id ref="com-881" />, <Id ref="inc-0042" />)</li>
+        <li><strong>Inc 4:</strong> 3.5 + 4.2 + 6.2 + 7.1 (stale data, camera check, closure)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Deferred to Release 2 (8 slices)</h3>
+      <ul>
+        <li>1.2 area revisions &amp; early expiry</li>
+        <li>2.3 lost tracks &amp; rejected readings</li>
+        <li>3.6 &amp; 3.7 expiry, revisions, false alarms</li>
+        <li>4.3, 5.2, 6.3, 7.2 secondary failure flows</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Notice how Increment 1 pulls thin slices from UC-1, UC-2, and UC-3 to demonstrate a real end-to-end warning in Sprint 1.
+  </Notes>
+</Slide>
+
+<Slide id="uc-slice-states" density="compact" title="Every slice has its own five-state lifecycle">
+  <ol>
+    <li><strong>Scoped</strong> -- Story selected, flows named, rough size known.</li>
+    <li><strong>Prepared</strong> -- PO decisions answered and upfront test cases written.</li>
+    <li><strong>Analyzed</strong> -- Team confirms how the slice fits the system.</li>
+    <li><strong>Implemented</strong> -- Working software built end-to-end.</li>
+    <li><strong>Verified</strong> -- Upfront acceptance tests pass; ready to ship.</li>
+  </ol>
+  <Notes>
+    - Contrast the two ladders: the **Use-Case state** tracks business completeness of a goal; the **Slice state** tracks delivery progress of one backlog item.
+  </Notes>
+</Slide>
+
+<Slide id="uc-kanban-flow" density="compact" title="The same slices flow cleanly through Kanban" story="uc-act-4-kanban">
+  <Columns count={2}>
+    <div>
+      <h3>One-piece slice flow</h3>
+      <ul>
+        <li>Input Queue (R2 backlog)</li>
+        <li>Prep Doing / Done (WIP 2)</li>
+        <li>Dev Doing / Done (WIP 3)</li>
+        <li>System Verify (WIP 2) &rarr; Live</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Why teams like it</h3>
+      <ul>
+        <li>Zero rework of the model when switching from Scrum to Kanban.</li>
+        <li>WIP limits expose blocked PO decisions immediately.</li>
+        <li>Slices deploy continuously without waiting for the whole use case.</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Use-Case 2.0 is process-agnostic: the exact same 19 slices drive sprint planning or continuous Kanban flow.
+  </Notes>
+</Slide>
+
+<Slide id="uc-adapt-detail" density="compact" title="Principle 6: dial detail up or down">
+  <Columns count={3}>
+    <div>
+      <h3>Bare essentials</h3>
+      <p>Index cards + bulleted outline.</p>
+      <p>Best for collocated agile teams with fast SME feedback.</p>
+    </div>
+    <div>
+      <h3>Essential narrative</h3>
+      <p>Concise basic + alt flows + upfront test cases.</p>
+      <p>Sweet spot for HarborWatch safety rules.</p>
+    </div>
+    <div>
+      <h3>Detailed narrative</h3>
+      <p>Full step prose, preconditions, postconditions.</p>
+      <p>Only when safety audits or external vendors demand it.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Never write more prose than the risk justifies. You can always add detail to one risky flow (`A4` stale data) without bloating the rest of the map.
+  </Notes>
+</Slide>
+
+<Slide id="uc-scaling-and-realizations" variant="90" minutes={7} density="compact" title="Scaling and engineering realizations">
+  <Columns count={2}>
+    <div>
+      <h3>Three ways Use-Case 2.0 scales</h3>
+      <ul>
+        <li><strong>Scale In:</strong> focus on one tiny slice when exploring risk.</li>
+        <li><strong>Scale Out:</strong> add more use cases and slices as the product grows.</li>
+        <li><strong>Scale Up:</strong> connect system use cases to higher-level business use cases.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What engineers own ("how")</h3>
+      <p>Engineers trace each slice to a <strong>Use-Case Realization</strong> showing how components fulfill the flows.</p>
+      <p>POs stay focused on observable goals and tests; engineers keep internal realizations aligned with the same slice IDs.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - 90-minute extension: reassure POs they do not have to draw sequence diagrams; Use-Case Realizations are the engineering side of the hub.
+  </Notes>
+</Slide>

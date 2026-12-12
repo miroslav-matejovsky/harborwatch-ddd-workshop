@@ -25,7 +25,10 @@
     "deck:pdf:notes": "node scripts/export-pdf.ts deck --notes",
     "deck:es:pdf": "node scripts/export-pdf.ts deck --approach=event-storming",
     "deck:es:pdf:notes": "node scripts/export-pdf.ts deck --approach=event-storming --notes",
-    "cheatsheet:pdf": "node scripts/export-pdf.ts cheat-sheet"
+    "deck:uc:pdf": "node scripts/export-pdf.ts deck --approach=use-case-2",
+    "deck:uc:pdf:notes": "node scripts/export-pdf.ts deck --approach=use-case-2 --notes",
+    "cheatsheet:pdf": "node scripts/export-pdf.ts cheat-sheet",
+    "cheatsheet:uc:pdf": "node scripts/export-pdf.ts cheat-sheet --approach=use-case-2"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",

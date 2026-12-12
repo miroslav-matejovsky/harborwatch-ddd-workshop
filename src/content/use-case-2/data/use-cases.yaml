@@ -1,0 +1,226 @@
+# Port Vellmar 09:14 Use-Case 2.0 catalog: 7 functional use cases (UC-1..UC-7) + 1 infrastructure use case (UC-I1).
+- id: uc-1
+  code: UC-1
+  name: Manage Restricted Area
+  goal: Publish, revise, and expire restricted maritime areas with clear validity periods.
+  primaryActor: harbor-coordinator
+  secondaryActors: []
+  priority: MUST
+  release: R1
+  size: Small
+  complexity: Low
+  hotspots: [hs-11, hs-12]
+  contexts: [geographic-area-management]
+  summary: Creates and maintains zones such as RA-07 ("East Basin Works Zone", rev 2, 08:00-16:00).
+
+- id: uc-2
+  code: UC-2
+  name: Track Maritime Traffic
+  goal: Turn raw coastal sensor observations into continuously updated vessel tracks with known freshness.
+  primaryActor: coastal-sensor
+  secondaryActors: []
+  priority: MUST
+  release: R1
+  size: Large
+  complexity: High
+  hotspots: [hs-1, hs-17, hs-18, hs-19]
+  contexts: [sensor-observation, vessel-tracking, vessel-registry]
+  summary: Machine-initiated use case where CS-03 feeds observations that update T-204 (Northern Star) and unidentified T-311.
+
+- id: uc-3
+  code: UC-3
+  name: Handle Navigation Warning
+  goal: Alert the operator when a monitored vessel enters an active restricted area, track acknowledgment, and resolve the warning cleanly.
+  primaryActor: maritime-traffic-operator
+  triggerNote: Triggered by vessel movement updates into an active restricted area
+  secondaryActors: []
+  priority: MUST
+  release: R1
+  size: Large
+  complexity: High
+  hero: true
+  requirementRef: req-a
+  hotspots: [hs-2, hs-3, hs-4, hs-5, hs-6, hs-7, hs-11, hs-12, hs-15, hs-16, hs-17, hs-18]
+  contexts: [navigation-safety, vessel-tracking, geographic-area-management, operational-visualization]
+  summary: Hero scenario at 09:14 when Northern Star (T-204) crosses into RA-07 rev 2, raising NW-5531.
+  basicFlow:
+    - id: BF-1
+      step: 1
+      text: System receives movement update placing monitored vessel (Northern Star / T-204) inside active restricted area (RA-07, rev 2).
+    - id: BF-2
+      step: 2
+      text: System confirms RA-07 is active and no warning is already active for this vessel and area.
+    - id: BF-3
+      step: 3
+      text: System raises navigation warning (NW-5531, severity High) referencing RA-07 rev 2 and T-204.
+    - id: BF-4
+      step: 4
+      text: System displays NW-5531 in the Maritime Traffic Operator's view with severity and track information age.
+    - id: BF-5
+      step: 5
+      text: Maritime Traffic Operator inspects the situation and acknowledges NW-5531.
+    - id: BF-6
+      step: 6
+      text: System records acknowledgment while keeping NW-5531 active.
+    - id: BF-7
+      step: 7
+      text: Northern Star leaves RA-07 and movement updates confirm the vessel is outside.
+    - id: BF-8
+      step: 8
+      text: System resolves NW-5531 and records the resolution reason.
+  altFlows:
+    - id: A1
+      title: Area is inactive or outside validity period
+      branchAt: BF-2
+      outcome: No warning is raised (AC2).
+      criteria: [AC2]
+      hotspots: []
+      poDecision: false
+    - id: A2
+      title: Warning already active for vessel and area
+      branchAt: BF-2
+      outcome: Suppress duplicate warning; keep existing NW-5531 active (AC3).
+      criteria: [AC3]
+      hotspots: [hs-6]
+      poDecision: false
+    - id: A3
+      title: Unidentified track (T-311) enters area
+      branchAt: BF-1
+      outcome: PO decision on whether to raise a warning and which severity applies (AC4).
+      criteria: [AC4]
+      hotspots: [hs-3]
+      poDecision: true
+    - id: A4
+      title: Track data is stale or uncertainty straddles boundary
+      branchAt: BF-2 / BF-4
+      outcome: PO decision on acceptable information age, boundary rule, and CS-03 fault indicator (AC5).
+      criteria: [AC5]
+      hotspots: [hs-4, hs-5, hs-17]
+      poDecision: true
+    - id: A5
+      title: Duplicate acknowledgment attempt
+      branchAt: BF-5 / BF-6
+      outcome: Second acknowledgment is refused with no state change (AC6).
+      criteria: [AC6]
+      hotspots: []
+      poDecision: false
+    - id: A6
+      title: Restricted area expires while vessel is still inside
+      branchAt: BF-7
+      outcome: PO decision on whether warning auto-resolves with reason "restriction expired" (AC8).
+      criteria: [AC8]
+      hotspots: [hs-12]
+      poDecision: true
+    - id: A7
+      title: Restricted area revised while warning is active
+      branchAt: BF-4..BF-7
+      outcome: PO decision on re-evaluating active warning against the new area revision.
+      criteria: []
+      hotspots: [hs-11]
+      poDecision: true
+    - id: A8
+      title: Track lost and reappears while warning is active
+      branchAt: BF-7
+      outcome: PO decision on track reactivation and whether the existing warning continues.
+      criteria: []
+      hotspots: [hs-18]
+      poDecision: true
+    - id: A9
+      title: Operator disputes warning as false alarm
+      branchAt: BF-5
+      outcome: PO decision to record a corrective fact without deleting warning history.
+      criteria: []
+      hotspots: [hs-16]
+      poDecision: true
+  specialReqs:
+    - id: SR1
+      title: Freshness
+      text: Display track information age on every warning; flag data older than PO threshold as degraded.
+      hotspots: [hs-5]
+    - id: SR2
+      title: Alert latency
+      text: Warning appears on operator view within PO latency target after qualifying track update.
+      hotspots: []
+    - id: SR3
+      title: Auditability
+      text: All warning state transitions are immutable and timestamped.
+      hotspots: [hs-16]
+    - id: SR4
+      title: Authorization
+      text: Only authorized operator roles may acknowledge a warning (linked to UC-I1).
+      hotspots: [hs-15]
+
+- id: uc-4
+  code: UC-4
+  name: Perform Visual Observation
+  goal: Request and record a camera observation of a selected maritime object using an eligible camera.
+  primaryActor: surveillance-operator
+  secondaryActors: [surveillance-camera]
+  priority: SHOULD
+  release: R1
+  size: Medium
+  complexity: Medium
+  requirementRef: req-b
+  hotspots: [hs-13]
+  contexts: [visual-surveillance, device-health, device-management, vessel-tracking]
+  summary: At 09:17, operator submits VOR-118 using CAM-E2 to visually confirm Northern Star.
+
+- id: uc-5
+  code: UC-5
+  name: Establish Vessel Communication
+  goal: Start, conduct, and log an authorized radio communication session with a vessel or party.
+  primaryActor: communications-operator
+  secondaryActors: [vessel-party]
+  priority: SHOULD
+  release: R1
+  size: Medium
+  complexity: Low
+  requirementRef: req-e
+  hotspots: [hs-14]
+  contexts: [communications, identity-access]
+  summary: At 09:19, operator opens COM-881 to contact Northern Star and log session metadata.
+
+- id: uc-6
+  code: UC-6
+  name: Manage Operational Incident
+  goal: Open an incident referencing related records, assign responsibility, and close it only when rules are met.
+  primaryActor: harbor-coordinator
+  secondaryActors: []
+  priority: MUST
+  release: R1
+  size: Medium
+  complexity: Medium
+  requirementRef: req-c
+  hotspots: [hs-8, hs-9, hs-10]
+  contexts: [incident-management, identity-access, operational-visualization]
+  summary: At 09:22, coordinator opens INC-0042 linking NW-5531, VOR-118, and COM-881 by identifier.
+
+- id: uc-7
+  code: UC-7
+  name: Monitor Equipment Health
+  goal: Detect degraded or unavailable monitoring equipment and prioritize maintenance work.
+  primaryActor: infrastructure-technician
+  secondaryActors: [coastal-sensor, surveillance-camera]
+  priority: SHOULD
+  release: R1
+  size: Medium
+  complexity: Medium
+  requirementRef: req-d
+  hotspots: [hs-13, hs-17]
+  contexts: [device-health, device-management, operational-visualization]
+  summary: Surfaces faults on CS-03 or CAM-E2 so operators see degraded data and technicians prioritize repair.
+
+- id: uc-i1
+  code: UC-I1
+  name: Enforce Access and Audit Trail
+  goal: Verify role authorization on operational actions and preserve an immutable audit history.
+  primaryActor: system-administrator
+  secondaryActors: []
+  priority: MUST
+  release: R1
+  size: Medium
+  complexity: Medium
+  infrastructure: true
+  hotspots: [hs-8, hs-15]
+  contexts: [identity-access, audit]
+  summary: Cross-cutting infrastructure use case supporting authorization and traceability across UC-1 to UC-7.

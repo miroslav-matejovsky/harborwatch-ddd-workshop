@@ -1,0 +1,65 @@
+---
+order: 6
+section: stories-vs-uc
+title: User stories vs. Use-Case 2.0
+minutes: 6
+variant: '60'
+---
+<Slide id="uc-shared-dna" density="compact" title="What User Stories and Use-Case 2.0 share">
+  <ul>
+    <li><strong>Thin vertical increments:</strong> both deliver end-to-end user value rather than horizontal technical layers.</li>
+    <li><strong>Conversation before documentation:</strong> both treat cards and outlines as placeholders for team discussion.</li>
+    <li><strong>Upfront acceptance tests:</strong> both define verifiable behavior before coding finishes.</li>
+  </ul>
+  <Notes>
+    - Avoid framing this as "User Stories bad, Use-Case 2.0 good." They share the same agile DNA.
+  </Notes>
+</Slide>
+
+<Slide id="uc-added-value" density="compact" title="What Use-Case 2.0 adds on top">
+  <Columns count={3}>
+    <div>
+      <h3>Persistent big picture</h3>
+      <p>A living map of actors and goals that stays intact after sprint tickets are archived.</p>
+    </div>
+    <div>
+      <h3>Structured edge cases</h3>
+      <p>Alternative flows keep duplicates, stale data, and failures visible in one place.</p>
+    </div>
+    <div>
+      <h3>Explicit scope control</h3>
+      <p>State ladders let POs stop cleanly at <em>Sufficient Stories Fulfilled</em>.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Think of Use-Case 2.0 as giving your user stories a persistent home and a map of edge cases.
+  </Notes>
+</Slide>
+
+<Slide id="uc-fit-matrix" density="dense" title="When to choose Use-Case 2.0 (and when plain stories win)" story="uc-act-5-fit">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Context</th>
+        <th>Low error severity</th>
+        <th>High error severity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Easy SME access</strong></td>
+        <td><strong>Plain User Stories</strong> (lightest choice; e.g. admin UI preferences)</td>
+        <td><strong>Use-Case 2.0</strong> (safety/compliance needs structure; e.g. HarborWatch UC-3)</td>
+      </tr>
+      <tr>
+        <td><strong>Hard SME access</strong></td>
+        <td><strong>Use-Case 2.0</strong> (keeps shared context between rare expert sessions)</td>
+        <td><strong>Use-Case 2.0</strong> (scalable detail + upfront tests for high-stakes handoffs)</td>
+      </tr>
+    </tbody>
+  </table>
+  <Notes>
+    - Grounded in Jacobson, Spence, and Kerr (pp. 27-28).
+    - Reinforce Principle 3 (Exploration Over Prescription): if you have easy SME access and low error severity, plain User Stories are faster and preferable.
+  </Notes>
+</Slide>
