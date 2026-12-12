@@ -1,7 +1,7 @@
 ---
 /**
  * Portal index: introduces the shared Port Vellmar 09:14 scenario and the peer approaches
- * (Event Storming, Use-Case 2.0, and Domain-Driven Design) for Product Owners.
+ * (Use-Case 2.0, Domain-Driven Design, and Event Storming) for Product Owners.
  */
 import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
 import HarborMap from '@/components/harbor/HarborMap.astro';
@@ -27,15 +27,15 @@ import { routeUrl } from '@/lib/content/links';
         decisions, and better software.
       </p>
       <p class="actions">
-        <LinkButton href={routeUrl('/event-storming')} variant="primary" icon="sticky">
-          Event Storming
-        </LinkButton>
-        <LinkButton href={routeUrl('/use-case-2')} icon="layers">
-          Use-Case 2.0
-        </LinkButton>
-        <LinkButton href={routeUrl('/ddd')} icon="map">
-          Domain-Driven Design
-        </LinkButton>
+        {APPROACHES.map((approach, index) => (
+          <LinkButton
+            href={routeUrl(approach.baseRoute)}
+            variant={index === 0 ? 'primary' : 'secondary'}
+            icon={approach.icon}
+          >
+            {approach.name}
+          </LinkButton>
+        ))}
       </p>
     </div>
     <div class="hero-art">
@@ -125,10 +125,10 @@ import { routeUrl } from '@/lib/content/links';
     </div>
     <p class="connect-note">
       <strong>How they connect:</strong> There is no mandatory sequence. Teams can start with{' '}
-      <strong>Event Storming</strong> to map what happens over time and surface hot spots, with{' '}
-      <strong>Use-Case 2.0</strong> to frame actors, flows, and thin testable increments, or with{' '}
-      <strong>Domain-Driven Design</strong> when language collisions and model boundaries are the main risk. Each
-      approach can feed into the others on the exact same Port Vellmar scenario.
+      <strong>Use-Case 2.0</strong> to frame actors, flows, and thin testable increments, with{' '}
+      <strong>Domain-Driven Design</strong> when language collisions and model boundaries are the main risk, or with{' '}
+      <strong>Event Storming</strong> to map what happens over time and surface hot spots. Each approach can feed into
+      the others on the exact same Port Vellmar scenario.
     </p>
   </section>
 

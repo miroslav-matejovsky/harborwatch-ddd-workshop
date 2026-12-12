@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { APPROACHES, getApproach, type ApproachId } from './approaches';
 
 describe('approaches registry', () => {
-  it('registers Event Storming, Use-Case 2.0, and DDD in order with unique ids and base routes', () => {
+  it('registers Use-Case 2.0, DDD, and Event Storming in order with unique ids and base routes', () => {
     const ids = APPROACHES.map((a) => a.id);
     const routes = APPROACHES.map((a) => a.baseRoute);
 
-    expect(ids).toEqual(['event-storming', 'use-case-2', 'ddd']);
+    expect(ids).toEqual(['use-case-2', 'ddd', 'event-storming']);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(routes).size).toBe(routes.length);
   });

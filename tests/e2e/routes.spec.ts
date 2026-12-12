@@ -36,6 +36,12 @@ test('the fictional disclaimer is on every reading page', async ({ page }) => {
   }
 });
 
+test('approach navigation lists Use-Case 2.0, DDD, and Event Storming in order', async ({ page }) => {
+  await page.goto('./');
+  const labels = await page.getByRole('navigation', { name: 'Approaches' }).getByRole('link').allTextContents();
+  expect(labels.map((label) => label.trim())).toEqual(['Overview', 'Use-Case 2.0', 'DDD', 'Event Storming']);
+});
+
 test('unknown pages show the 404 page', async ({ page }) => {
   const res = await page.goto('does-not-exist/');
   expect(res?.status()).toBe(404);
