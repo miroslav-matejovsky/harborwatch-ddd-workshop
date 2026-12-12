@@ -16,7 +16,7 @@
     contexts: GodVesselContext[];
     /** The statuses that hide behind the single `status` field. */
     statuses: { context: string; label: string }[];
-    sceneKey?: string;
+    sceneKey?: string | undefined;
     controls?: boolean;
     size?: 'deck' | 'page';
   }
