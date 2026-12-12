@@ -21,28 +21,100 @@ for (const s of slices) {
   arr.push(s);
   slicesByUc.set(ucId, arr);
 }
+
+interface ActorUseCaseLink {
+  id: string;
+  code: string;
+  name: string;
+  goal: string;
+  role: 'primary' | 'secondary';
+}
+
+const useCasesByActor = new Map<string, ActorUseCaseLink[]>();
+for (const actor of actors) {
+  useCasesByActor.set(actor.id, []);
+}
+for (const uc of useCases) {
+  const primaryList = useCasesByActor.get(uc.data.primaryActor.id);
+  if (primaryList) {
+    primaryList.push({ id: uc.id, code: uc.data.code, name: uc.data.name, goal: uc.data.goal, role: 'primary' });
+  }
+  for (const secRef of uc.data.secondaryActors) {
+    const secList = useCasesByActor.get(secRef.id);
+    if (secList) {
+      secList.push({ id: uc.id, code: uc.data.code, name: uc.data.name, goal: uc.data.goal, role: 'secondary' });
+    }
+  }
+}
+
+const actorKindLabel: Record<string, string> = {
+  human: 'Human Actor',
+  machine: 'Machine Actor',
+  external: 'External Actor',
+};
 ---
+
+<div class="uc-map-hint">
+  <p class="uc-map-hint-text">Click an actor or use case to highlight how they connect.</p>
+  <ul class="uc-map-legend" aria-label="Actor relation legend">
+    <li class="uc-legend-item">
+      <span class="uc-legend-swatch uc-legend-primary">Primary</span>
+      <span>initiates or receives main value</span>
+    </li>
+    <li class="uc-legend-item">
+      <span class="uc-legend-swatch uc-legend-secondary">Secondary</span>
+      <span>supports or is contacted</span>
+    </li>
+  </ul>
+</div>
 
 <div class="uc-map-layout">
   <div class="uc-map-actors" aria-label="HarborWatch actors">
-    <h3 class="uc-subhead">Actors</h3>
+    <h3 class="uc-subhead">Actors ({actors.length})</h3>
     <ul class="uc-actor-list">
-      {actors.map((actor) => (
-        <li class:list={['uc-actor-chip', `uc-actor-${actor.data.kind}`]}>
-          <span class="uc-actor-name">{actor.data.name}</span>
-          {actor.data.kind === 'machine' && <span class="uc-tag uc-tag-machine">[Machine]</span>}
-          {actor.data.kind === 'external' && <span class="uc-tag uc-tag-external">[External]</span>}
-          <span class="uc-actor-summary">{actor.data.summary}</span>
-        </li>
-      ))}
+      {actors.map((actor) => {
+        const links = useCasesByActor.get(actor.id) ?? [];
+        return (
+          <li class="uc-actor-item">
+            <button
+              type="button"
+              class:list={['uc-actor-chip', `uc-actor-${actor.data.kind}`]}
+              data-actor-select={actor.id}
+              data-actor-name={actor.data.name}
+              aria-pressed="false"
+            >
+              <span class="uc-actor-top">
+                <span class="uc-actor-name">{actor.data.name}</span>
+                {actor.data.kind === 'machine' && <span class="uc-tag uc-tag-machine">[Machine]</span>}
+                {actor.data.kind === 'external' && <span class="uc-tag uc-tag-external">[External]</span>}
+                <span class="uc-role-badge" data-actor-role-badge />
+              </span>
+              <span class="uc-actor-summary">{actor.data.summary}</span>
+              {links.length > 0 && (
+                <span class="uc-actor-links">
+                  {links.map((link) => (
+                    <span class:list={['uc-link-pill', `uc-link-${link.role}`]}>
+                      {link.code}
+                      {link.role === 'secondary' && <span class="uc-link-role"> 2nd</span>}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
     </ul>
   </div>
 
   <div class="uc-map-canvas">
-    <h3 class="uc-subhead">HarborWatch System Boundary (8 Use Cases)</h3>
+    <h3 class="uc-subhead">HarborWatch System Boundary ({useCases.length} Use Cases)</h3>
     <ul class="uc-tile-grid" aria-label="Use cases">
       {useCases.map((uc) => {
         const primary = actorsById.get(uc.data.primaryActor.id);
+        const secondaryActors = uc.data.secondaryActors
+          .map((ref) => actorsById.get(ref.id))
+          .filter((a): a is NonNullable<typeof a> => Boolean(a));
         const ucSlices = slicesByUc.get(uc.id) ?? [];
         return (
           <li id={uc.id} class="uc-tile-item">
@@ -51,6 +123,8 @@ for (const s of slices) {
               class:list={['uc-tile', uc.data.hero && 'uc-tile-hero', uc.data.infrastructure && 'uc-tile-infra']}
               data-uc-select={uc.id}
               data-uc-name={`${uc.data.code}: ${uc.data.name}`}
+              data-uc-primary-actor={uc.data.primaryActor.id}
+              data-uc-secondary-actors={uc.data.secondaryActors.map((a) => a.id).join(',')}
               aria-pressed={uc.id === 'uc-3' ? 'true' : 'false'}
             >
               <span class="uc-tile-top">
@@ -58,11 +132,19 @@ for (const s of slices) {
                 <span class="uc-prio">{uc.data.priority}</span>
                 {uc.data.infrastructure && <span class="uc-tag uc-tag-infra">[Infra]</span>}
                 {uc.data.hero && <span class="uc-tag uc-tag-hero">Hero</span>}
+                <span class="uc-role-badge" data-uc-role-badge />
               </span>
               <strong class="uc-tile-name">{uc.data.name}</strong>
-              <span class="uc-tile-actor">
-                Primary: {primary?.data.name ?? uc.data.primaryActor.id}
-                {primary?.data.kind === 'machine' && ' [Machine]'}
+              <span class="uc-tile-actors">
+                <span class="uc-tile-actor">
+                  <span class="uc-actor-label">Primary:</span> {primary?.data.name ?? uc.data.primaryActor.id}
+                  {primary?.data.kind === 'machine' && ' [Machine]'}
+                </span>
+                {secondaryActors.length > 0 && (
+                  <span class="uc-tile-actor">
+                    <span class="uc-actor-label">Secondary:</span> {secondaryActors.map((a) => a.data.name).join(', ')}
+                  </span>
+                )}
               </span>
               <span class="uc-tile-meta">
                 {uc.data.release} &middot; {uc.data.size} &middot; {ucSlices.length} slices
@@ -89,10 +171,66 @@ for (const s of slices) {
       })}
     </ul>
 
-    <div class="uc-inspector" aria-label="Selected use-case details">
+    <div class="uc-inspector" aria-label="Selected actor or use-case details">
+      {actors.map((actor) => {
+        const links = useCasesByActor.get(actor.id) ?? [];
+        const primaryLinks = links.filter((l) => l.role === 'primary');
+        const secondaryLinks = links.filter((l) => l.role === 'secondary');
+        return (
+          <article class="uc-detail-card uc-actor-detail" data-actor-detail={actor.id} hidden>
+            <header class="uc-detail-head">
+              <div>
+                <p class="uc-detail-code">
+                  {actorKindLabel[actor.data.kind] ?? actor.data.kind} &middot; {links.length}{' '}
+                  {links.length === 1 ? 'related use case' : 'related use cases'}
+                </p>
+                <h4>{actor.data.name}</h4>
+              </div>
+            </header>
+            <p class="uc-detail-summary">{actor.data.summary}</p>
+            <dl class="uc-detail-dl">
+              {primaryLinks.length > 0 && (
+                <div>
+                  <dt>Primary actor in ({primaryLinks.length})</dt>
+                  <dd>
+                    <ul class="uc-related-list">
+                      {primaryLinks.map((link) => (
+                        <li>
+                          <button type="button" class="uc-inline-link" data-uc-jump={link.id}>
+                            <strong>{link.code}:</strong> {link.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+              {secondaryLinks.length > 0 && (
+                <div>
+                  <dt>Secondary actor in ({secondaryLinks.length})</dt>
+                  <dd>
+                    <ul class="uc-related-list">
+                      {secondaryLinks.map((link) => (
+                        <li>
+                          <button type="button" class="uc-inline-link" data-uc-jump={link.id}>
+                            <strong>{link.code}:</strong> {link.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </article>
+        );
+      })}
+
       {useCases.map((uc) => {
         const primary = actorsById.get(uc.data.primaryActor.id);
-        const secondary = uc.data.secondaryActors.map((ref) => actorsById.get(ref.id)?.data.name).filter(Boolean);
+        const secondaryActors = uc.data.secondaryActors
+          .map((ref) => actorsById.get(ref.id))
+          .filter((a): a is NonNullable<typeof a> => Boolean(a));
         const req = uc.data.requirementRef ? requirementsById.get(uc.data.requirementRef.id) : undefined;
         const ucSlices = slicesByUc.get(uc.id) ?? [];
         return (
@@ -119,15 +257,26 @@ for (const s of slices) {
               <div>
                 <dt>Primary actor</dt>
                 <dd>
-                  {primary?.data.name ?? uc.data.primaryActor.id}
-                  {primary?.data.kind === 'machine' && ' [Machine]'}
+                  <button type="button" class="uc-inline-link" data-actor-jump={uc.data.primaryActor.id}>
+                    {primary?.data.name ?? uc.data.primaryActor.id}
+                    {primary?.data.kind === 'machine' && ' [Machine]'}
+                  </button>
                   {uc.data.triggerNote && <span class="uc-trigger-note"> ({uc.data.triggerNote})</span>}
                 </dd>
               </div>
-              {secondary.length > 0 && (
+              {secondaryActors.length > 0 && (
                 <div>
                   <dt>Secondary actors</dt>
-                  <dd>{secondary.join(', ')}</dd>
+                  <dd>
+                    {secondaryActors.map((sec, idx) => (
+                      <>
+                        {idx > 0 && ', '}
+                        <button type="button" class="uc-inline-link" data-actor-jump={sec.id}>
+                          {sec.data.name}
+                        </button>
+                      </>
+                    ))}
+                  </dd>
                 </div>
               )}
               {req && (
@@ -187,9 +336,61 @@ for (const s of slices) {
 </div>
 
 <style>
+  .uc-map-hint {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.55rem 1.25rem;
+    margin: 0 0 1rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.55rem;
+    background: var(--color-surface);
+    font-size: 0.88rem;
+  }
+  .uc-map-hint-text {
+    margin: 0;
+    font-weight: 650;
+    color: var(--color-ink);
+  }
+  .uc-map-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 1.1rem;
+    color: var(--color-muted);
+  }
+  .uc-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .uc-legend-swatch {
+    display: inline-block;
+    padding: 0.08rem 0.45rem;
+    border-radius: 0.28rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .uc-legend-primary {
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+  .uc-legend-secondary {
+    border: 1px dashed var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+  }
   .uc-map-layout {
     display: grid;
-    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 18.5rem) minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
   }
@@ -210,17 +411,35 @@ for (const s of slices) {
     gap: 0.55rem;
   }
   .uc-actor-chip {
-    padding: 0.6rem 0.75rem;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 0.45rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.65rem 0.8rem;
+    border: 2px solid var(--color-line-strong);
+    border-radius: 0.5rem;
     background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.25rem;
+    font: inherit;
+    transition:
+      border-color var(--duration-fast) var(--ease-soft),
+      background-color var(--duration-fast) var(--ease-soft),
+      box-shadow var(--duration-fast) var(--ease-soft);
+  }
+  .uc-actor-chip:hover {
+    border-color: var(--color-accent);
   }
   .uc-actor-machine,
   .uc-actor-external {
     border-style: dashed;
+  }
+  .uc-actor-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
   }
   .uc-actor-name {
     font-weight: 750;
@@ -230,6 +449,52 @@ for (const s of slices) {
     font-size: 0.82rem;
     color: var(--color-muted);
     line-height: 1.3;
+  }
+  .uc-actor-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+  }
+  .uc-link-pill {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 750;
+    padding: 0.08rem 0.38rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .uc-link-secondary {
+    border-style: dashed;
+  }
+  .uc-link-role {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .uc-role-badge {
+    display: none;
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.08rem 0.42rem;
+    border-radius: 0.25rem;
+  }
+  [data-related='primary'] .uc-role-badge {
+    display: inline-block;
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+  [data-related='secondary'] .uc-role-badge {
+    display: inline-block;
+    border: 1px dashed var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-accent-strong);
   }
   .uc-tag {
     display: inline-block;
@@ -260,7 +525,7 @@ for (const s of slices) {
     height: 100%;
     text-align: left;
     padding: 0.85rem 0.95rem;
-    border: 1px solid var(--color-line-strong);
+    border: 2px solid var(--color-line-strong);
     border-radius: var(--radius-card);
     background: var(--color-surface);
     color: var(--color-ink);
@@ -269,14 +534,43 @@ for (const s of slices) {
     flex-direction: column;
     gap: 0.3rem;
     font: inherit;
+    transition:
+      border-color var(--duration-fast) var(--ease-soft),
+      background-color var(--duration-fast) var(--ease-soft),
+      box-shadow var(--duration-fast) var(--ease-soft);
+  }
+  .uc-tile:hover {
+    border-color: var(--color-accent);
   }
   .uc-tile-infra {
     border-style: dashed;
   }
+  .uc-actor-chip[data-selected],
   .uc-tile[data-selected] {
     border-color: var(--color-accent);
     outline: 2px solid var(--color-accent);
-    outline-offset: 1px;
+    outline-offset: 2px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .uc-actor-chip[data-related='primary'],
+  .uc-tile[data-related='primary'] {
+    border-style: solid;
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    box-shadow: var(--shadow-card);
+  }
+  .uc-actor-chip[data-related='secondary'],
+  .uc-tile[data-related='secondary'] {
+    border-style: dashed;
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    box-shadow: var(--shadow-card);
+  }
+  .uc-actor-chip[data-dimmed],
+  .uc-tile[data-dimmed] {
+    border-color: var(--color-line);
+    background: var(--color-paper);
   }
   .uc-tile-top {
     display: flex;
@@ -299,10 +593,42 @@ for (const s of slices) {
     font-size: 1rem;
     line-height: 1.25;
   }
+  .uc-tile-actors {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
   .uc-tile-actor,
   .uc-tile-meta {
     font-size: 0.82rem;
     color: var(--color-muted);
+  }
+  .uc-actor-label {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .uc-inline-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .uc-inline-link:hover {
+    color: var(--color-accent-strong);
+  }
+  .uc-related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
   }
   .uc-lens-row {
     display: flex;

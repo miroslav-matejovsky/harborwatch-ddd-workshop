@@ -13,6 +13,7 @@ export type UseCaseState =
 export type SliceState = 'scoped' | 'prepared' | 'analyzed' | 'implemented' | 'verified';
 
 export type ActorKind = 'human' | 'machine' | 'external';
+export type ActorRole = 'primary' | 'secondary';
 export type FlowKind = 'basic' | 'alternative';
 export type MoSCoWPriority = 'MUST' | 'SHOULD' | 'COULD' | 'WOULD';
 export type ExplorerView = 'map' | 'tracer' | 'delivery';
@@ -27,6 +28,12 @@ export interface SliceTraceInput {
   id: string;
   flows: readonly string[];
   ucStateMilestone?: UseCaseState | undefined;
+}
+
+export interface UseCaseRelationInput {
+  id: string;
+  primaryActor: string;
+  secondaryActors: readonly string[];
 }
 
 export interface ExplorerHashTarget {

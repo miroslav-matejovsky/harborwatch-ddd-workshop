@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { activeFlowsForSlices, computeUseCaseState, resolveExplorerHash } from './explorer';
-import type { SliceTraceInput } from './types';
+import {
+  activeFlowsForSlices,
+  computeUseCaseState,
+  relatedActorsForUseCase,
+  relatedUseCasesForActor,
+  resolveExplorerHash,
+} from './explorer';
+import type { SliceTraceInput, UseCaseRelationInput } from './types';
+
+const sampleRelations: UseCaseRelationInput[] = [
+  { id: 'uc-1', primaryActor: 'harbor-coordinator', secondaryActors: [] },
+  { id: 'uc-2', primaryActor: 'coastal-sensor', secondaryActors: [] },
+  { id: 'uc-4', primaryActor: 'surveillance-operator', secondaryActors: ['surveillance-camera'] },
+  { id: 'uc-6', primaryActor: 'harbor-coordinator', secondaryActors: [] },
+  { id: 'uc-7', primaryActor: 'infrastructure-technician', secondaryActors: ['coastal-sensor', 'surveillance-camera'] },
+];
 
 const uc3Slices: SliceTraceInput[] = [
   { id: 'slice-3-1', flows: ['BF-1', 'BF-2', 'BF-3', 'BF-4', 'A1'], ucStateMilestone: 'simplest-story-fulfilled' },
@@ -48,5 +62,31 @@ describe('Use-Case 2.0 explorer pure logic', () => {
     expect(resolveExplorerHash('#tracer')).toEqual({ view: 'tracer' });
     expect(resolveExplorerHash('#delivery')).toEqual({ view: 'delivery' });
     expect(resolveExplorerHash('')).toEqual({ view: 'map' });
+  });
+
+  it('finds primary and secondary actors related to a use case', () => {
+    expect([...relatedActorsForUseCase(sampleRelations, 'uc-1')]).toEqual([['harbor-coordinator', 'primary']]);
+    expect([...relatedActorsForUseCase(sampleRelations, 'uc-7')]).toEqual([
+      ['infrastructure-technician', 'primary'],
+      ['coastal-sensor', 'secondary'],
+      ['surveillance-camera', 'secondary'],
+    ]);
+    expect([...relatedActorsForUseCase(sampleRelations, 'unknown')]).toEqual([]);
+  });
+
+  it('finds primary and secondary use cases related to an actor', () => {
+    expect([...relatedUseCasesForActor(sampleRelations, 'harbor-coordinator')]).toEqual([
+      ['uc-1', 'primary'],
+      ['uc-6', 'primary'],
+    ]);
+    expect([...relatedUseCasesForActor(sampleRelations, 'coastal-sensor')]).toEqual([
+      ['uc-2', 'primary'],
+      ['uc-7', 'secondary'],
+    ]);
+    expect([...relatedUseCasesForActor(sampleRelations, 'surveillance-camera')]).toEqual([
+      ['uc-4', 'secondary'],
+      ['uc-7', 'secondary'],
+    ]);
+    expect([...relatedUseCasesForActor(sampleRelations, 'unknown')]).toEqual([]);
   });
 });

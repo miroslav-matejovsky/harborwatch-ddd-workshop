@@ -3,7 +3,15 @@
  * Powers View 1 (Big-Picture Map), View 2 (UC-3 Flow & Slice Tracer), View 3 (Scrum/Kanban Delivery),
  * and optional Event Storming Hot-Spot and DDD-Context lenses.
  */
-import type { DeliveryMode, ExplorerHashTarget, ExplorerView, SliceTraceInput, UseCaseState } from './types';
+import type {
+  ActorRole,
+  DeliveryMode,
+  ExplorerHashTarget,
+  ExplorerView,
+  SliceTraceInput,
+  UseCaseRelationInput,
+  UseCaseState,
+} from './types';
 
 export const USE_CASE_STATES: readonly { id: UseCaseState; label: string }[] = [
   { id: 'goal-established', label: 'Goal Established' },
@@ -67,6 +75,38 @@ export function resolveExplorerHash(hash: string): ExplorerHashTarget {
   return { view: 'map' };
 }
 
+/** Returns all actors (with primary/secondary role) connected to a given use case. */
+export function relatedActorsForUseCase(
+  useCases: readonly UseCaseRelationInput[],
+  useCaseId: string,
+): Map<string, ActorRole> {
+  const roles = new Map<string, ActorRole>();
+  const uc = useCases.find((item) => item.id === useCaseId);
+  if (!uc) return roles;
+  if (uc.primaryActor) roles.set(uc.primaryActor, 'primary');
+  for (const actorId of uc.secondaryActors) {
+    if (actorId && !roles.has(actorId)) roles.set(actorId, 'secondary');
+  }
+  return roles;
+}
+
+/** Returns all use cases (with primary/secondary role) connected to a given actor. */
+export function relatedUseCasesForActor(
+  useCases: readonly UseCaseRelationInput[],
+  actorId: string,
+): Map<string, ActorRole> {
+  const roles = new Map<string, ActorRole>();
+  if (!actorId) return roles;
+  for (const uc of useCases) {
+    if (uc.primaryActor === actorId) {
+      roles.set(uc.id, 'primary');
+    } else if (uc.secondaryActors.includes(actorId)) {
+      roles.set(uc.id, 'secondary');
+    }
+  }
+  return roles;
+}
+
 export function initExplorer(root: HTMLElement): void {
   const live = root.querySelector<HTMLElement>('[data-uc-live]');
   const announce = (msg: string) => {
@@ -115,29 +155,125 @@ export function initExplorer(root: HTMLElement): void {
     });
   }
 
-  // --- View 1: Big-Picture Map selection ---
+  // --- View 1: Big-Picture Map selection (actors <-> use cases) ---
+  const actorButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-actor-select]')];
+  const actorCards = [...root.querySelectorAll<HTMLElement>('[data-actor-detail]')];
   const ucButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-uc-select]')];
   const ucCards = [...root.querySelectorAll<HTMLElement>('[data-uc-detail]')];
 
+  const useCaseRelations: UseCaseRelationInput[] = ucButtons.map((btn) => ({
+    id: btn.dataset.ucSelect ?? '',
+    primaryActor: btn.dataset.ucPrimaryActor ?? '',
+    secondaryActors: (btn.dataset.ucSecondaryActors ?? '').split(',').filter(Boolean),
+  }));
+
+  let activeActorId: string | null = null;
+  let lastUseCaseId = 'uc-3';
+
+  function setRoleState(btn: HTMLButtonElement, badgeSelector: string, role: ActorRole | undefined, dimmed: boolean) {
+    const badge = btn.querySelector<HTMLElement>(badgeSelector);
+    if (role) {
+      btn.dataset.related = role;
+      btn.toggleAttribute('data-dimmed', false);
+      if (badge) badge.textContent = role === 'primary' ? 'Primary' : 'Secondary';
+    } else {
+      delete btn.dataset.related;
+      btn.toggleAttribute('data-dimmed', dimmed);
+      if (badge) badge.textContent = '';
+    }
+  }
+
   function selectUseCase(id: string, quiet = false) {
     if (!ucButtons.some((b) => b.dataset.ucSelect === id)) return;
+    activeActorId = null;
+    lastUseCaseId = id;
+    const relatedActors = relatedActorsForUseCase(useCaseRelations, id);
+
     for (const btn of ucButtons) {
       const active = btn.dataset.ucSelect === id;
       btn.setAttribute('aria-pressed', String(active));
       btn.toggleAttribute('data-selected', active);
+      setRoleState(btn, '[data-uc-role-badge]', undefined, false);
+    }
+    for (const btn of actorButtons) {
+      const actorId = btn.dataset.actorSelect ?? '';
+      const role = relatedActors.get(actorId);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.toggleAttribute('data-selected', false);
+      setRoleState(btn, '[data-actor-role-badge]', role, !role);
     }
     for (const card of ucCards) {
       card.hidden = card.dataset.ucDetail !== id;
     }
+    for (const card of actorCards) {
+      card.hidden = true;
+    }
     if (!quiet) {
       const name = ucButtons.find((b) => b.dataset.ucSelect === id)?.dataset.ucName ?? id;
-      announce(`Selected ${name}.`);
+      const count = relatedActors.size;
+      announce(`Selected ${name}. Highlighting ${count} related ${count === 1 ? 'actor' : 'actors'}.`);
+    }
+  }
+
+  function selectActor(id: string, quiet = false) {
+    if (!actorButtons.some((b) => b.dataset.actorSelect === id)) return;
+    if (activeActorId === id) {
+      selectUseCase(lastUseCaseId, quiet);
+      return;
+    }
+    activeActorId = id;
+    const relatedUcs = relatedUseCasesForActor(useCaseRelations, id);
+
+    for (const btn of actorButtons) {
+      const active = btn.dataset.actorSelect === id;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.toggleAttribute('data-selected', active);
+      setRoleState(btn, '[data-actor-role-badge]', undefined, !active);
+    }
+    for (const btn of ucButtons) {
+      const ucId = btn.dataset.ucSelect ?? '';
+      const role = relatedUcs.get(ucId);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.toggleAttribute('data-selected', false);
+      setRoleState(btn, '[data-uc-role-badge]', role, !role);
+    }
+    for (const card of ucCards) {
+      card.hidden = true;
+    }
+    for (const card of actorCards) {
+      card.hidden = card.dataset.actorDetail !== id;
+    }
+    if (!quiet) {
+      const name = actorButtons.find((b) => b.dataset.actorSelect === id)?.dataset.actorName ?? id;
+      const count = relatedUcs.size;
+      announce(`Selected actor ${name}. Highlighting ${count} related use ${count === 1 ? 'case' : 'cases'}.`);
     }
   }
 
   for (const btn of ucButtons) {
     btn.addEventListener('click', () => {
       const id = btn.dataset.ucSelect;
+      if (id) selectUseCase(id);
+    });
+  }
+
+  for (const btn of actorButtons) {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.actorSelect;
+      if (id) selectActor(id);
+    });
+  }
+
+  for (const jump of root.querySelectorAll<HTMLButtonElement>('[data-actor-jump]')) {
+    jump.addEventListener('click', () => {
+      const id = jump.dataset.actorJump;
+      if (id) selectActor(id);
+    });
+  }
+
+  for (const jump of root.querySelectorAll<HTMLButtonElement>('[data-uc-jump]')) {
+    jump.addEventListener('click', () => {
+      const id = jump.dataset.ucJump;
       if (id) selectUseCase(id);
     });
   }

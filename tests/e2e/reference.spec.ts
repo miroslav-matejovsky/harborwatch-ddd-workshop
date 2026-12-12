@@ -175,10 +175,36 @@ test('Use-Case 2.0 explorer switches views, traces UC-3 slices, toggles Scrum/Ka
   await page.waitForSelector('[data-uc-explorer][data-ready]');
   const explorer = page.locator('[data-uc-explorer]');
 
-  // View 1: selecting UC-2 updates the inspector and shows the machine actor.
-  await page.locator('[data-uc-select="uc-2"]').click();
+  // View 1: default UC-3 highlights its primary actor.
+  await expect(page.locator('[data-actor-select="maritime-traffic-operator"]')).toHaveAttribute(
+    'data-related',
+    'primary',
+  );
+
+  // Clicking a use case highlights both its primary and secondary actors.
+  await page.locator('[data-uc-select="uc-7"]').click();
+  await expect(page.locator('[data-uc-detail="uc-7"]')).toBeVisible();
+  await expect(page.locator('[data-actor-select="infrastructure-technician"]')).toHaveAttribute(
+    'data-related',
+    'primary',
+  );
+  await expect(page.locator('[data-actor-select="coastal-sensor"]')).toHaveAttribute('data-related', 'secondary');
+  await expect(page.locator('[data-actor-select="surveillance-camera"]')).toHaveAttribute('data-related', 'secondary');
+  await expect(page.locator('[data-actor-select="harbor-coordinator"]')).toHaveAttribute('data-dimmed', '');
+
+  // Clicking an actor highlights its related use cases with primary/secondary roles and opens the actor inspector.
+  await page.locator('[data-actor-select="coastal-sensor"]').click();
+  await expect(page.locator('[data-actor-select="coastal-sensor"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-uc-select="uc-2"]')).toHaveAttribute('data-related', 'primary');
+  await expect(page.locator('[data-uc-select="uc-7"]')).toHaveAttribute('data-related', 'secondary');
+  await expect(page.locator('[data-uc-select="uc-1"]')).toHaveAttribute('data-dimmed', '');
+  await expect(page.locator('[data-actor-detail="coastal-sensor"]')).toBeVisible();
+
+  // Clicking a use case from the actor detail card selects it and shows the machine actor.
+  await page.locator('[data-actor-detail="coastal-sensor"] [data-uc-jump="uc-2"]').click();
   await expect(page.locator('[data-uc-detail="uc-2"]')).toBeVisible();
   await expect(page.locator('[data-uc-detail="uc-2"]')).toContainText('Coastal Sensor (CS-03)');
+  await expect(page.locator('[data-actor-select="coastal-sensor"]')).toHaveAttribute('data-related', 'primary');
 
   // Optional Hot-Spot and DDD lenses toggle cleanly.
   const hsToggle = page.getByLabel('Show Event Storming hot spots');
