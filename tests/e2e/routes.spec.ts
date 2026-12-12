@@ -42,6 +42,49 @@ test('approach navigation lists Use-Case 2.0, DDD, and Event Storming in order',
   expect(labels.map((label) => label.trim())).toEqual(['Overview', 'Use-Case 2.0', 'DDD', 'Event Storming']);
 });
 
+test('approach tiles align primary buttons and quick links uniformly', async ({ page }) => {
+  for (const width of [1280, 1440, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./');
+    const cards = page.locator('.approach-card');
+    await expect(cards).toHaveCount(3);
+
+    const metrics = await cards.evaluateAll((els) =>
+      els.map((card) => {
+        const cardRect = card.getBoundingClientRect();
+        const btnRect = card.querySelector('.card-links .btn')!.getBoundingClientRect();
+        const quickRect = card.querySelector('.card-links .quick-links')!.getBoundingClientRect();
+        return {
+          cardTop: cardRect.top,
+          btnTop: btnRect.top,
+          btnLeftInset: btnRect.left - cardRect.left,
+          btnBottom: btnRect.bottom,
+          quickTop: quickRect.top,
+          quickLeftInset: quickRect.left - cardRect.left,
+        };
+      }),
+    );
+
+    // All 3 tiles share one row at desktop viewports.
+    const [first, ...rest] = metrics;
+    if (!first) throw new Error('Expected approach tiles to be present');
+    for (const m of rest) {
+      expect(Math.abs(m.cardTop - first.cardTop), `width ${width}: cardTop`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.btnTop - first.btnTop), `width ${width}: btnTop`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.btnLeftInset - first.btnLeftInset), `width ${width}: btnLeftInset`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.quickTop - first.quickTop), `width ${width}: quickTop`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.quickLeftInset - first.quickLeftInset), `width ${width}: quickLeftInset`).toBeLessThanOrEqual(
+        1,
+      );
+    }
+
+    // Quick links sit consistently below the primary button in every tile.
+    for (const m of metrics) {
+      expect(m.quickTop, `width ${width}: quick links below primary button`).toBeGreaterThanOrEqual(m.btnBottom);
+    }
+  }
+});
+
 test('unknown pages show the 404 page', async ({ page }) => {
   const res = await page.goto('does-not-exist/');
   expect(res?.status()).toBe(404);
