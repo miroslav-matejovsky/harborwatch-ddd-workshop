@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('story', () => {
   test('a step hash lands on the step and sets the scene', async ({ page }) => {
-    await page.goto('story/#act-2-track');
+    await page.goto('ddd/story/#act-2-track');
     await page.waitForSelector('[data-story][data-ready]');
     await expect(page.locator('#act-2-track')).toHaveAttribute('data-active', '');
     await expect(page.locator('[data-story-scene] [data-vessel-label]')).toHaveText('Track T-204');
@@ -13,7 +13,7 @@ test.describe('story', () => {
   });
 
   test('stepper mode moves one step at a time with the clicker keys', async ({ page }) => {
-    await page.goto('story/?stepper=1#act-3-policy');
+    await page.goto('ddd/story/?stepper=1#act-3-policy');
     await page.waitForSelector('[data-story][data-ready]');
     await page.keyboard.press('PageDown');
     await expect(page).toHaveURL(/#act-3-visualization$/);
@@ -22,16 +22,16 @@ test.describe('story', () => {
   });
 
   test('every deck "See it in the story" link lands on an existing step', async ({ page }) => {
-    await page.goto('deck/');
+    await page.goto('ddd/deck/');
     const hrefs = await page
       .locator('[data-story-link]')
       .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).hash));
-    await page.goto('story/');
+    await page.goto('ddd/story/');
     for (const hash of new Set(hrefs)) await expect(page.locator(hash)).toHaveAttribute('data-step', '');
   });
 
   test('the second acknowledgment bounces', async ({ page }) => {
-    await page.goto('story/#act-3-ack');
+    await page.goto('ddd/story/#act-3-ack');
     const demo = page.locator('[data-island="ack-demo"]');
     await demo.scrollIntoViewIfNeeded();
     await page.waitForFunction(
@@ -44,7 +44,7 @@ test.describe('story', () => {
   });
 
   test('Same or new? records a vote and reveals the business consequences', async ({ page }) => {
-    await page.goto('story/#act-2-same-or-new');
+    await page.goto('ddd/story/#act-2-same-or-new');
     const island = page.locator('[data-island="same-or-new"]');
     await island.scrollIntoViewIfNeeded();
     await page.waitForFunction(
@@ -56,5 +56,40 @@ test.describe('story', () => {
     await island.getByRole('button', { name: 'What it affects' }).first().click();
     await expect(island.getByRole('button', { name: 'Hide' }).first()).toHaveAttribute('aria-expanded', 'true');
     await expect(island.getByText(/no right answer here/i).first()).toBeVisible();
+  });
+});
+
+test.describe('event storming story', () => {
+  test('a step hash lands on the step and drives the board without enabling DDD lens', async ({ page }) => {
+    await page.goto('event-storming/story/#es-act-2-timeline');
+    await page.waitForSelector('[data-es-story][data-ready]');
+    await expect(page.locator('#es-act-2-timeline')).toHaveAttribute('data-active', '');
+    await expect(page.locator('[data-board]')).toHaveAttribute('data-board-step', '2');
+    await expect(page.locator('[data-board]')).not.toHaveAttribute('data-ddd-lens', '');
+
+    await page.goto('event-storming/story/#es-epilogue-ddd-lens');
+    await page.waitForSelector('[data-es-story][data-ready]');
+    await expect(page.locator('[data-board]')).toHaveAttribute('data-board-step', '7');
+    await expect(page.locator('[data-board]')).toHaveAttribute('data-ddd-lens', '');
+  });
+
+  test('stepper mode activates disruptions and steps with clicker keys', async ({ page }) => {
+    await page.goto('event-storming/story/?stepper=1#es-act-4-disruptions');
+    await page.waitForSelector('[data-es-story][data-ready]');
+    await expect(page.locator('[data-board]')).toHaveAttribute('data-disruption', '');
+    await page.keyboard.press('PageDown');
+    await expect(page).toHaveURL(/#es-act-5-hotspots$/);
+    await page.keyboard.press('PageUp');
+    await expect(page).toHaveURL(/#es-act-4-disruptions$/);
+  });
+
+  test('every Event Storming deck "See it in the story" link lands on an existing step', async ({ page }) => {
+    await page.goto('event-storming/deck/');
+    const hrefs = await page
+      .locator('[data-story-link]')
+      .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).hash));
+    expect(hrefs.length).toBeGreaterThan(0);
+    await page.goto('event-storming/story/');
+    for (const hash of new Set(hrefs)) await expect(page.locator(hash)).toHaveAttribute('data-step', '');
   });
 });

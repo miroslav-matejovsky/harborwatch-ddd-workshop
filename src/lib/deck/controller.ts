@@ -10,7 +10,7 @@ import { isInWidget } from '@/lib/a11y/motion';
 import { parseSceneAttr, setScene, type SceneState } from '@/lib/scene';
 import { toggleTheme } from '@/lib/theme';
 import {
-  CHANNEL,
+  deckChannel,
   deckKeyAction,
   firstPosition,
   hashFor,
@@ -111,7 +111,8 @@ export function initDeck(root: HTMLElement): DeckApi {
   let blank = false;
   const listeners = new Set<(p: Position) => void>();
   const me = Math.random().toString(36).slice(2);
-  const channel = !embed && 'BroadcastChannel' in window ? new BroadcastChannel(CHANNEL) : null;
+  const deckId = root.dataset.deckId ?? 'ddd';
+  const channel = !embed && 'BroadcastChannel' in window ? new BroadcastChannel(deckChannel(deckId)) : null;
 
   function sceneFor(p: Position): SceneState {
     const s = slides[p.slide];
@@ -219,7 +220,7 @@ export function initDeck(root: HTMLElement): DeckApi {
         const url = new URL(root.dataset.presenterUrl ?? '../deck/presenter/', location.href);
         if (variant === '90') url.searchParams.set('variant', '90');
         url.hash = location.hash;
-        window.open(url, 'harborwatch-presenter', 'popup,width=1400,height=860');
+        window.open(url, `harborwatch-presenter-${deckId}`, 'popup,width=1400,height=860');
         return;
       }
       case 'escape':

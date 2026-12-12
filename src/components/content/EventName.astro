@@ -4,13 +4,18 @@ import { get } from '@/lib/content/data';
 
 interface Props {
   id: string;
+  neutral?: boolean;
 }
-const { id } = Astro.props;
+const { id, neutral = false } = Astro.props;
 const event = await get('events', id);
 const ctx = await get('contexts', event.data.context.id);
 ---
 
-<span class="event-name" data-family={ctx.data.family} title={`${event.data.happened} (${ctx.data.name})`}>
+<span
+  class:list={['event-name', neutral && 'is-neutral']}
+  data-family={neutral ? undefined : ctx.data.family}
+  title={neutral ? event.data.happened : `${event.data.happened} (${ctx.data.name})`}
+>
   {event.id}
 </span>
 
@@ -24,5 +29,8 @@ const ctx = await get('contexts', event.data.context.id);
     font-weight: 650;
     border-radius: 2px;
     white-space: nowrap;
+  }
+  .event-name.is-neutral {
+    border-left-color: transparent;
   }
 </style>

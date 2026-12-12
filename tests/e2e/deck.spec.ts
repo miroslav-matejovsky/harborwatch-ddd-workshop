@@ -4,7 +4,7 @@ import { watchErrors } from './helpers';
 test.describe('deck', () => {
   test('keyboard and clicker keys move through fragments and slides', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('deck/');
+    await page.goto('ddd/deck/');
     await page.waitForSelector('[data-deck][data-ready]');
     await expect(page).toHaveURL(/#title$/);
     await page.keyboard.press('PageDown');
@@ -23,7 +23,7 @@ test.describe('deck', () => {
   });
 
   test('a hash opens the right slide and fragment', async ({ page }) => {
-    await page.goto('deck/#ul-is-not/3');
+    await page.goto('ddd/deck/#ul-is-not/3');
     await page.waitForSelector('[data-deck][data-ready]');
     const slide = page.locator('#ul-is-not');
     await expect(slide).toHaveAttribute('data-state', 'current');
@@ -31,7 +31,7 @@ test.describe('deck', () => {
   });
 
   test('the God Vessel breaks apart on its fragment', async ({ page }) => {
-    await page.goto('deck/#god-vessel');
+    await page.goto('ddd/deck/#god-vessel');
     await page.waitForSelector('[data-deck][data-ready]');
     const slide = page.locator('#god-vessel');
     await expect(slide.getByRole('region', { name: 'The universal Vessel card' })).toBeVisible();
@@ -40,10 +40,10 @@ test.describe('deck', () => {
   });
 
   test('the 90-minute variant adds the extended slides', async ({ page }) => {
-    await page.goto('deck/');
+    await page.goto('ddd/deck/');
     await page.waitForSelector('[data-deck][data-ready]');
     const sixty = await page.evaluate(() => window.__hwDeck!.slides().length);
-    await page.goto('deck/?variant=90');
+    await page.goto('ddd/deck/?variant=90');
     await page.waitForSelector('[data-deck][data-ready]');
     const ninety = await page.evaluate(() => window.__hwDeck!.slides().map((s) => s.id));
     expect(ninety.length).toBeGreaterThan(sixty);
@@ -51,7 +51,7 @@ test.describe('deck', () => {
   });
 
   test('overview, blank screen and help', async ({ page }) => {
-    await page.goto('deck/');
+    await page.goto('ddd/deck/');
     await page.waitForSelector('[data-deck][data-ready]');
     await page.keyboard.press('o');
     await expect(page.locator('[data-deck]')).toHaveAttribute('data-overview', '');
@@ -67,11 +67,11 @@ test.describe('deck', () => {
 
   test('presenter view and audience stay in sync, in both directions', async ({ context, baseURL }) => {
     const audience = await context.newPage();
-    await audience.goto(new URL('deck/', baseURL).href);
+    await audience.goto(new URL('ddd/deck/', baseURL).href);
     await audience.waitForSelector('[data-deck][data-ready]');
     const presenter = await context.newPage();
     const errors = watchErrors(presenter);
-    await presenter.goto(new URL('deck/presenter/', baseURL).href);
+    await presenter.goto(new URL('ddd/deck/presenter/', baseURL).href);
     await presenter.waitForSelector('[data-presenter][data-ready]');
     await presenter.keyboard.press('PageDown');
     await expect(audience).toHaveURL(/#how-we-work$/);
@@ -83,7 +83,7 @@ test.describe('deck', () => {
   });
 
   test('the lifecycle game asks the room first and bounces a second acknowledgment', async ({ page }) => {
-    await page.goto('deck/#agg-game');
+    await page.goto('ddd/deck/#agg-game');
     await page.waitForSelector('[data-deck][data-ready]');
     await page.waitForFunction(() => !document.querySelector('#agg-game astro-island')?.hasAttribute('ssr'));
     const slide = page.locator('#agg-game');
@@ -101,7 +101,7 @@ test.describe('deck', () => {
 
   test('reduced motion in the deck disables slide animations without losing fragments or islands', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('deck/');
+    await page.goto('ddd/deck/');
     await page.waitForSelector('[data-deck][data-ready]');
     const motion = await page.evaluate(() => {
       const slide = document.querySelector<HTMLElement>('[data-slide][data-state="current"]')!;
@@ -113,13 +113,13 @@ test.describe('deck', () => {
     expect(motion.animationName).toBe('none');
     expect(motion.durationBase).toMatch(/^0m?s$/);
 
-    await page.goto('deck/#god-vessel');
+    await page.goto('ddd/deck/#god-vessel');
     await page.waitForSelector('[data-deck][data-ready]');
     await page.waitForFunction(() => !document.querySelector('#god-vessel astro-island')?.hasAttribute('ssr'));
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#god-vessel').getByRole('heading', { name: 'Registered Vessel' })).toBeVisible();
 
-    await page.goto('deck/#ul-is-not/3');
+    await page.goto('ddd/deck/#ul-is-not/3');
     await page.waitForSelector('[data-deck][data-ready]');
     const shown = page.locator('#ul-is-not [data-fragment-item][data-shown]');
     await expect(shown).toHaveCount(3);
@@ -128,7 +128,7 @@ test.describe('deck', () => {
 
   test('no slide overflows its 1600×900 stage and the stage fits 1280×720 and 1920×1080', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('deck/?variant=90', { waitUntil: 'networkidle' });
+    await page.goto('ddd/deck/?variant=90', { waitUntil: 'networkidle' });
     await page.waitForSelector('[data-deck][data-ready]');
     await page.evaluate(() => document.fonts.ready);
 
@@ -179,5 +179,82 @@ test.describe('deck', () => {
       if (box.dy > 1 || box.dx > 1) overflows.push(`${s.id} (+${box.dx}px x, +${box.dy}px y)`);
     }
     expect(overflows, 'every slide fits inside 1600×900 without clipping').toEqual([]);
+  });
+});
+
+test.describe('event storming deck', () => {
+  test('navigates slides, supports 90-minute variant, overview, blank, and help', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('event-storming/deck/');
+    await page.waitForSelector('[data-deck][data-ready]');
+    await expect(page).toHaveURL(/#es-title$/);
+    const sixty = await page.evaluate(() => window.__hwDeck!.slides().length);
+    await page.keyboard.press('PageDown');
+    await expect(page).toHaveURL(/#es-how-we-work$/);
+    await page.keyboard.press('o');
+    await expect(page.locator('[data-deck]')).toHaveAttribute('data-overview', '');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('b');
+    await expect(page.locator('[data-deck]')).toHaveAttribute('data-blank', '');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('?');
+    await expect(page.getByRole('dialog', { name: 'Deck shortcuts' })).toBeVisible();
+
+    await page.goto('event-storming/deck/?variant=90');
+    await page.waitForSelector('[data-deck][data-ready]');
+    const ninety = await page.evaluate(() => window.__hwDeck!.slides().map((s) => s.id));
+    expect(ninety.length).toBeGreaterThan(sixty);
+    expect(ninety).toContain('es-ddd-lens-deep-dive');
+    expect(errors()).toEqual([]);
+  });
+
+  test('presenter syncs bidirectionally without cross-talk to an open DDD deck', async ({ context, baseURL }) => {
+    const dddDeck = await context.newPage();
+    await dddDeck.goto(new URL('ddd/deck/', baseURL).href);
+    await dddDeck.waitForSelector('[data-deck][data-ready]');
+    await expect(dddDeck).toHaveURL(/#title$/);
+
+    const esAudience = await context.newPage();
+    await esAudience.goto(new URL('event-storming/deck/', baseURL).href);
+    await esAudience.waitForSelector('[data-deck][data-ready]');
+
+    const esPresenter = await context.newPage();
+    await esPresenter.goto(new URL('event-storming/deck/presenter/', baseURL).href);
+    await esPresenter.waitForSelector('[data-presenter][data-ready]');
+
+    await esPresenter.keyboard.press('PageDown');
+    await expect(esAudience).toHaveURL(/#es-how-we-work$/);
+    await expect(dddDeck).toHaveURL(/#title$/);
+
+    await esAudience.keyboard.press('PageDown');
+    await expect(esPresenter).toHaveURL(/#es-kickoff-problem$/);
+    await expect(dddDeck).toHaveURL(/#title$/);
+  });
+
+  test('no Event Storming slide overflows its 1600×900 stage', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('event-storming/deck/?variant=90', { waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-deck][data-ready]');
+    await page.evaluate(() => document.fonts.ready);
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    const slides = await page.evaluate(() => window.__hwDeck!.slides());
+    const overflows: string[] = [];
+    for (let i = 0; i < slides.length; i++) {
+      const s = slides[i]!;
+      await page.evaluate(([idx, frag]) => window.__hwDeck!.go({ slide: idx, fragment: frag }), [
+        i,
+        s.fragments,
+      ] as const);
+      const box = await page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>('[data-slide][data-state="current"]')!;
+        return {
+          dy: el.scrollHeight - el.clientHeight,
+          dx: el.scrollWidth - el.clientWidth,
+        };
+      });
+      if (box.dy > 1 || box.dx > 1) overflows.push(`${s.id} (+${box.dx}px x, +${box.dy}px y)`);
+    }
+    expect(overflows, 'every Event Storming slide fits inside 1600×900 without clipping').toEqual([]);
   });
 });

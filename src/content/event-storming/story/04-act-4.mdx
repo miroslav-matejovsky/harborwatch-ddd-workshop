@@ -1,0 +1,28 @@
+---
+order: 4
+act: IV
+title: When reality interrupts
+---
+import { routeUrl } from '@/lib/content/links';
+
+<Step
+  id="es-act-4-externals"
+  scene="boardStep: 5"
+  title="What comes from outside your control?"
+  linkLabel="Board step 5"
+  linkHref={`${routeUrl('/event-storming/board')}#board-step-5`}
+>
+HarborWatch does not operate in a vacuum. Pink **external systems** sit below the timeline wherever outside equipment or data feeds enter the story: coastal sensor <Id ref="cs-03" />, the external vessel registry source, camera <Id ref="cam-e2" />, and the radio endpoint.
+
+External systems lag, go offline, and use their own wording. Marking them explicitly shows every place where freshness and translation matter.
+</Step>
+
+<Step
+  id="es-act-4-disruptions"
+  scene="boardStep: 5; disruption: on"
+  title="Switch on the unhappy paths"
+>
+The happy path is easy to draw and dangerous to trust alone. Now toggle on the disruptions along the bottom lane: <Ev id="SensorObservationRejected" />, <Ev id="DeviceFaultDetected" />, <Ev id="TrackLost" />, <Ev id="CommunicationEndpointUnavailable" />, and <Ev id="AreaRestrictionExpired" />.
+
+Each disruption forces a practical product question. What should operators see when a track disappears for two minutes? What happens if a restriction expires while <Id ref="northern-star" /> is still inside?
+</Step>

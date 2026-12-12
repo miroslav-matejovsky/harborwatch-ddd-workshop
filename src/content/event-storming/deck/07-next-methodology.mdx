@@ -1,0 +1,73 @@
+---
+order: 7
+section: next-methodology
+title: From wall to next steps
+minutes: 6
+variant: '60'
+---
+<Slide id="es-three-levels" title="Three levels: know when to stop">
+  <Columns count={3}>
+    <div>
+      <h3>1. Big Picture</h3>
+      <p><strong>Events + hot spots.</strong></p>
+      <p>Best for aligning a whole product area and surfacing the biggest risks in 2 hours.</p>
+    </div>
+    <div>
+      <h3>2. Process Modeling</h3>
+      <p><strong>Add commands, actors, read models, policies.</strong></p>
+      <p>Best for clarifying a concrete workflow before backlog slicing.</p>
+    </div>
+    <div>
+      <h3>3. Design-Level</h3>
+      <p><strong>Add methodology-specific modeling.</strong></p>
+      <p>Best when a core area needs explicit boundaries and strict rules.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Many teams fail by jumping straight to level 3 on day one.
+    - Product Owners get huge value from Big Picture and Process Modeling alone.
+    - **Transition:** "And from level 2, you are not locked into one methodology."
+  </Notes>
+</Slide>
+
+<Slide id="es-one-wall-many-paths" layout="compare" title="One wall, multiple ways forward" story="es-epilogue-ddd-lens">
+  <Columns count={2}>
+    <div>
+      <h3>Continue into DDD</h3>
+      <ul>
+        <li>Toggle the optional DDD lens on the board</li>
+        <li>Spot where terms change meaning and draw candidate bounded contexts</li>
+        <li>Identify aggregates and strict invariants for core workflows</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Or feed another method</h3>
+      <ul>
+        <li>Slice thin user stories directly along the timeline</li>
+        <li>Turn policies and hot spots into testable acceptance criteria</li>
+        <li>Map user goals, service blueprints, or discovery experiments</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Reinforce Principle 3: Event Storming is a standalone peer approach, not a mandatory gateway to DDD.
+    - DDD is a great next lens when language and model boundaries are the main pain point.
+  </Notes>
+</Slide>
+
+<Slide id="es-ddd-lens-deep-dive" variant="90" minutes={4} title="What the optional DDD lens adds">
+  <Columns count={2}>
+    <div>
+      <h3>Aggregates (yellow)</h3>
+      <p>Mark the exact rule boundaries that must stay consistent in one step, such as <em>NavigationWarning</em> preventing double acknowledgment.</p>
+    </div>
+    <div>
+      <h3>Candidate bounded contexts (dashed)</h3>
+      <p>Group clusters of stickies where language shifts: <em>Vessel Tracking</em> talks about tracks, while <em>Incident Management</em> talks about cases.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - 90-minute extra slide for groups that want to see how Event Storming connects to HarborWatch's DDD section.
+    - Remind them: boundaries drawn on a wall are always hypotheses to validate, never permanent org charts.
+  </Notes>
+</Slide>

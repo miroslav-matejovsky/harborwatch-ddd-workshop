@@ -3,6 +3,11 @@
 import StickyNote from '@/components/stickies/StickyNote.astro';
 import { get } from '@/lib/content/data';
 
+interface Props {
+  neutral?: boolean;
+}
+const { neutral = false } = Astro.props;
+
 const command = await get('commands', 'AcknowledgeNavigationWarning');
 const event = await get('events', 'NavigationWarningAcknowledged');
 const raised = await get('events', 'NavigationWarningRaised');
@@ -20,14 +25,19 @@ const actor = await get('roles', command.data.actor.id);
       →
     </span>
     <div class="col">
-      <StickyNote kind="event" label={event.id} sub="a fact: already happened" family="safety-areas" />
+      <StickyNote
+        kind="event"
+        label={event.id}
+        sub="a fact: already happened"
+        family={neutral ? undefined : 'safety-areas'}
+      />
     </div>
     <span class="arrow" aria-hidden="true">
       ·····
     </span>
     <div class="col">
       <StickyNote kind="policy" label={policy.data.text} sub="a reaction rule" />
-      <StickyNote kind="event" label={raised.id} family="safety-areas" size="sm" />
+      <StickyNote kind="event" label={raised.id} family={neutral ? undefined : 'safety-areas'} size="sm" />
     </div>
   </div>
   <table class="data-table">
@@ -55,9 +65,9 @@ const actor = await get('roles', command.data.actor.id);
       </tr>
       <tr>
         <th scope="row">Who</th>
-        <td>An actor or a policy issues it</td>
-        <td>An aggregate emits it</td>
-        <td>A context reacts with it</td>
+        <td>{neutral ? 'A person or rule triggers it' : 'An actor or a policy issues it'}</td>
+        <td>{neutral ? 'Recorded when a business fact happens' : 'An aggregate emits it'}</td>
+        <td>{neutral ? 'An automatic or manual reaction rule responds' : 'A context reacts with it'}</td>
       </tr>
     </tbody>
   </table>

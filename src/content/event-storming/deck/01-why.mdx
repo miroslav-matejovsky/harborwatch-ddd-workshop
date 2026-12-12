@@ -1,0 +1,55 @@
+---
+order: 1
+section: why
+title: Why Event Storming
+minutes: 5
+variant: '60'
+---
+<Slide id="es-kickoff-problem" title="Four roles, four different stories" story="es-prologue-1">
+  <Columns count={2}>
+    <div>
+      <p>Ask four people what happens when <Id ref="northern-star" /> enters <Id ref="ra-07" />:</p>
+      <ul>
+        <li><strong>Operator:</strong> "I acknowledge a warning and check the camera."</li>
+        <li><strong>Coordinator:</strong> "We open an incident and assign follow-up."</li>
+        <li><strong>Developer:</strong> "We update the vessel status."</li>
+        <li><strong>QA:</strong> "What if the camera is offline?"</li>
+      </ul>
+    </div>
+    <div>
+      <Big size="md">Tickets hide handoffs and silent assumptions.</Big>
+      <p>Event Storming puts the whole timeline where everyone can see the gaps at once.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Ask the room if they recognize this kickoff meeting.
+    - Emphasize that nobody is wrong; each role sees a valid slice of the story, and linear tickets hide the seams between slices.
+    - **Transition:** "So what is Event Storming, and what is it not?"
+  </Notes>
+</Slide>
+
+<Slide id="es-what-it-is" layout="compare" title="What Event Storming is (and is not)">
+  <Columns count={2}>
+    <div>
+      <h3>It is</h3>
+      <ul>
+        <li>A fast, collaborative workshop with business and engineering in one room</li>
+        <li>A timeline of past-tense business facts in plain language</li>
+        <li>A structured way to surface disagreements as visible hot spots</li>
+      </ul>
+    </div>
+    <div>
+      <h3>It is not</h3>
+      <ul>
+        <li>A technical architecture diagram</li>
+        <li>A screen wireframe or UI flow</li>
+        <li>A meeting where one person types while others watch</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Keep this crisp: Event Storming is methodology-neutral discovery.
+    - Everyone writes on stickies at the same time; that breaks the single-scribe bottleneck.
+    - **Transition:** "Let's start with the first color: orange."
+  </Notes>
+</Slide>

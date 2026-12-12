@@ -1,0 +1,35 @@
+---
+order: 5
+act: V
+title: "Gold for Product Owners: hot spots"
+---
+import { routeUrl } from '@/lib/content/links';
+
+<Step
+  id="es-act-5-hotspots"
+  scene="boardStep: 6; disruption: on"
+  title="Park disagreements on hot-pink stickies"
+  linkLabel="Board step 6"
+  linkHref={`${routeUrl('/event-storming/board')}#board-step-6`}
+>
+Whenever two people in the room disagree, stop debating and write the question on a hot-pink **hot spot** sticky right where it belongs on the timeline.
+
+On Port Vellmar's wall, 19 hot spots surface immediately: Should a warning fire when a vessel is approaching or only when it enters? What if a track cannot be matched to a registered vessel? What happens if <Id ref="ra-07" /> expires while <Id ref="northern-star" /> is still inside?
+</Step>
+
+<Step
+  id="es-act-5-decisions"
+  title="A decision backlog with named owners"
+  linkLabel="All 19 hot spots"
+  linkHref={`${routeUrl('/event-storming/board')}#hotspots`}
+>
+For Product Owners, the hot-spot list is often the most valuable artifact of the entire workshop. Every pink sticky is an unresolved business decision that would otherwise have turned into a bug, a silent assumption, or mid-sprint rework.
+
+Before leaving the room, rank the hot spots by risk and assign an owner to each one: some you can answer yourself, while others need maritime domain experts or operations leads.
+</Step>
+
+<Step id="es-act-5-core-done" title="Core Event Storming is complete">
+Pause here. With six steps on the wall, your team has a shared timeline, explicit triggers, automatic policies, external dependencies, disruption scenarios, and a prioritized decision backlog.
+
+Notice that you did all of this without needing any software architecture jargon.
+</Step>

@@ -1,0 +1,65 @@
+---
+order: 8
+section: facilitation
+title: Running your own workshop
+minutes: 6
+variant: '60'
+---
+import Icon from '@/components/ui/Icon.astro';
+import { routeUrl } from '@/lib/content/links';
+
+<Slide id="es-run-it" title="How to run a real workshop">
+  <Columns count={2}>
+    <div>
+      <h3>Format &amp; room</h3>
+      <ul>
+        <li><strong>Quick start (30-40 min):</strong> order seed events + mark hot spots.</li>
+        <li><strong>Full session (2-3 hours):</strong> events, timeline, commands, policies, disruptions, hot spots.</li>
+        <li><strong>Who:</strong> PO, domain experts, developers, QA, operations.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Three ground rules</h3>
+      <ul>
+        <li>Events come first, in past tense, in business language.</li>
+        <li>Disagreements become hot spots, not debates.</li>
+        <li>No laptops during exploration; everyone writes.</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Practical recipe they can run next week.
+    - Emphasize the 30-40 minute quick start: it lowers the barrier to trying Event Storming on a real backlog item.
+    - **Transition:** "One question before we open Q&A."
+  </Notes>
+</Slide>
+
+<Slide id="es-next-steps" layout="question" title="Next sprint">
+  <Ask minutes={2}>Which workflow in your own product has the most hidden hot spots right now?</Ask>
+  <Columns count={2}>
+    <ul>
+      <li>Pick one messy cross-role flow</li>
+      <li>Book 40 minutes with domain experts and engineers</li>
+      <li>Leave with a ranked hot-spot list and owners</li>
+    </ul>
+    <ul style="list-style: none; padding: 0;">
+      <li><Icon name="sticky" /> <a href={routeUrl('/event-storming/board')}>Interactive Port Vellmar board</a></li>
+      <li><Icon name="story" /> <a href={routeUrl('/event-storming/story')}>The 10-minute Event Storming story</a></li>
+      <li><Icon name="map" /> <a href={routeUrl('/ddd')}>Explore Domain-Driven Design next</a></li>
+    </ul>
+  </Columns>
+  <Notes>
+    - Give the room 2 minutes to name one candidate workflow.
+    - Point them to the interactive board and 10-minute story as follow-up references.
+    - **Transition:** "Questions? Let's start with the parking lot."
+  </Notes>
+</Slide>
+
+<Slide id="es-qa" layout="title" title="Questions">
+  <Big size="hero">Questions?</Big>
+  <p style="font-size: var(--text-deck-lg); margin: 0;">Parking lot first. Backup slides cover remote workshops, traps, and FAQ.</p>
+  <Notes>
+    - Work through the parking lot first.
+    - Press O for the overview to jump to backup slides if remote facilitation or common anti-patterns come up.
+  </Notes>
+</Slide>

@@ -1,0 +1,40 @@
+---
+order: 6
+act: epilogue
+title: One wall, multiple ways forward
+---
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { routeUrl } from '@/lib/content/links';
+
+<Step
+  id="es-epilogue-ddd-lens"
+  scene="boardStep: 7; disruption: off; dddLens: on"
+  title="Optional lens: reading the wall with Domain-Driven Design"
+  linkLabel="Board step 7"
+  linkHref={`${routeUrl('/event-storming/board')}#board-step-7`}
+>
+Once the discovery wall is solid, different methodologies read it for different answers. Look at the board now: turning on the optional **DDD lens** overlays yellow **Aggregates** (the rule boundaries protecting consistency) and dashed **Candidate bounded contexts** (hypotheses for where language and ownership shift).
+
+If your product suffers from tangled models or clashing terminology across teams, this wall feeds directly into <a href={routeUrl('/ddd')}>Domain-Driven Design</a>.
+</Step>
+
+<Step
+  id="es-epilogue-next"
+  scene="boardStep: 7; disruption: off; dddLens: off"
+  title="Or take the same wall into another method"
+  wide
+>
+Turn the DDD lens back off and the core discovery wall stands on its own. You can use the exact same events and hot spots to slice thin user stories, write behavior-focused acceptance criteria, map user goals, or plan targeted discovery experiments.
+
+<p style="display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1rem;">
+  <LinkButton href={routeUrl('/event-storming/board')} variant="primary" icon="sticky">
+    Explore the full interactive board
+  </LinkButton>
+  <LinkButton href={routeUrl('/event-storming/deck')} icon="presentation">
+    Open the slide deck
+  </LinkButton>
+  <LinkButton href={routeUrl('/ddd')} icon="map" variant="quiet">
+    Continue into Domain-Driven Design
+  </LinkButton>
+</p>
+</Step>

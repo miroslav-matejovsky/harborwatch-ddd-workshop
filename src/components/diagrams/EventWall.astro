@@ -5,8 +5,9 @@ import { index, scenarioEvents } from '@/lib/content/data';
 
 interface Props {
   columns?: number;
+  neutral?: boolean;
 }
-const { columns = 5 } = Astro.props;
+const { columns = 5, neutral = false } = Astro.props;
 const events = await scenarioEvents();
 const contexts = await index('contexts');
 ---
@@ -17,7 +18,12 @@ const contexts = await index('contexts');
     return (
       <li>
         <span class="time">{e.time}</span>
-        <StickyNote kind="event" label={e.id} sub={c?.data.name} family={c?.data.family} />
+        <StickyNote
+          kind="event"
+          label={e.id}
+          sub={neutral ? undefined : c?.data.name}
+          family={neutral ? undefined : c?.data.family}
+        />
       </li>
     );
   })}

@@ -5,7 +5,7 @@
  * 60-minute section) or the minutes it takes.
  */
 import Icon from '@/components/ui/Icon.astro';
-import { storyStepUrl } from '@/lib/content/links';
+import { storyStepUrl, type Route } from '@/lib/content/links';
 
 export type SlideLayout =
   'title' | 'statement' | 'diagram' | 'compare' | 'quote' | 'question' | 'demo' | 'divider' | 'default';
@@ -19,6 +19,8 @@ interface Props {
   minutes?: number;
   /** A story step id: adds a "See it in the story" link. */
   story?: string;
+  /** Target story route for the "See it in the story" link. */
+  storyRoute?: Route;
   /** Smaller body text for diagram-heavy slides: compact ≈ 28px, dense ≈ 22px (titles keep their size). */
   density?: 'normal' | 'compact' | 'dense';
   class?: string;
@@ -32,6 +34,7 @@ const {
   variant,
   minutes,
   story,
+  storyRoute = '/ddd/story',
   density = 'normal',
   class: className,
 } = Astro.props;
@@ -56,7 +59,7 @@ const showTitle = title && layout !== 'title' && layout !== 'divider';
       <slot />
     </div>
     {story && (
-      <a class="story-link" href={storyStepUrl(story)} data-story-link>
+      <a class="story-link" href={storyStepUrl(story, storyRoute)} data-story-link>
         See it in the story <Icon name="arrow-right" />
       </a>
     )}

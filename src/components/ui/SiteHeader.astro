@@ -1,21 +1,16 @@
 ---
 import Icon from './Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import { APPROACHES, getApproach, type ApproachId } from '@/lib/approaches';
 import { routeUrl, type Route } from '@/lib/content/links';
 
 interface Props {
-  current?: string | undefined;
+  approach?: ApproachId | undefined;
+  current?: Route | undefined;
 }
 
-const { current } = Astro.props;
-const items: { route: Route; label: string }[] = [
-  { route: '/story', label: 'Story' },
-  { route: '/deck', label: 'Deck' },
-  { route: '/glossary', label: 'Glossary' },
-  { route: '/contexts', label: 'Contexts' },
-  { route: '/event-storming', label: 'Event Storming' },
-  { route: '/cheat-sheet', label: 'Cheat sheet' },
-];
+const { approach, current } = Astro.props;
+const activeApproach = approach ? getApproach(approach) : undefined;
 ---
 
 <header class="site-header">
@@ -23,15 +18,20 @@ const items: { route: Route; label: string }[] = [
     <a class="brand" href={routeUrl('/')}>
       <Icon name="ship" size="1.5em" />
       <span>
-        <strong>HarborWatch</strong> <span class="sub">One world, many models</span>
+        <strong>HarborWatch</strong> <span class="sub">Product discovery &amp; modeling</span>
       </span>
     </a>
-    <nav aria-label="Main">
+    <nav aria-label="Approaches">
       <ul>
-        {items.map((item) => (
+        <li>
+          <a href={routeUrl('/')} aria-current={!approach && current === '/' ? 'page' : undefined}>
+            Overview
+          </a>
+        </li>
+        {APPROACHES.map((item) => (
           <li>
-            <a href={routeUrl(item.route)} aria-current={current === item.route ? 'page' : undefined}>
-              {item.label}
+            <a href={routeUrl(item.baseRoute)} aria-current={approach === item.id ? 'page' : undefined}>
+              {item.shortName}
             </a>
           </li>
         ))}
@@ -40,6 +40,21 @@ const items: { route: Route; label: string }[] = [
     <ThemeToggle />
   </div>
 </header>
+{activeApproach && (
+  <nav class="sub-nav" aria-label={`${activeApproach.name} pages`}>
+    <div class="sub-inner">
+      <ul>
+        {activeApproach.navItems.map((item) => (
+          <li>
+            <a href={routeUrl(item.route)} aria-current={current === item.route ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
 
 <style>
   .site-header {
@@ -100,6 +115,19 @@ const items: { route: Route; label: string }[] = [
   nav a[aria-current='page'] {
     background: var(--color-ink);
     color: var(--color-paper);
+  }
+  .sub-nav {
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .sub-inner {
+    width: min(100% - 2rem, 90rem);
+    margin-inline: auto;
+    padding: 0.45rem 0;
+  }
+  .sub-nav a {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.92rem;
   }
   @media (max-width: 40rem) {
     .brand .sub {

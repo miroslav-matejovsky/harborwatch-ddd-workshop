@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('glossary filter narrows the list', async ({ page }) => {
-  await page.goto('glossary/');
+  await page.goto('ddd/glossary/');
   const terms = page.locator('.term');
   const total = await terms.count();
   await page.getByLabel('Filter terms, events and concepts').fill('resolved');
@@ -12,7 +12,7 @@ test('glossary filter narrows the list', async ({ page }) => {
 });
 
 test('same-word explorer switches definitions across contexts', async ({ page }) => {
-  await page.goto('glossary/#same-word');
+  await page.goto('ddd/glossary/#same-word');
   const explorer = page.locator('[data-island="same-word"]');
   await explorer.scrollIntoViewIfNeeded();
   await page.waitForFunction(
@@ -25,7 +25,7 @@ test('same-word explorer switches definitions across contexts', async ({ page })
 });
 
 test('the lens switcher works with the keyboard', async ({ page }) => {
-  await page.goto('contexts/#lenses');
+  await page.goto('ddd/contexts/#lenses');
   const tabs = page.getByRole('tablist', { name: 'Contexts: choose a lens' });
   await tabs.scrollIntoViewIfNeeded();
   await page.waitForFunction(() =>
@@ -39,7 +39,7 @@ test('the lens switcher works with the keyboard', async ({ page }) => {
 });
 
 test('Who owns this? reveals the owning context and explanation', async ({ page }) => {
-  await page.goto('contexts/#who-owns');
+  await page.goto('ddd/contexts/#who-owns');
   const quiz = page.locator('[data-island="who-owns"]');
   await quiz.scrollIntoViewIfNeeded();
   await page.waitForFunction(
@@ -53,7 +53,7 @@ test('Who owns this? reveals the owning context and explanation', async ({ page 
 test('interactive context map decodes abbreviations, toggles flow labels, and traces ripple impact', async ({
   page,
 }) => {
-  await page.goto('contexts/#map');
+  await page.goto('ddd/contexts/#map');
   const map = page.locator('[data-island="context-map"]');
   await map.scrollIntoViewIfNeeded();
   await page.waitForFunction(
@@ -79,9 +79,9 @@ test('interactive context map decodes abbreviations, toggles flow labels, and tr
   await expect(map.locator('.inspector-card')).toContainText('Navigation Safety');
 });
 
-test('Event Storming board builds forwards and backwards and toggles disruptions', async ({ page }) => {
+test('Event Storming board builds forwards and backwards and toggles disruptions and DDD lens', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('event-storming/');
+  await page.goto('event-storming/board/');
   await page.waitForSelector('[data-es][data-ready]');
   const board = page.locator('[data-board]');
   const firstEvent = board.locator('.item.kind-event:not(.is-disruption)').first();
@@ -90,6 +90,9 @@ test('Event Storming board builds forwards and backwards and toggles disruptions
   const nextBtn = page.getByRole('button', { name: 'Next step' });
 
   await expect(board).toHaveAttribute('data-board-step', '1');
+  await expect(board).not.toHaveAttribute('data-ddd-lens', '');
+  await expect(firstEvent.locator('.sub')).toBeHidden();
+  await expect(board.locator('.item.is-ddd-lens').first()).toBeHidden();
   await expect(prevBtn).toBeDisabled();
   await expect(commands.first()).toHaveClass(/is-hidden/);
   const scattered = await firstEvent.evaluate((el) => getComputedStyle(el).transform);
@@ -123,26 +126,35 @@ test('Event Storming board builds forwards and backwards and toggles disruptions
   await expect(board).toHaveAttribute('data-disruption', '');
   await toggle.uncheck();
   await expect(board).not.toHaveAttribute('data-disruption', '');
+
+  // DDD lens toggle shows and hides aggregates, candidate boundaries, and event context labels.
+  const dddToggle = page.getByLabel(/Show DDD lens/);
+  await dddToggle.check();
+  await expect(board).toHaveAttribute('data-ddd-lens', '');
+  await expect(firstEvent.locator('.sub')).toBeVisible();
+  await dddToggle.uncheck();
+  await expect(board).not.toHaveAttribute('data-ddd-lens', '');
+  await expect(firstEvent.locator('.sub')).toBeHidden();
 });
 
 test('Event Storming hash loads land on the right board step and hot spot', async ({ page }) => {
-  await page.goto('event-storming/#board-step-5');
+  await page.goto('event-storming/board/#board-step-5');
   await page.waitForSelector('[data-es][data-ready]');
   const board = page.locator('[data-board]');
   await expect(board).toHaveAttribute('data-board-step', '5');
   await expect(page.locator('#board-step-5')).toHaveAttribute('data-active', '');
-  await expect(board.locator('.item.kind-aggregate').first()).not.toHaveClass(/is-hidden/);
-  await expect(board.locator('.item.kind-external').first()).toHaveClass(/is-hidden/);
+  await expect(board.locator('.item.kind-external').first()).not.toHaveClass(/is-hidden/);
+  await expect(board.locator('.item.kind-hotspot').first()).toHaveClass(/is-hidden/);
 
-  await page.goto('event-storming/#hotspot-7');
+  await page.goto('event-storming/board/#hotspot-7');
   await page.waitForSelector('[data-es][data-ready]');
   await expect(page.locator('#hotspot-7')).toBeVisible();
-  await expect(board).toHaveAttribute('data-board-step', '8');
+  await expect(board).toHaveAttribute('data-board-step', '7');
 });
 
 test('the cheat sheet prints on one A4 page', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'PDF printing is Chromium-only in Playwright');
-  await page.goto('cheat-sheet/');
+  await page.goto('ddd/cheat-sheet/');
   await page.emulateMedia({ media: 'print' });
   const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true, printBackground: true });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;

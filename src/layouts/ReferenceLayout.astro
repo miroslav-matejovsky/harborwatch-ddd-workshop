@@ -5,20 +5,23 @@
 import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '@/components/ui/SiteHeader.astro';
 import KeyboardHelp from '@/components/ui/KeyboardHelp.astro';
+import type { ApproachId } from '@/lib/approaches';
+import type { Route } from '@/lib/content/links';
 
 interface Props {
   title: string;
   description: string;
-  current?: string;
+  approach?: ApproachId;
+  current?: Route;
   wide?: boolean;
   shortcuts?: { keys: string[]; action: string }[];
 }
 
-const { title, description, current, wide = false, shortcuts = [] } = Astro.props;
+const { title, description, approach, current, wide = false, shortcuts = [] } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
-  <SiteHeader current={current} />
+<BaseLayout title={title} description={description} approach={approach}>
+  <SiteHeader approach={approach} current={current} />
   <main id="main" class:list={['ref-main', wide && 'is-wide']} tabindex="-1">
     <slot />
   </main>

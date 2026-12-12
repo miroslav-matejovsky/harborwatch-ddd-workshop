@@ -1,0 +1,62 @@
+# Manual Verification Checklist
+
+Human sign-off tasks for the multi-approach portal refactoring and standalone Event Storming.
+
+## Automated Browser Suite & PDF Exports (Host Prerequisite)
+
+- [ ] Install Playwright Chromium system libraries on this host (currently missing `libnspr4.so`):
+  `sudo pnpm exec playwright install-deps chromium`
+- [ ] Run the full automated verification suite (`pnpm verify` / `mise run verify`) and confirm all Chromium E2E tests pass (routes, axe in reading + projector themes, deck 1600x900 overflow, dual-deck BroadcastChannel isolation, stories, board toggles).
+- [ ] Run dev-routes accessibility check: `DEV_ROUTES=1 pnpm build && pnpm test:e2e tests/e2e/a11y.spec.ts`.
+
+## 1. Local Preview Startup
+
+- [ ] Run `pnpm build && pnpm preview` and open `http://localhost:4321/harborwatch/`.
+
+## 2. Portal Index (`/`)
+
+- [ ] Confirm hero, HarborMap, Event Storming and Domain-Driven Design cards, comparison table, and "How to use this portal" render cleanly in both `reading` and `projector` (`T` key) themes on desktop (`1280x720`, `1920x1080`) and phone (`375px` width).
+
+## 3. Two-Tier Navigation and Sticky Clearance
+
+- [ ] Navigate across `/`, `/event-storming/`, `/event-storming/board/`, `/event-storming/story/`, `/ddd/`, `/ddd/story/`, and `/ddd/contexts/`.
+- [ ] Confirm Row 1 stays sticky while Row 2 scrolls away, and neither the Event Storming sticky board nor the story sticky aside is clipped behind the header.
+
+## 4. Standalone Event Storming Board (`/event-storming/board/`)
+
+- [ ] Walk Steps 1 through 7 with buttons, scroll, and keyboard.
+- [ ] Confirm orange event stickies show no DDD context labels or family stripes by default.
+- [ ] Toggle "Show the disruptions" on/off and confirm disruption stickies and hot spots appear/disappear cleanly.
+- [ ] Toggle "Show DDD lens" on/off and confirm Aggregates, Candidate Bounded Contexts, and context labels appear/disappear cleanly.
+- [ ] Click a hot-spot sticky on the board and confirm smooth jump to `#hotspot-<n>` with "In DDD:" cross-links working.
+
+## 5. Event Storming Story (`/event-storming/story/`)
+
+- [ ] Scroll from Prologue through Epilogue and confirm the sticky board transitions across Steps 1-7, toggles disruptions in Acts IV-V, and toggles the DDD lens in the Epilogue.
+- [ ] Press `S` to enter stepper mode and step through with arrow keys and clicker keys (`PageDown` / `PageUp`).
+
+## 6. Dual-Deck Presenter Sync Isolation
+
+- [ ] Open `/ddd/deck/` and press `P` to open `/ddd/deck/presenter/`.
+- [ ] In a second tab, open `/event-storming/deck/` and press `P` to open `/event-storming/deck/presenter/`.
+- [ ] Advance slides, toggle blank screen (`B`), start timer, and write text in the parking lot in the Event Storming presenter view.
+- [ ] Confirm `/event-storming/deck/` follows every action while `/ddd/deck/` and `/ddd/deck/presenter/` remain unaffected (independent slide position, timer, and parking lot).
+
+## 7. Event Storming Deck Visual Review (`/event-storming/deck/` and `?variant=90`)
+
+- [ ] Step through every slide in both `reading` and `projector` themes on `1280x720` and `1920x1080`.
+- [ ] Verify legibility, no clipping, speaker notes, timing cues, and backup slides (`O` key).
+
+## 8. Exported PDFs
+
+- [ ] Run `pnpm deck:pdf`, `pnpm deck:pdf:notes`, `pnpm cheatsheet:pdf`, `pnpm deck:es:pdf`, and `pnpm deck:es:pdf:notes`.
+- [ ] Visually inspect all five files in `exports/`:
+  - `exports/ddd-deck.pdf` (one slide per page)
+  - `exports/ddd-deck-notes.pdf` (readable speaker notes)
+  - `exports/ddd-cheat-sheet.pdf` (single A4 page)
+  - `exports/event-storming-deck.pdf` (one slide per page)
+  - `exports/event-storming-deck-notes.pdf` (readable speaker notes)
+
+## 9. Offline Laptop Check
+
+- [ ] Load `/` over `http://localhost:4321/harborwatch/`, inspect DevTools Network tab (or disconnect external network), and navigate all routes confirming zero external requests and loaded local fonts.

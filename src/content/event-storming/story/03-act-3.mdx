@@ -1,0 +1,36 @@
+---
+order: 3
+act: III
+title: Triggers, people, and rules
+---
+import { routeUrl } from '@/lib/content/links';
+
+<Step
+  id="es-act-3-commands"
+  scene="boardStep: 3"
+  title="Who starts each step, and what do they need to see?"
+  linkLabel="Board step 3"
+  linkHref={`${routeUrl('/event-storming/board')}#board-step-3`}
+>
+Next, ask what triggers each orange event. Blue **commands** name deliberate intentions such as <Cmd id="AcknowledgeNavigationWarning" />, <Cmd id="RequestVisualObservation" />, and <Cmd id="OpenIncident" />.
+
+Small yellow **actors** sit beside the commands to show which role acts (Maritime Traffic Operator, Surveillance Operator, Harbor Coordinator). Where a person must check live information before deciding, a green **read model** sticky marks the view they rely on, like the operator screen of monitored vessels with active warnings.
+</Step>
+
+<Step
+  id="es-act-3-policies"
+  scene="boardStep: 4"
+  title="The automatic rules between events"
+  linkLabel="Board step 4"
+  linkHref={`${routeUrl('/event-storming/board')}#board-step-4`}
+>
+Not every event starts with a person clicking a button. Nobody manually commands <Ev id="NavigationWarningRaised" /> or <Ev id="NavigationWarningResolved" />.
+
+Lilac **policies** capture the "whenever X happens, then do Y" rules that bridge one event to the next: whenever a track updates near an active area, evaluate the navigation condition; whenever the vessel leaves the area, resolve the warning and record that fact for any open incident.
+</Step>
+
+<Step id="es-act-3-handoffs" title="Reading the rhythm of the wall">
+Step back and scan left to right: Actor looks at Read Model, issues Command, emits Event, triggers Policy, starts the next Command.
+
+For a Product Owner, this rhythm turns vague requirements into concrete acceptance criteria. Every missing actor, missing view, or unclear policy jumps out visually.
+</Step>

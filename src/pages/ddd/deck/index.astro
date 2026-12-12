@@ -1,0 +1,30 @@
+---
+/**
+ * `/ddd/deck`: the 60-minute DDD session rendered through the shared DeckPage shell.
+ */
+import { getCollection, render } from 'astro:content';
+import DeckPage from '@/components/deck/DeckPage.astro';
+import { contentComponents } from '@/components/content';
+import { deckComponents } from '@/components/deck';
+
+const entries = (await getCollection('deck')).sort((a, b) => a.data.order - b.data.order);
+const sections = await Promise.all(
+  entries.map(async (entry) => ({
+    id: entry.id,
+    data: entry.data,
+    Content: (await render(entry)).Content,
+  })),
+);
+const components = { ...contentComponents, ...deckComponents };
+---
+
+<DeckPage
+  deckId="ddd"
+  title="Deck"
+  description="The 60-minute presenter-led session: one world, many models."
+  heading="HarborWatch: One World, Many Models (slides)"
+  presenterRoute="/ddd/deck/presenter"
+  homeRoute="/ddd"
+  sections={sections}
+  components={components}
+/>

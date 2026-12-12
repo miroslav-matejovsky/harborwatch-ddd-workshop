@@ -10,36 +10,59 @@ import { parse } from 'yaml';
 
 const root = join(import.meta.dirname, '../../src/content');
 type Entry = { id: string } & Record<string, unknown>;
-const yaml = (name: string): Entry[] => parse(readFileSync(join(root, 'data', `${name}.yaml`), 'utf8')) as Entry[];
+const dataDirs = ['shared/data', 'ddd/data', 'event-storming/data'] as const;
+const yamlFiles = dataDirs.flatMap((dir) =>
+  readdirSync(join(root, dir))
+    .filter((f) => f.endsWith('.yaml'))
+    .map((f) => ({ name: f.replace(/\.yaml$/, ''), rel: `${dir}/${f}`, abs: join(root, dir, f) })),
+);
+const yamlByName = new Map(yamlFiles.map((f) => [f.name, f] as const));
+const yaml = (name: string): Entry[] => {
+  const found = yamlByName.get(name);
+  if (!found) throw new Error(`Unknown YAML data file "${name}".`);
+  return parse(readFileSync(found.abs, 'utf8')) as Entry[];
+};
 const ids = (name: string) => new Set(yaml(name).map((e) => e.id));
 const mdx = (dir: string) =>
   readdirSync(join(root, dir))
     .filter((f) => f.endsWith('.mdx'))
     .map((f) => ({ file: `${dir}/${f}`, text: readFileSync(join(root, dir, f), 'utf8') }));
 
-const story = mdx('story');
-const deck = mdx('deck');
-const allMdx = [...story, ...deck, ...mdx('event-storming'), ...mdx('concepts')];
+const story = mdx('ddd/story');
+const deck = mdx('ddd/deck');
+const esStory = mdx('event-storming/story');
+const esDeck = mdx('event-storming/deck');
+const allMdx = [...story, ...deck, ...esStory, ...esDeck, ...mdx('event-storming/steps'), ...mdx('ddd/concepts')];
 const attrValues = (text: string, tag: string, attr: string) =>
   [...text.matchAll(new RegExp(`<${tag}\\b[^>]*?\\b${attr}="([^"]+)"`, 'g'))].map((m) => m[1]!);
 
 const storyStepIds = story.flatMap((f) => attrValues(f.text, 'Step', 'id'));
+const esStoryStepIds = esStory.flatMap((f) => attrValues(f.text, 'Step', 'id'));
 const slideIds = deck.flatMap((f) => attrValues(f.text, 'Slide', 'id'));
+const esSlideIds = esDeck.flatMap((f) => attrValues(f.text, 'Slide', 'id'));
 
 describe('ids are unique', () => {
   it('story steps', () => {
     expect(storyStepIds.length).toBeGreaterThan(20);
     expect(new Set(storyStepIds).size).toBe(storyStepIds.length);
   });
+  it('Event Storming story steps', () => {
+    expect(esStoryStepIds.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(esStoryStepIds).size).toBe(esStoryStepIds.length);
+  });
   it('slides', () => {
     expect(slideIds.length).toBeGreaterThan(30);
     expect(new Set(slideIds).size).toBe(slideIds.length);
   });
+  it('Event Storming slides', () => {
+    expect(esSlideIds.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(esSlideIds).size).toBe(esSlideIds.length);
+  });
   it('YAML entries in every data file', () => {
-    for (const file of readdirSync(join(root, 'data'))) {
-      const entries = yaml(file.replace(/\.yaml$/, ''));
+    for (const file of yamlFiles) {
+      const entries = yaml(file.name);
       const list = entries.map((e) => e.id);
-      expect(new Set(list).size, file).toBe(list.length);
+      expect(new Set(list).size, file.rel).toBe(list.length);
     }
   });
 });
@@ -52,6 +75,8 @@ describe('cross-references', () => {
   it('every "See it in the story" link points to a story step that exists', () => {
     for (const f of deck)
       for (const step of attrValues(f.text, 'Slide', 'story')) expect(storyStepIds, f.file).toContain(step);
+    for (const f of esDeck)
+      for (const step of attrValues(f.text, 'Slide', 'story')) expect(esStoryStepIds, f.file).toContain(step);
   });
 
   it('identifiers, terms, events, commands and contexts used in MDX exist in the collections', () => {
@@ -66,7 +91,7 @@ describe('cross-references', () => {
       ['RequirementCard', 'id', ids('requirements')],
       ['FaqAnswer', 'id', ids('faq')],
     ];
-    const concepts = new Set(readdirSync(join(root, 'concepts')).map((f) => f.replace(/\.mdx$/, '')));
+    const concepts = new Set(readdirSync(join(root, 'ddd/concepts')).map((f) => f.replace(/\.mdx$/, '')));
     for (const f of allMdx) {
       for (const [tag, attr, known] of checks) {
         for (const value of attrValues(f.text, tag, attr))
@@ -86,9 +111,18 @@ describe('cross-references', () => {
       hotspot: ids('hotspots'),
     };
     for (const s of yaml('board')) {
+      const step = Number(s['step']);
+      expect(step, `board ${s.id} step`).toBeGreaterThanOrEqual(1);
+      expect(step, `board ${s.id} step`).toBeLessThanOrEqual(7);
       const known = lookup[String(s['kind'])];
       if (known && s['ref']) expect(known.has(String(s['ref'])), `board ${s.id} → ${String(s['ref'])}`).toBe(true);
-      if (s['kind'] === 'boundary') expect(ids('contexts').has(String(s['context'])), `board ${s.id}`).toBe(true);
+      if (s['kind'] === 'boundary') {
+        expect(s['lens'], `board ${s.id} lens`).toBe('ddd');
+        expect(ids('contexts').has(String(s['context'])), `board ${s.id}`).toBe(true);
+      }
+      if (s['kind'] === 'aggregate') {
+        expect(s['lens'], `board ${s.id} lens`).toBe('ddd');
+      }
     }
   });
 
@@ -108,13 +142,24 @@ describe('cross-references', () => {
 
 describe('deck', () => {
   it('every slide has speaker notes', () => {
-    for (const f of deck) {
+    for (const f of [...deck, ...esDeck]) {
       const slides = f.text.split('<Slide ').slice(1);
       for (const s of slides) {
         const id = /id="([^"]+)"/.exec(s)?.[1];
         expect(s.slice(0, s.indexOf('</Slide>')), `${f.file} #${id}`).toContain('<Notes>');
       }
     }
+  });
+
+  it('Event Storming 60-minute deck totals 60 minutes', () => {
+    let total = 0;
+    for (const f of esDeck) {
+      const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(f.text)?.[1];
+      if (!fm) continue;
+      const meta = parse(fm) as { variant?: string; minutes?: number };
+      if (meta.variant === '60') total += Number(meta.minutes ?? 0);
+    }
+    expect(total).toBe(60);
   });
 
   it('every interactive moment of the 60-minute catalog has a slide', () => {
@@ -139,9 +184,9 @@ describe('deck', () => {
 describe('content lint', () => {
   const visible = [
     ...allMdx.map((f) => ({ file: f.file, text: f.text })),
-    ...readdirSync(join(root, 'data')).map((f) => ({
-      file: `data/${f}`,
-      text: readFileSync(join(root, 'data', f), 'utf8'),
+    ...yamlFiles.map((f) => ({
+      file: f.rel,
+      text: readFileSync(f.abs, 'utf8'),
     })),
   ];
 
@@ -154,7 +199,7 @@ describe('content lint', () => {
 
   it('keeps implementation jargon out of the story and the deck', () => {
     const jargon = /\b(CQRS|event sourcing|microservices? architecture|Kafka|REST API|DTO|ORM|database table)\b/i;
-    for (const f of [...story, ...deck]) {
+    for (const f of [...story, ...deck, ...esStory, ...esDeck]) {
       const body = f.text.replace(/<Notes>[\s\S]*?<\/Notes>/g, '');
       expect(jargon.exec(body)?.[0] ?? null, f.file).toBeNull();
     }

@@ -1,0 +1,305 @@
+---
+/**
+ * `/event-storming/`: standalone overview for the Event Storming approach on the HarborWatch 09:14 scenario.
+ */
+import { getCollection } from 'astro:content';
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import EventStormingLegend from '@/components/stickies/EventStormingLegend.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { list } from '@/lib/content/data';
+import { routeUrl } from '@/lib/content/links';
+
+const hotspots = await list('hotspots');
+const happyHotspots = hotspots.filter((h) => !h.data.disruption).length;
+const disruptionHotspots = hotspots.filter((h) => h.data.disruption).length;
+const agenda = (await getCollection('eventStormingDeck'))
+  .filter((d) => d.data.variant === '60')
+  .sort((a, b) => a.data.order - b.data.order)
+  .filter((d) => d.data.minutes > 0);
+const agendaMinutes = agenda.reduce((sum, d) => sum + d.data.minutes, 0);
+---
+
+<ReferenceLayout
+  title="Overview"
+  description="Event Storming for Product Owners: discover what happens over time and surface missing business decisions on the Port Vellmar 09:14 scenario."
+  approach="event-storming"
+  current="/event-storming"
+  wide
+>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Event Storming for Product Owners</p>
+      <h1>Put the business story on a wall of stickies</h1>
+      <p class="lede">
+        Before anyone argues over architecture or tickets, get domain experts, Product Owners, and engineers in front of
+        one timeline. At 09:14 in Port Vellmar, <em>Northern Star</em> crosses into a restricted area. Event Storming
+        maps what happens in plain past-tense facts and turns disagreements into visible hot spots.
+      </p>
+      <p class="actions">
+        <LinkButton href={routeUrl('/event-storming/story')} variant="primary" icon="story">
+          Read the story
+        </LinkButton>
+        <LinkButton href={routeUrl('/event-storming/deck')} icon="presentation">
+          Open the deck
+        </LinkButton>
+        <LinkButton href={routeUrl('/event-storming/board')} icon="sticky" variant="quiet">
+          Explore the board
+        </LinkButton>
+      </p>
+    </div>
+    <div class="hero-legend">
+      <EventStormingLegend mode="neutral" compact />
+    </div>
+  </section>
+
+  <section class="callout" aria-labelledby="es-core-title">
+    <h2 id="es-core-title" class="sr-only">
+      The core idea
+    </h2>
+    <blockquote>
+      <p>Start with what happens, not with screens or database structures.</p>
+    </blockquote>
+    <p class="corollary">
+      Event Storming is methodology-neutral discovery. You do not need to commit to Domain-Driven Design or any other
+      modeling style to benefit from a shared timeline and an explicit list of open business decisions.
+    </p>
+  </section>
+
+  <section class="grid-section" aria-labelledby="why-po-title">
+    <h2 id="why-po-title">Why Product Owners use Event Storming</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Shared timeline in one room</h3>
+        <p>
+          Operators, maritime experts, QA, and developers put past-tense business events on the same wall. Hidden
+          handoffs and missing steps appear in minutes instead of weeks of ticket ping-pong.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Disagreements become hot spots</h3>
+        <p>
+          Instead of debating a fuzzy rule for half an hour, you write the question on a hot-pink sticky and keep
+          moving. On the Port Vellmar board, {happyHotspots} happy-path hot spots and {disruptionHotspots} disruption
+          hot spots turn ambiguity into a concrete decision backlog.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Disruptions test assumptions</h3>
+        <p>
+          The happy path is rarely where products fail. Toggling disruptions (lost tracks, faulty cameras, expiring
+          restrictions) exposes edge cases before a sprint starts.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="grid-section" aria-labelledby="outputs-title">
+    <h2 id="outputs-title">What you get out of one wall</h2>
+    <ol class="outputs">
+      <li>
+        <strong>A verified event timeline</strong> that everyone in the room can read from left to right in business
+        language.
+      </li>
+      <li>
+        <strong>Commands, actors, read models, and policies</strong> showing who decides what, what information they
+        need to decide, and which rules run automatically.
+      </li>
+      <li>
+        <strong>External dependencies</strong> marked clearly wherever information arrives late, fails, or uses outside
+        terminology.
+      </li>
+      <li>
+        <strong>A prioritized hot-spot backlog</strong> where each open business question gets an explicit owner.
+      </li>
+    </ol>
+  </section>
+
+  <section class="grid-section" aria-labelledby="session-title">
+    <h2 id="session-title">The presenter-led session ({agendaMinutes} minutes)</h2>
+    <div class="session-grid">
+      <div>
+        <ol class="agenda">
+          {agenda.map((d) => (
+            <li>
+              <span>{d.data.title}</span>
+              <span class="mins">{d.data.minutes} min</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        <p>
+          Open the <a href={routeUrl('/event-storming/deck')}>Event Storming deck</a> on the projector and press{' '}
+          <kbd>P</kbd> for the presenter view with notes and timing cues. Share the{' '}
+          <a href={routeUrl('/event-storming/story')}>10-minute story</a> as a pre-read and use the{' '}
+          <a href={routeUrl('/event-storming/board')}>interactive board</a> during Q&amp;A.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="next-steps" aria-labelledby="next-title">
+    <h2 id="next-title">Where Event Storming leads next</h2>
+    <p>
+      Core Event Storming finishes once the timeline, triggers, policies, external systems, and hot spots are on the
+      wall. From there, your team chooses the next lens:
+    </p>
+    <ul>
+      <li>
+        <strong>
+          Continue into <a href={routeUrl('/ddd')}>Domain-Driven Design</a>:
+        </strong>{' '}
+        toggle the optional DDD lens on the <a href={routeUrl('/event-storming/board')}>board</a> to overlay aggregates
+        and candidate bounded contexts, then refine language and ownership in the{' '}
+        <a href={routeUrl('/ddd/contexts')}>DDD contexts explorer</a>.
+      </li>
+      <li>
+        <strong>Feed other product methods:</strong> use the same event timeline and hot spots to slice user stories,
+        define acceptance criteria, map user goals, or plan experiments without adopting DDD terminology.
+      </li>
+    </ul>
+  </section>
+</ReferenceLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2.5rem;
+    align-items: start;
+    margin: 1.5rem 0 2.8rem;
+  }
+  .eyebrow {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-size: 0.85rem;
+  }
+  h1 {
+    margin: 0.3rem 0 0.6rem;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: 1.15rem;
+    color: var(--color-muted);
+    max-width: 44rem;
+  }
+  .actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1.2rem;
+  }
+  .hero-legend {
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .callout {
+    margin: 0 0 2.5rem;
+    padding: 1.4rem 1.6rem;
+    border-left: 0.4rem solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  }
+  .callout blockquote {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .callout blockquote p {
+    margin: 0;
+  }
+  .corollary {
+    margin: 0.6rem 0 0;
+    max-width: 66ch;
+    color: var(--color-muted);
+    font-size: 1.06rem;
+  }
+  .grid-section,
+  .next-steps {
+    margin-top: 2.6rem;
+  }
+  h2 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin: 0 0 1rem;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.1rem;
+  }
+  .card {
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .card p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .outputs {
+    max-width: 58rem;
+    padding-left: 1.4rem;
+  }
+  .outputs li {
+    margin-bottom: 0.6rem;
+  }
+  .next-steps p,
+  .next-steps ul {
+    max-width: 62rem;
+  }
+  .next-steps li {
+    margin-bottom: 0.5rem;
+  }
+  .session-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .agenda {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .agenda li {
+    margin-bottom: 0.3rem;
+  }
+  .agenda li span:first-child {
+    margin-right: 0.5rem;
+  }
+  .mins {
+    color: var(--color-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+  kbd {
+    border: 1px solid var(--color-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 0.35em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

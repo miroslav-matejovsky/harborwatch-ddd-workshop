@@ -7,7 +7,7 @@ import { isInWidget } from '@/lib/a11y/motion';
 import { toggleTheme } from '@/lib/theme';
 import type { DeckApi, DeckSlide } from './controller';
 import {
-  CHANNEL,
+  deckChannel,
   deckKeyAction,
   firstPosition,
   formatMinutes,
@@ -18,14 +18,12 @@ import {
   nextSlide,
   plannedCues,
   positionFromHash,
+  presenterStorageKeys,
   prevPosition,
   prevSlide,
   type Position,
   type SyncMessage,
 } from './navigation';
-
-const PARKING_KEY = 'hw-parking-lot';
-const TIMER_KEY = 'hw-presenter-timer';
 
 function waitForDeck(frame: HTMLIFrameElement): Promise<DeckApi> {
   return new Promise((resolve) => {
@@ -70,17 +68,19 @@ export async function initPresenter(root: HTMLElement) {
   let pos: Position = positionFromHash(slides, location.hash);
   let blank = false;
   const me = Math.random().toString(36).slice(2);
-  const channel = 'BroadcastChannel' in window ? new BroadcastChannel(CHANNEL) : null;
+  const deckId = root.dataset.deckId ?? 'ddd';
+  const storageKeys = presenterStorageKeys(deckId);
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel(deckChannel(deckId)) : null;
 
   // Timer: survives a reload of the presenter window.
   type TimerState = { startedAt: number | null; accumulated: number };
   let timer: TimerState = { startedAt: null, accumulated: 0 };
   try {
-    timer = { ...timer, ...(JSON.parse(sessionStorage.getItem(TIMER_KEY) ?? '{}') as Partial<TimerState>) };
+    timer = { ...timer, ...(JSON.parse(sessionStorage.getItem(storageKeys.timer) ?? '{}') as Partial<TimerState>) };
   } catch {
     /* ignore */
   }
-  const saveTimer = () => sessionStorage.setItem(TIMER_KEY, JSON.stringify(timer));
+  const saveTimer = () => sessionStorage.setItem(storageKeys.timer, JSON.stringify(timer));
   const elapsedMinutes = () => (timer.accumulated + (timer.startedAt ? Date.now() - timer.startedAt : 0)) / 60000;
 
   function updateTimer() {
@@ -225,8 +225,8 @@ export async function initPresenter(root: HTMLElement) {
   });
 
   // Parking lot: questions to follow up on, kept on this device.
-  parking.value = localStorage.getItem(PARKING_KEY) ?? '';
-  parking.addEventListener('input', () => localStorage.setItem(PARKING_KEY, parking.value));
+  parking.value = localStorage.getItem(storageKeys.parking) ?? '';
+  parking.addEventListener('input', () => localStorage.setItem(storageKeys.parking, parking.value));
 
   channel?.addEventListener('message', (e: MessageEvent) => {
     const msg: unknown = e.data;

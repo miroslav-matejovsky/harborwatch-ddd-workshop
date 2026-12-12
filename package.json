@@ -23,6 +23,8 @@
     "verify": "pnpm check && pnpm lint && pnpm test && pnpm build && pnpm test:e2e",
     "deck:pdf": "node scripts/export-pdf.ts deck",
     "deck:pdf:notes": "node scripts/export-pdf.ts deck --notes",
+    "deck:es:pdf": "node scripts/export-pdf.ts deck --approach=event-storming",
+    "deck:es:pdf:notes": "node scripts/export-pdf.ts deck --approach=event-storming --notes",
     "cheatsheet:pdf": "node scripts/export-pdf.ts cheat-sheet"
   },
   "dependencies": {

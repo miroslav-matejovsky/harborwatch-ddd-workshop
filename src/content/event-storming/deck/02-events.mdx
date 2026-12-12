@@ -1,0 +1,56 @@
+---
+order: 2
+section: events
+title: "Orange stickies: business events"
+minutes: 8
+variant: '60'
+---
+import EventWall from '@/components/diagrams/EventWall.astro';
+
+<Slide id="es-orange-stickies" title="Start with orange: business facts in the past tense" story="es-act-1-events">
+  <Big size="md">An event is something that happened and matters to the business.</Big>
+  <Columns count={2}>
+    <div>
+      <h3>Write this</h3>
+      <ul>
+        <li><Ev id="NavigationWarningRaised" /></li>
+        <li><Ev id="NavigationWarningAcknowledged" /></li>
+        <li><Ev id="IncidentOpened" /></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not this</h3>
+      <ul>
+        <li>"Check warning" (vague wish)</li>
+        <li>"Clicked acknowledge button" (UI detail)</li>
+        <li>"Update status flag" (implementation detail)</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Past tense is a simple forcing function: if you can phrase it as a business fact, everyone in the room can verify whether it happens.
+    - Chaotic exploration comes first: put stickies up fast without worrying about order yet.
+    - **Transition:** "Let's try it together on 09:14."
+  </Notes>
+</Slide>
+
+<Slide id="es-ask-events" layout="question" title="What happens after 09:14?">
+  <Ask minutes={3}>Name 3 business events that happen between 09:14 and when the incident closes.</Ask>
+  <Reveal>
+    <p>Common ones the room calls out: <Ev id="NavigationWarningRaised" />, <Ev id="NavigationWarningAcknowledged" />, <Ev id="VisualObservationRecorded" />, <Ev id="CommunicationSessionStarted" />, <Ev id="IncidentOpened" />, <Ev id="NavigationWarningResolved" />, <Ev id="IncidentClosed" />.</p>
+  </Reveal>
+  <Notes>
+    - Give the room 2-3 minutes to call out events in past tense.
+    - Gently rephrase any UI clicks or wishes into business facts ("Clicked button" -> "NavigationWarningAcknowledged").
+    - Reveal the HarborWatch set and note any extra events the room found that we would park as hot spots.
+  </Notes>
+</Slide>
+
+<Slide id="es-event-wall" layout="diagram" density="dense" title="The 09:14 event wall">
+  <EventWall neutral />
+  <Notes>
+    - Notice there are no architecture boxes or team boundaries on these stickies.
+    - Reading left to right, anyone in the room can verify the business story from 07:30 to 09:50.
+    - **Transition:** "Putting them in order is where the first surprises appear."
+  </Notes>
+</Slide>

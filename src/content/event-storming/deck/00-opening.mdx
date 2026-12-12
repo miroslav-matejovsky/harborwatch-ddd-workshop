@@ -1,0 +1,41 @@
+---
+order: 0
+section: opening
+title: Opening
+minutes: 0
+variant: '60'
+---
+import HarborMap from '@/components/harbor/HarborMap.astro';
+
+<Slide id="es-title" layout="title" title="Put the story on the wall">
+  <Big size="hero">Event Storming for Product Owners</Big>
+  <p style="font-size: var(--text-deck-lg); margin: 0;">Port Vellmar · 09:14 · One wall, shared understanding</p>
+  <Notes>
+    - Welcome everyone. This is a 60-minute practical introduction to Event Storming for Product Owners.
+    - Everything uses one fictional harbor-monitoring product, HarborWatch, at 09:14 in Port Vellmar.
+    - No software architecture jargon required. We focus on business events, handoffs, and open decisions.
+  </Notes>
+</Slide>
+
+<Slide id="es-how-we-work" layout="diagram" density="compact" title="Port Vellmar, 09:14">
+  <Columns count={2}>
+    <div>
+      <p>At 09:14, <Id ref="northern-star" /> crosses into restricted area <Id ref="ra-07" />.</p>
+      <ul>
+        <li>Coastal sensor <Id ref="cs-03" /> reports positions.</li>
+        <li>Operators monitor warnings, cameras, radio, and incidents.</li>
+        <li>Question for today: how do we get everyone on the same page before writing tickets?</li>
+      </ul>
+    </div>
+    <HarborMap
+      id="es-deck-harbor"
+      layers={['area', 'equipment', 'track', 'vessel', 'warning']}
+      vessel={{ x: 600, y: 295, label: 'Northern Star' }}
+    />
+  </Columns>
+  <Notes>
+    - Ground the room in the shared scenario.
+    - Remind them: park tangential questions in the parking lot; we will come back to them at Q&A.
+    - **Transition:** "Why do we need a wall of stickies at all?"
+  </Notes>
+</Slide>

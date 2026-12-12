@@ -2,7 +2,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { hydrated } from './helpers';
 
-const pages = ['./', 'story/', 'deck/', 'glossary/', 'contexts/', 'event-storming/', 'cheat-sheet/', 'faq/'];
+const pages = [
+  './',
+  'ddd/',
+  'ddd/story/',
+  'ddd/deck/',
+  'ddd/glossary/',
+  'ddd/contexts/',
+  'ddd/cheat-sheet/',
+  'ddd/faq/',
+  'event-storming/',
+  'event-storming/story/',
+  'event-storming/deck/',
+  'event-storming/board/',
+];
 
 for (const theme of ['reading', 'projector'] as const) {
   for (const route of pages) {
@@ -29,7 +42,7 @@ for (const theme of ['reading', 'projector'] as const) {
 }
 
 test('the skip link moves focus to the main content', async ({ page }) => {
-  await page.goto('glossary/');
+  await page.goto('ddd/glossary/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -38,7 +51,7 @@ test('the skip link moves focus to the main content', async ({ page }) => {
 
 test('reduced motion: the God Vessel still breaks apart, without animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('story/#prologue-1');
+  await page.goto('ddd/story/#prologue-1');
   await hydrated(page);
   await page.getByRole('button', { name: 'Break it apart' }).click();
   await expect(page.getByRole('heading', { name: 'Track T-204' })).toBeVisible();
