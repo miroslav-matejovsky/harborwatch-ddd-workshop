@@ -2,24 +2,16 @@
 /**
  * Reusable presenter-led slide deck page shell. Renders one 1600x900 stage with scoped BroadcastChannel
  * sync (`data-deck-id`), controls, keyboard shortcuts, and PDF print support.
+ *
+ * Callers render their MDX `<Content />` sections in the default slot (rather than passing `Content` as a prop)
+ * so Astro propagates stylesheets from components imported by those MDX files into `<head>`.
  */
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import KeyboardHelp from '@/components/ui/KeyboardHelp.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { ApproachId } from '@/lib/approaches';
 import { routeUrl, type Route } from '@/lib/content/links';
 import '@/styles/deck.css';
-
-export interface RenderedDeckSection {
-  id: string;
-  data: {
-    title: string;
-    minutes: number;
-    variant: '60' | '90' | 'backup';
-  };
-  Content: AstroComponentFactory;
-}
 
 interface Props {
   deckId: ApproachId;
@@ -29,21 +21,9 @@ interface Props {
   presenterRoute: Route;
   homeRoute: Route;
   homeLabel?: string;
-  sections: RenderedDeckSection[];
-  components: Record<string, unknown>;
 }
 
-const {
-  deckId,
-  title,
-  description,
-  heading,
-  presenterRoute,
-  homeRoute,
-  homeLabel = 'Home',
-  sections,
-  components,
-} = Astro.props;
+const { deckId, title, description, heading, presenterRoute, homeRoute, homeLabel = 'Home' } = Astro.props;
 
 const shortcuts = [
   { keys: ['→', 'Space', 'PageDown'], action: 'Next step or slide' },
@@ -61,17 +41,7 @@ const shortcuts = [
   <div class="deck" data-deck data-deck-id={deckId} data-presenter-url={routeUrl(presenterRoute)}>
     <h1 class="sr-only">{heading}</h1>
     <main class="deck-stage" id="deck-stage" data-stage tabindex="-1">
-      {sections.map(({ id, data, Content }) => (
-        <div
-          data-deck-section
-          data-section={id}
-          data-section-title={data.title}
-          data-minutes={data.minutes}
-          data-variant={data.variant}
-        >
-          <Content components={components} />
-        </div>
-      ))}
+      <slot />
     </main>
     <nav class="deck-chrome" aria-label="Deck controls">
       <button type="button" data-deck-prev>

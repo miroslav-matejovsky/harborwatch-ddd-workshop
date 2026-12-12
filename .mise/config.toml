@@ -6,8 +6,10 @@
 # Required for remote git:: task_config.includes.
 experimental = true
 
-# Explicit development tool versions. Keep Go aligned with go.mod.
+# Explicit development tool versions.
 [tools]
+node = "26"
+pnpm = "12"
 python = "3.15.2"
 gh = "latest"
 antigravity-cli = "latest"
@@ -17,5 +19,41 @@ claude-code = "latest"
 # Pin shared task packs to a semver tag.
 includes = [
   "git::https://github.com/miroslav-matejovsky/mise-tasks.git//tasks/common?ref=v0.1.0",
-  # Append ".mise/tasks" last if this repository adds project-local file tasks.
+  ".mise/tasks",
 ]
+
+[tasks.dev]
+description = "Start the Astro dev server"
+run = "pnpm dev"
+
+[tasks.build]
+description = "Build the static site into dist/"
+run = "pnpm build"
+
+[tasks.check]
+description = "Run astro check and svelte-check"
+run = "pnpm check"
+
+[tasks.lint]
+description = "Run ESLint"
+run = "pnpm lint"
+
+[tasks."format:check"]
+description = "Check formatting with Prettier"
+run = "pnpm format:check"
+
+[tasks.test]
+description = "Run unit tests"
+run = "pnpm test"
+
+[tasks."test:e2e"]
+description = "Run Playwright browser tests (requires build)"
+run = "pnpm test:e2e"
+
+[tasks.verify]
+description = "Type-check, lint, unit tests, build, and e2e tests"
+run = "pnpm verify"
+
+[tasks.all]
+description = "Run formatting check and full verification suite"
+run = "pnpm format:check && pnpm verify"

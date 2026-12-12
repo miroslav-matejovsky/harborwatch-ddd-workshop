@@ -4,9 +4,8 @@ Human sign-off tasks for the multi-approach portal refactoring and standalone Ev
 
 ## Automated Browser Suite & PDF Exports (Host Prerequisite)
 
-- [ ] Install Playwright Chromium system libraries on this host (currently missing `libnspr4.so`):
-  `sudo pnpm exec playwright install-deps chromium`
-- [ ] Run the full automated verification suite (`pnpm verify` / `mise run verify`) and confirm all Chromium E2E tests pass (routes, axe in reading + projector themes, deck 1600x900 overflow, dual-deck BroadcastChannel isolation, stories, board toggles).
+- [x] Install Playwright Chromium system libraries on this host (`mise run setup --with-deps` + `mise run doctor` passes).
+- [x] Run `mise run all` and confirm all Chromium E2E tests pass (76 passed, 2 skipped dev-route tests).
 - [ ] Run dev-routes accessibility check: `DEV_ROUTES=1 pnpm build && pnpm test:e2e tests/e2e/a11y.spec.ts`.
 
 ## 1. Local Preview Startup

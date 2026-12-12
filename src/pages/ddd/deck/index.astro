@@ -25,6 +25,16 @@ const components = { ...contentComponents, ...deckComponents };
   heading="HarborWatch: One World, Many Models (slides)"
   presenterRoute="/ddd/deck/presenter"
   homeRoute="/ddd"
-  sections={sections}
-  components={components}
-/>
+>
+  {sections.map(({ id, data, Content }) => (
+    <div
+      data-deck-section
+      data-section={id}
+      data-section-title={data.title}
+      data-minutes={data.minutes}
+      data-variant={data.variant}
+    >
+      <Content components={components} />
+    </div>
+  ))}
+</DeckPage>

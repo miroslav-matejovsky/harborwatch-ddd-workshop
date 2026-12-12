@@ -25,20 +25,21 @@ HarborWatch, Port Vellmar, _Northern Star_ and every identifier in the app are i
 
 ## Getting started
 
-The toolchain is pinned in `mise.toml` (Node 26, pnpm 12).
+The toolchain and dev tasks are configured in `.mise/config.toml` (Node 26, pnpm 12).
 
 ```sh
 mise install
-pnpm install
-pnpm dev            # http://localhost:4321/harborwatch/
+mise run setup              # installs pnpm deps, Playwright Chromium, and runs mise run doctor
+mise run dev                # http://localhost:4321/harborwatch/
 ```
 
-The first time on a new machine, install the Playwright browser and its system libraries:
+On Linux, install Playwright Chromium system libraries once on a new machine:
 
 ```sh
-pnpm exec playwright install chromium
-sudo pnpm exec playwright install-deps chromium   # Linux only
+mise run setup --with-deps
 ```
+
+Run `mise run doctor` to verify the toolchain and Chromium shared libraries, and `mise run all` to run formatting checks and the full verification suite.
 
 ## Scripts
 

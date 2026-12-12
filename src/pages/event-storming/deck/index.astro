@@ -33,6 +33,16 @@ const components = {
   presenterRoute="/event-storming/deck/presenter"
   homeRoute="/event-storming"
   homeLabel="Event Storming"
-  sections={sections}
-  components={components}
-/>
+>
+  {sections.map(({ id, data, Content }) => (
+    <div
+      data-deck-section
+      data-section={id}
+      data-section-title={data.title}
+      data-minutes={data.minutes}
+      data-variant={data.variant}
+    >
+      <Content components={components} />
+    </div>
+  ))}
+</DeckPage>

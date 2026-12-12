@@ -18,6 +18,7 @@ exports/
 
 # environment variables
 .env*
+.mise/config.local.toml
 
 # OS / editor
 .DS_Store
