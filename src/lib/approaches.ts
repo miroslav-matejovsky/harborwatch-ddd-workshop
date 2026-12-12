@@ -1,7 +1,7 @@
 import type { Route } from '@/lib/content/links';
 
-export type ApproachId = 'event-storming' | 'use-case-2' | 'ddd';
-export type ApproachIcon = 'sticky' | 'layers' | 'map';
+export type ApproachId = 'use-case-2' | 'ddd' | 'event-storming';
+export type ApproachIcon = 'layers' | 'map' | 'sticky';
 
 export interface ApproachNavItem {
   route: Route;
@@ -24,25 +24,6 @@ export interface ApproachDefinition {
 }
 
 export const APPROACHES: readonly ApproachDefinition[] = [
-  {
-    id: 'event-storming',
-    name: 'Event Storming',
-    shortName: 'Event Storming',
-    icon: 'sticky',
-    baseRoute: '/event-storming',
-    tagline: 'Put the business story on a wall of stickies',
-    purpose: 'Discover what happens over time and surface missing business decisions across roles.',
-    bestWhen: 'Starting discovery, aligning teams on a flow, or uncovering hidden assumptions.',
-    primaryQuestion: 'What happens over time, and where do people disagree?',
-    startingPoint: 'Past-tense business events on a timeline',
-    poOutput: 'Shared timeline and a prioritized backlog of open decisions (hot spots)',
-    navItems: [
-      { route: '/event-storming', label: 'Overview' },
-      { route: '/event-storming/story', label: 'Story' },
-      { route: '/event-storming/deck', label: 'Deck' },
-      { route: '/event-storming/board', label: 'Board' },
-    ],
-  },
   {
     id: 'use-case-2',
     name: 'Use-Case 2.0',
@@ -83,6 +64,25 @@ export const APPROACHES: readonly ApproachDefinition[] = [
       { route: '/ddd/contexts', label: 'Contexts' },
       { route: '/ddd/cheat-sheet', label: 'Cheat sheet' },
       { route: '/ddd/faq', label: 'FAQ' },
+    ],
+  },
+  {
+    id: 'event-storming',
+    name: 'Event Storming',
+    shortName: 'Event Storming',
+    icon: 'sticky',
+    baseRoute: '/event-storming',
+    tagline: 'Put the business story on a wall of stickies',
+    purpose: 'Discover what happens over time and surface missing business decisions across roles.',
+    bestWhen: 'Starting discovery, aligning teams on a flow, or uncovering hidden assumptions.',
+    primaryQuestion: 'What happens over time, and where do people disagree?',
+    startingPoint: 'Past-tense business events on a timeline',
+    poOutput: 'Shared timeline and a prioritized backlog of open decisions (hot spots)',
+    navItems: [
+      { route: '/event-storming', label: 'Overview' },
+      { route: '/event-storming/story', label: 'Story' },
+      { route: '/event-storming/deck', label: 'Deck' },
+      { route: '/event-storming/board', label: 'Board' },
     ],
   },
 ];

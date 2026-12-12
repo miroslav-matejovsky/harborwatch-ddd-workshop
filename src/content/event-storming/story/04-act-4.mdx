@@ -7,7 +7,7 @@ import { routeUrl } from '@/lib/content/links';
 
 <Step
   id="es-act-4-externals"
-  scene="boardStep: 5"
+  scene="boardStep: 5; focusCol: 5; focusRow: 5"
   title="What comes from outside your control?"
   linkLabel="Board step 5"
   linkHref={`${routeUrl('/event-storming/board')}#board-step-5`}
@@ -19,7 +19,7 @@ External systems lag, go offline, and use their own wording. Marking them explic
 
 <Step
   id="es-act-4-disruptions"
-  scene="boardStep: 5; disruption: on"
+  scene="boardStep: 5; disruption: on; focusCol: 5; focusRow: 8"
   title="Switch on the unhappy paths"
 >
 The happy path is easy to draw and dangerous to trust alone. Now toggle on the disruptions along the bottom lane: <Ev id="SensorObservationRejected" />, <Ev id="DeviceFaultDetected" />, <Ev id="TrackLost" />, <Ev id="CommunicationEndpointUnavailable" />, and <Ev id="AreaRestrictionExpired" />.

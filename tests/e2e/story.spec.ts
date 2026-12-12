@@ -92,6 +92,59 @@ test.describe('event storming story', () => {
     await page.goto('event-storming/story/');
     for (const hash of new Set(hrefs)) await expect(page.locator(hash)).toHaveAttribute('data-step', '');
   });
+
+  test('renders a wide top-sticky board at readable zoom, toggles fit-all, and auto-pans per step', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('event-storming/story/#es-act-1-events');
+    await page.waitForSelector('[data-es-story][data-ready]');
+
+    const scene = page.locator('[data-story-scene]');
+    const step = page.locator('#es-act-1-events');
+    const board = page.locator('[data-board]');
+    const scroll = page.locator('[data-board-scroll]');
+    const fitToggle = page.getByRole('button', { name: 'Fit whole board' });
+
+    // Wide board sits above the active story step.
+    const sceneBox = await scene.boundingBox();
+    const stepBox = await step.boundingBox();
+    expect(sceneBox).not.toBeNull();
+    expect(stepBox).not.toBeNull();
+    expect(sceneBox!.width).toBeGreaterThan(1000);
+    expect(stepBox!.y).toBeGreaterThanOrEqual(sceneBox!.y + sceneBox!.height - 2);
+
+    // Readable zoom by default; Fit whole board scales the full wall into view.
+    await expect(fitToggle).toHaveAttribute('aria-pressed', 'false');
+    const readableFit = await board.evaluate((el) => Number(el.style.getPropertyValue('--fit')));
+    expect(readableFit).toBeCloseTo(0.85, 2);
+
+    await fitToggle.click();
+    await expect(fitToggle).toHaveAttribute('aria-pressed', 'true');
+    const fitAllScale = await board.evaluate((el) => Number(el.style.getPropertyValue('--fit')));
+    expect(fitAllScale).toBeLessThan(0.6);
+    expect(await scroll.evaluate((el) => el.scrollLeft)).toBe(0);
+
+    // Turning Fit whole board back off restores readable zoom.
+    await fitToggle.click();
+    await expect(fitToggle).toHaveAttribute('aria-pressed', 'false');
+    expect(await board.evaluate((el) => Number(el.style.getPropertyValue('--fit')))).toBeCloseTo(0.85, 2);
+
+    // Auto-pan follows focusCol from timeline start to pivotal end, and focusRow down to disruptions.
+    await page.goto('event-storming/story/#es-act-2-timeline');
+    await page.waitForSelector('[data-es-story][data-ready]');
+    const leftAtStart = await scroll.evaluate((el) => el.scrollLeft);
+
+    await page.goto('event-storming/story/#es-act-2-pivotal');
+    await page.waitForSelector('[data-es-story][data-ready]');
+    const leftAtEnd = await scroll.evaluate((el) => el.scrollLeft);
+    expect(leftAtEnd).toBeGreaterThan(leftAtStart + 400);
+
+    await page.goto('event-storming/story/#es-act-4-disruptions');
+    await page.waitForSelector('[data-es-story][data-ready]');
+    const topAtDisruptions = await scroll.evaluate((el) => el.scrollTop);
+    expect(topAtDisruptions).toBeGreaterThan(100);
+  });
 });
 
 test.describe('use-case 2.0 story', () => {

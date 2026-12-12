@@ -2,6 +2,7 @@
 /** Not found: point back to the ways in. */
 import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
 import LinkButton from '@/components/ui/LinkButton.astro';
+import { APPROACHES } from '@/lib/approaches';
 import { routeUrl } from '@/lib/content/links';
 ---
 
@@ -12,15 +13,11 @@ import { routeUrl } from '@/lib/content/links';
     <LinkButton href={routeUrl('/')} variant="primary" icon="ship">
       Back to the harbor
     </LinkButton>
-    <LinkButton href={routeUrl('/event-storming')} icon="sticky">
-      Event Storming
-    </LinkButton>
-    <LinkButton href={routeUrl('/use-case-2')} icon="layers">
-      Use-Case 2.0
-    </LinkButton>
-    <LinkButton href={routeUrl('/ddd')} icon="map">
-      Domain-Driven Design
-    </LinkButton>
+    {APPROACHES.map((approach) => (
+      <LinkButton href={routeUrl(approach.baseRoute)} icon={approach.icon}>
+        {approach.name}
+      </LinkButton>
+    ))}
   </p>
 </ReferenceLayout>
 

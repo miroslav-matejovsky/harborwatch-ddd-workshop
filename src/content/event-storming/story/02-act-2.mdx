@@ -7,7 +7,7 @@ import { routeUrl } from '@/lib/content/links';
 
 <Step
   id="es-act-2-timeline"
-  scene="boardStep: 2"
+  scene="boardStep: 2; focusCol: 2; focusRow: 2"
   time="07:30 -> 09:50"
   title="Put the facts in order"
   linkLabel="Board step 2"
@@ -18,7 +18,7 @@ Now the room sorts the orange stickies from left to right. At 07:30, <Ev id="Res
 Moving stickies side by side immediately exposes missing steps. Duplicates get merged, and silent gaps between teams become impossible to overlook.
 </Step>
 
-<Step id="es-act-2-pivotal" time="09:31 vs. 09:50" title="Spot the pivotal moments">
+<Step id="es-act-2-pivotal" scene="focusCol: 15; focusRow: 2" time="09:31 vs. 09:50" title="Spot the pivotal moments">
 Some events change the whole rhythm of the day. Watch what happens near the end of the timeline: at 09:31, <Ev id="NavigationWarningResolved" /> happens as soon as <Id ref="northern-star" /> leaves the restricted area.
 
 Yet the operational follow-up is not over. <Ev id="IncidentResolved" /> and <Ev id="IncidentClosed" /> happen nearly twenty minutes later, at 09:50. Putting both facts on one timeline stops anyone from assuming "warning resolved" and "incident closed" mean the same thing.

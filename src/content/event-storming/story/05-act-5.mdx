@@ -7,7 +7,7 @@ import { routeUrl } from '@/lib/content/links';
 
 <Step
   id="es-act-5-hotspots"
-  scene="boardStep: 6; disruption: on"
+  scene="boardStep: 6; disruption: on; focusCol: 4; focusRow: 6.5"
   title="Park disagreements on hot-pink stickies"
   linkLabel="Board step 6"
   linkHref={`${routeUrl('/event-storming/board')}#board-step-6`}
@@ -19,6 +19,7 @@ On Port Vellmar's wall, 19 hot spots surface immediately: Should a warning fire 
 
 <Step
   id="es-act-5-decisions"
+  scene="focusCol: 12; focusRow: 6.5"
   title="A decision backlog with named owners"
   linkLabel="All 19 hot spots"
   linkHref={`${routeUrl('/event-storming/board')}#hotspots`}
@@ -28,7 +29,7 @@ For Product Owners, the hot-spot list is often the most valuable artifact of the
 Before leaving the room, rank the hot spots by risk and assign an owner to each one: some you can answer yourself, while others need maritime domain experts or operations leads.
 </Step>
 
-<Step id="es-act-5-core-done" title="Core Event Storming is complete">
+<Step id="es-act-5-core-done" scene="focusCol: 5; focusRow: 3" title="Core Event Storming is complete">
 Pause here. With six steps on the wall, your team has a shared timeline, explicit triggers, automatic policies, external dependencies, disruption scenarios, and a prioritized decision backlog.
 
 Notice that you did all of this without needing any software architecture jargon.
