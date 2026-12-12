@@ -1,0 +1,193 @@
+---
+/**
+ * `/contexts` (plan step 14): one page with anchors (decision: simpler to scan and print than 13 pages).
+ * Context cards, the lens switcher, the candidate context map, subdomains, patterns and aggregates.
+ */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ContextCard from '@/components/diagrams/ContextCard.astro';
+import ContextMap from '@/components/diagrams/ContextMap.astro';
+import SubdomainBoard from '@/components/diagrams/SubdomainBoard.astro';
+import SubdomainContextMapping from '@/components/diagrams/SubdomainContextMapping.astro';
+import PatternTable from '@/components/diagrams/PatternTable.astro';
+import ContextChip from '@/components/ui/ContextChip.astro';
+import Source from '@/components/content/Source.astro';
+import LensSwitcher from '@/components/interactive/LensSwitcher.astro';
+import WhoOwnsQuiz from '@/components/interactive/WhoOwnsQuiz.astro';
+import { list } from '@/lib/content/data';
+
+const contexts = await list('contexts');
+const families = [
+  { id: 'observe-track', label: 'Observing and tracking' },
+  { id: 'safety-areas', label: 'Safety and areas' },
+  { id: 'operations', label: 'Operations' },
+  { id: 'infrastructure', label: 'Infrastructure' },
+  { id: 'presentation', label: 'Presentation' },
+  { id: 'generic', label: 'Generic' },
+];
+const aggregates = await list('aggregates');
+---
+
+<ReferenceLayout
+  title="Contexts"
+  description="HarborWatch's bounded contexts: what each owns, how each sees Northern Star, and how they depend on each other."
+  approach="ddd"
+  current="/ddd/contexts"
+  wide
+>
+  <h1 class="page-title">Bounded contexts</h1>
+  <p class="lede">
+    Eleven contexts from the case study (§6), plus two generic ones. Each is a boundary of meaning: its own words, its
+    own rules, its own idea of what <em>Northern Star</em> is.
+  </p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#cards">Context cards</a>
+    <a href="#lenses">One vessel, many models</a>
+    <a href="#who-owns">Who owns this?</a>
+    <a href="#map">Context map</a>
+    <a href="#subdomains">Subdomains</a>
+    <a href="#patterns">Relationship patterns</a>
+    <a href="#aggregates">Aggregates</a>
+  </nav>
+
+  <SectionHeading id="cards" eyebrow="§6">
+    Context cards
+  </SectionHeading>
+  <p class="legend">
+    Border = classification: <span class="cls-core sample">core</span>
+    <span class="cls-supporting sample">supporting</span>
+    <span class="cls-generic sample">generic</span>
+    <span class="cls-open sample">not 1:1 with a subdomain</span>. Color = family.
+  </p>
+  {families.map((f) => {
+    const members = contexts.filter((c) => c.data.family === f.id);
+    return members.length ? (
+      <section class="family" aria-labelledby={`family-${f.id}`}>
+        <h3 id={`family-${f.id}`} class="family-title" data-family={f.id}>
+          {f.label}
+        </h3>
+        <div class="cards">
+          {members.map((c) => (
+            <ContextCard id={c.id} show={['question', 'owns', 'vessel', 'classification']} headingLevel={4} anchor />
+          ))}
+        </div>
+      </section>
+    ) : null;
+  })}
+
+  <SectionHeading id="lenses" eyebrow="§7">
+    One vessel, many models
+  </SectionHeading>
+  <LensSwitcher />
+
+  <SectionHeading id="who-owns" eyebrow="Try it">
+    Who owns this?
+  </SectionHeading>
+  <WhoOwnsQuiz />
+
+  <SectionHeading id="map" eyebrow="§11 · hypotheses">
+    Candidate context map
+  </SectionHeading>
+  <ContextMap />
+
+  <SectionHeading id="subdomains" eyebrow="§5">
+    Subdomains and how they map to contexts
+  </SectionHeading>
+  <SubdomainBoard showWhy />
+  <h3 class="sub">Subdomains ↔ contexts</h3>
+  <p>
+    Subdomains are the business problem; contexts are the solution. They rarely map one to one, and the mismatches are
+    worth discussing.
+  </p>
+  <SubdomainContextMapping />
+
+  <SectionHeading id="patterns" eyebrow="Context mapping">
+    Relationship patterns in plain words
+  </SectionHeading>
+  <PatternTable />
+
+  <SectionHeading id="aggregates" eyebrow="§10">
+    Aggregates and their invariants
+  </SectionHeading>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Aggregate</th>
+        <th scope="col">Context</th>
+        <th scope="col">Guards</th>
+        <th scope="col">Invariant (example)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {aggregates.map((a) => (
+        <tr>
+          <th scope="row">
+            <code>{a.data.root}</code>
+          </th>
+          <td>
+            <ContextChip id={a.data.context.id} size="sm" />
+          </td>
+          <td>{a.data.guards}</td>
+          <td>
+            {a.data.invariant} <Source section={a.data.section} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</ReferenceLayout>
+
+<style>
+  .page-title {
+    margin: 0.5rem 0 0.3rem;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 800;
+  }
+  .lede {
+    max-width: 62ch;
+    font-size: 1.15rem;
+    color: var(--color-muted);
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-weight: 650;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .sample {
+    padding: 0.1rem 0.6rem;
+    border-radius: 0.4rem;
+    background: var(--color-surface);
+    --fam-border: var(--color-ink);
+  }
+  .family-title {
+    margin: 1.6rem 0 0.6rem;
+    padding-left: 0.6rem;
+    border-left: 0.4rem solid var(--fam-border);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--fam-ink);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 1rem;
+  }
+  .cards :global(.ctx-card) {
+    scroll-margin-top: 5rem;
+  }
+  .cards :global(.ctx-card:target) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .sub {
+    margin: 1.5rem 0 0.3rem;
+    font-size: 1.15rem;
+  }
+</style>

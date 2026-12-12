@@ -12,10 +12,14 @@ import { parse } from 'yaml';
  * YAML data files are lists. The parser adds `order` (the position in the file) unless an entry sets it,
  * because collections are otherwise returned sorted by id.
  */
-const data = (name: string) =>
-  file(`src/content/data/${name}.yaml`, {
+const yamlFile = (path: string) =>
+  file(path, {
     parser: (text) => (parse(text) as Record<string, unknown>[]).map((entry, i) => ({ order: i, ...entry })),
   });
+
+const sharedData = (name: string) => yamlFile(`src/content/shared/data/${name}.yaml`);
+const dddData = (name: string) => yamlFile(`src/content/ddd/data/${name}.yaml`);
+const esData = (name: string) => yamlFile(`src/content/event-storming/data/${name}.yaml`);
 
 const order = z.number();
 
@@ -38,7 +42,7 @@ const icons = [
 ] as const;
 
 const contexts = defineCollection({
-  loader: data('contexts'),
+  loader: dddData('contexts'),
   schema: z.object({
     order,
     name: z.string(),
@@ -67,7 +71,7 @@ const contexts = defineCollection({
 });
 
 const subdomains = defineCollection({
-  loader: data('subdomains'),
+  loader: dddData('subdomains'),
   schema: z.object({
     order,
     name: z.string(),
@@ -82,7 +86,7 @@ const subdomains = defineCollection({
 });
 
 const cast = defineCollection({
-  loader: data('cast'),
+  loader: sharedData('cast'),
   schema: z.object({
     order,
     display: z.string(),
@@ -94,7 +98,7 @@ const cast = defineCollection({
 });
 
 const roles = defineCollection({
-  loader: data('roles'),
+  loader: sharedData('roles'),
   schema: z.object({
     order,
     name: z.string(),
@@ -104,7 +108,7 @@ const roles = defineCollection({
 });
 
 const events = defineCollection({
-  loader: data('events'),
+  loader: sharedData('events'),
   schema: z.object({
     order,
     context: reference('contexts'),
@@ -120,7 +124,7 @@ const events = defineCollection({
 });
 
 const commands = defineCollection({
-  loader: data('commands'),
+  loader: sharedData('commands'),
   schema: z.object({
     order,
     context: reference('contexts'),
@@ -132,7 +136,7 @@ const commands = defineCollection({
 });
 
 const policies = defineCollection({
-  loader: data('policies'),
+  loader: sharedData('policies'),
   schema: z.object({
     order,
     text: z.string(),
@@ -143,7 +147,7 @@ const policies = defineCollection({
 });
 
 const scenario = defineCollection({
-  loader: data('scenario'),
+  loader: sharedData('scenario'),
   schema: z.object({
     order: z.number(),
     time: z.string(),
@@ -160,7 +164,7 @@ const scenario = defineCollection({
 });
 
 const glossary = defineCollection({
-  loader: data('glossary'),
+  loader: dddData('glossary'),
   schema: z.object({
     order,
     term: z.string(),
@@ -182,7 +186,7 @@ const glossary = defineCollection({
 });
 
 const distinctions = defineCollection({
-  loader: data('distinctions'),
+  loader: dddData('distinctions'),
   schema: z.object({
     order: z.number(),
     subject: z.string(),
@@ -194,7 +198,7 @@ const distinctions = defineCollection({
 });
 
 const vocabulary = defineCollection({
-  loader: data('vocabulary'),
+  loader: dddData('vocabulary'),
   schema: z.object({
     order: z.number(),
     term: z.string(),
@@ -206,7 +210,7 @@ const vocabulary = defineCollection({
 });
 
 const concepts = defineCollection({
-  loader: glob({ pattern: '*.mdx', base: './src/content/concepts' }),
+  loader: glob({ pattern: '*.mdx', base: './src/content/ddd/concepts' }),
   schema: z.object({
     title: z.string(),
     order: z.number(),
@@ -223,7 +227,7 @@ const concepts = defineCollection({
 });
 
 const quiz = defineCollection({
-  loader: data('quiz'),
+  loader: dddData('quiz'),
   schema: z.object({
     order: z.number(),
     item: z.string(),
@@ -234,7 +238,7 @@ const quiz = defineCollection({
 });
 
 const sameOrNew = defineCollection({
-  loader: data('same-or-new'),
+  loader: dddData('same-or-new'),
   schema: z.object({
     order: z.number(),
     scenario: z.string(),
@@ -246,7 +250,7 @@ const sameOrNew = defineCollection({
 });
 
 const hotspots = defineCollection({
-  loader: data('hotspots'),
+  loader: esData('hotspots'),
   schema: z.object({
     order,
     number: z.number(),
@@ -260,7 +264,7 @@ const hotspots = defineCollection({
 });
 
 const requirements = defineCollection({
-  loader: data('requirements'),
+  loader: sharedData('requirements'),
   schema: z.object({
     order,
     label: z.string(),
@@ -294,7 +298,7 @@ const requirements = defineCollection({
 });
 
 const takeaways = defineCollection({
-  loader: data('takeaways'),
+  loader: dddData('takeaways'),
   schema: z.object({
     order,
     number: z.number(),
@@ -308,17 +312,17 @@ const takeaways = defineCollection({
 });
 
 const checklist = defineCollection({
-  loader: data('checklist'),
+  loader: dddData('checklist'),
   schema: z.object({ order, number: z.number(), text: z.string(), short: z.string() }),
 });
 
 const faq = defineCollection({
-  loader: data('faq'),
+  loader: dddData('faq'),
   schema: z.object({ order: z.number(), question: z.string(), answer: z.string(), sources: z.array(z.string()) }),
 });
 
 const relations = defineCollection({
-  loader: data('relations'),
+  loader: dddData('relations'),
   schema: z.object({
     order,
     upstream: reference('contexts'),
@@ -332,7 +336,7 @@ const relations = defineCollection({
 });
 
 const patterns = defineCollection({
-  loader: data('patterns'),
+  loader: dddData('patterns'),
   schema: z.object({
     order: z.number(),
     code: z.string(),
@@ -344,7 +348,7 @@ const patterns = defineCollection({
 });
 
 const aggregates = defineCollection({
-  loader: data('aggregates'),
+  loader: dddData('aggregates'),
   schema: z.object({
     order: z.number(),
     root: z.string(),
@@ -356,7 +360,7 @@ const aggregates = defineCollection({
 });
 
 const consistency = defineCollection({
-  loader: data('consistency'),
+  loader: dddData('consistency'),
   schema: z.object({
     order: z.number(),
     kind: z.enum(['problem', 'decision']),
@@ -366,7 +370,7 @@ const consistency = defineCollection({
 });
 
 const deck = defineCollection({
-  loader: glob({ pattern: '*.mdx', base: './src/content/deck' }),
+  loader: glob({ pattern: '*.mdx', base: './src/content/ddd/deck' }),
   schema: z.object({
     order: z.number(),
     section: z.string(),
@@ -378,7 +382,7 @@ const deck = defineCollection({
 });
 
 const story = defineCollection({
-  loader: glob({ pattern: '*.mdx', base: './src/content/story' }),
+  loader: glob({ pattern: '*.mdx', base: './src/content/ddd/story' }),
   schema: z.object({
     order: z.number(),
     act: z.string(),
@@ -390,22 +394,44 @@ const story = defineCollection({
 });
 
 const eventStorming = defineCollection({
-  loader: glob({ pattern: '*.mdx', base: './src/content/event-storming' }),
+  loader: glob({ pattern: '*.mdx', base: './src/content/event-storming/steps' }),
   schema: z.object({
     order: z.number(),
     title: z.string(),
   }),
 });
 
+const eventStormingStory = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/event-storming/story' }),
+  schema: z.object({
+    order: z.number(),
+    act: z.string(),
+    title: z.string(),
+  }),
+});
+
+const eventStormingDeck = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/event-storming/deck' }),
+  schema: z.object({
+    order: z.number(),
+    section: z.string(),
+    title: z.string(),
+    minutes: z.number(),
+    variant: z.enum(['60', '90', 'backup']),
+  }),
+});
+
 const board = defineCollection({
-  loader: data('board'),
+  loader: esData('board'),
   schema: z.object({
     order,
     kind: z.enum(['event', 'command', 'actor', 'policy', 'aggregate', 'external', 'read-model', 'hotspot', 'boundary']),
     ref: z.string().optional(),
     label: z.string().optional(),
-    /** Board step (1–8) at which the sticky appears. */
-    step: z.number().min(1).max(8),
+    /** Board step (1–7) at which the sticky appears. */
+    step: z.number().min(1).max(7),
+    /** Methodology lens: `core` stickies belong to neutral Event Storming; `ddd` stickies appear when the DDD lens is toggled on. */
+    lens: z.enum(['core', 'ddd']).default('core'),
     /** Column on the timeline (0-based); `scatter` is the unordered position used in step 1. */
     col: z.number(),
     row: z.number(),
@@ -444,5 +470,7 @@ export const collections = {
   deck,
   story,
   eventStorming,
+  eventStormingStory,
+  eventStormingDeck,
   board,
 };

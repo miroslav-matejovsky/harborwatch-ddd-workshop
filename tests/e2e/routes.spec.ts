@@ -18,7 +18,16 @@ for (const route of routes) {
 }
 
 test('the fictional disclaimer is on every reading page', async ({ page }) => {
-  for (const route of ['./', 'story/', 'glossary/', 'contexts/', 'event-storming/']) {
+  for (const route of [
+    './',
+    'ddd/',
+    'ddd/story/',
+    'ddd/glossary/',
+    'ddd/contexts/',
+    'event-storming/',
+    'event-storming/story/',
+    'event-storming/board/',
+  ]) {
     await page.goto(route);
     await expect(page.getByText('Fictional case study.')).toBeVisible();
   }
@@ -35,13 +44,16 @@ test.describe('without JavaScript', () => {
 
   test('story, deck and reference pages remain readable without JavaScript', async ({ page }) => {
     for (const [route, text] of [
-      ['./', 'One real world does not require one universal software model'],
-      ['story/', 'The vessel that knew too much'],
-      ['glossary/', 'Terms, and what they mean in each context'],
-      ['contexts/', 'Bounded contexts'],
-      ['event-storming/', 'Event Storming: Port Vellmar, 09:14'],
-      ['cheat-sheet/', 'Eight takeaways'],
-      ['faq/', 'Questions Product Owners ask'],
+      ['./', 'Different product questions need different tools'],
+      ['ddd/', 'One real world does not require one universal software model'],
+      ['ddd/story/', 'The vessel that knew too much'],
+      ['ddd/glossary/', 'Terms, and what they mean in each context'],
+      ['ddd/contexts/', 'Bounded contexts'],
+      ['event-storming/', 'Put the business story on a wall of stickies'],
+      ['event-storming/story/', 'Put the story on the wall'],
+      ['event-storming/board/', 'Event Storming: Port Vellmar, 09:14'],
+      ['ddd/cheat-sheet/', 'Eight takeaways'],
+      ['ddd/faq/', 'Questions Product Owners ask'],
     ] as const) {
       await page.goto(route);
       await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
@@ -50,23 +62,36 @@ test.describe('without JavaScript', () => {
     }
 
     // Story: linear article with all acts readable and static SSR + noscript fallback present.
-    await page.goto('story/');
+    await page.goto('ddd/story/');
     await expect(page.locator('.act')).toHaveCount(8);
     await expect(page.getByRole('region', { name: 'The universal Vessel card' })).toBeVisible();
     await expect(page.locator('[data-island="god-vessel"] noscript')).toBeAttached();
 
-    // Event Storming: full board visible statically at step 8.
-    await page.goto('event-storming/');
-    await expect(page.locator('[data-board]')).toHaveAttribute('data-board-step', '8');
+    // Event Storming story: all 7 acts and static board at step 7 visible without JS.
+    await page.goto('event-storming/story/');
+    await expect(page.locator('.act')).toHaveCount(7);
+    await expect(page.locator('[data-board]')).toHaveAttribute('data-board-step', '7');
+
+    // Event Storming: full board visible statically at step 7.
+    await page.goto('event-storming/board/');
+    await expect(page.locator('[data-board]')).toHaveAttribute('data-board-step', '7');
     await expect(page.locator('[data-board] .item.kind-command').first()).toBeVisible();
 
     // Deck: slides render as one readable document instead of staying hidden.
-    await page.goto('deck/');
+    await page.goto('ddd/deck/');
     await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
     const visibleSlides = await page
       .locator('[data-slide]')
       .evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').length);
     expect(visibleSlides).toBeGreaterThan(30);
     await expect(page.locator('body')).toContainText('One real world does not require one universal software model');
+    // Event Storming deck: slides render as one readable document without JavaScript.
+    await page.goto('event-storming/deck/');
+    await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
+    const visibleEsSlides = await page
+      .locator('[data-slide]')
+      .evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').length);
+    expect(visibleEsSlides).toBeGreaterThanOrEqual(20);
+    await expect(page.locator('body')).toContainText('Event Storming for Product Owners');
   });
 });

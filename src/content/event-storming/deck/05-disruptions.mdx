@@ -1,0 +1,47 @@
+---
+order: 5
+section: disruptions
+title: External systems and disruptions
+minutes: 9
+variant: '60'
+---
+import StickyNote from '@/components/stickies/StickyNote.astro';
+
+<Slide id="es-externals" title="What comes from outside?" story="es-act-4-externals">
+  <Columns count={2}>
+    <div>
+      <p>Pink <strong>external systems</strong> sit below the timeline wherever outside feeds or hardware enter:</p>
+      <ul>
+        <li>Coastal sensor <Id ref="cs-03" /></li>
+        <li>External vessel registry source</li>
+        <li>Camera <Id ref="cam-e2" /> and radio endpoint</li>
+      </ul>
+    </div>
+    <div>
+      <Big size="md">External systems fail, lag, and speak their own language.</Big>
+      <p>Every external boundary is a place to ask: what if the feed stops or arrives late?</p>
+    </div>
+  </Columns>
+  <Notes>
+    - External systems are anything your team does not control.
+    - Marking them prevents the team from assuming instant, clean, always-available data.
+    - **Transition:** "Let's break the happy path on purpose."
+  </Notes>
+</Slide>
+
+<Slide id="es-ask-disruptions" layout="question" density="compact" title="Now break the happy path" story="es-act-4-disruptions">
+  <Ask minutes={2}>What could go wrong during those 36 minutes in Port Vellmar?</Ask>
+  <Reveal>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.8rem;">
+      <StickyNote kind="event" label="TrackLost" sub="Sensor goes silent mid-crossing" size="sm" />
+      <StickyNote kind="event" label="DeviceFaultDetected" sub="Camera CAM-E2 fails on request" size="sm" />
+      <StickyNote kind="event" label="AreaRestrictionExpired" sub="RA-07 expires while vessel is inside" size="sm" />
+      <StickyNote kind="event" label="CommunicationEndpointUnavailable" sub="Radio channel drops during hail" size="sm" />
+    </div>
+  </Reveal>
+  <Notes>
+    - Ask the room for failure modes before revealing the 4 disruption stickies.
+    - Point out how fast edge cases surface when you walk an existing timeline with "what if this fails?"
+    - **Transition:** "And when those edge cases spark an argument, what do we do?"
+  </Notes>
+</Slide>

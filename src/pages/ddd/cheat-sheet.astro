@@ -1,0 +1,210 @@
+---
+/**
+ * `/cheat-sheet` (plan step 14): one A4 page to keep: the eight takeaways, the key distinctions and the PO
+ * checklist. `pnpm cheatsheet:pdf` prints it.
+ */
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import { list } from '@/lib/content/data';
+import { routeUrl } from '@/lib/content/links';
+
+const takeaways = await list('takeaways');
+const distinctions = await list('distinctions');
+const checklist = await list('checklist');
+const vocabulary = (await list('vocabulary')).slice(0, 8);
+---
+
+<ReferenceLayout
+  title="Cheat sheet"
+  description="One page: eight takeaways, key distinctions and the PO checklist."
+  approach="ddd"
+  current="/ddd/cheat-sheet"
+>
+  <div class="sheet">
+    <header class="sheet-head">
+      <h1>DDD for Product Owners: the one-page version</h1>
+      <p>
+        HarborWatch case study · <em>One real world does not require one universal software model.</em>
+      </p>
+      <button type="button" class="print" onclick="window.print()">
+        Print this page
+      </button>
+    </header>
+
+    <section class="block takeaways" aria-labelledby="cs-takeaways">
+      <h2 id="cs-takeaways">Eight takeaways</h2>
+      <ol>
+        {takeaways.map((t) => (
+          <li>
+            <strong>{t.data.title}</strong> {t.data.action}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="cs-distinctions">
+      <h2 id="cs-distinctions">Key distinctions</h2>
+      <ul class="distinctions">
+        {distinctions.map((d) => (
+          <li>
+            {d.data.subject} <em>{d.data.relation}</em> {d.data.object}.
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="cs-checklist">
+      <h2 id="cs-checklist">Checklist for every requirement</h2>
+      <ol class="checklist">
+        {checklist.map((c) => (
+          <li>
+            <strong>{c.data.short}:</strong> {c.data.text}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="cs-words">
+      <h2 id="cs-words">DDD in plain words</h2>
+      <dl class="words">
+        {vocabulary.map((v) => (
+          <div>
+            <dt>{v.data.term}</dt>
+            <dd>{v.data.plain}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <footer class="sheet-foot">
+      More: story, glossary, contexts and the Event Storming workshop at{' '}
+      {Astro.site ? new URL(routeUrl('/'), Astro.site).href : routeUrl('/')}
+    </footer>
+  </div>
+</ReferenceLayout>
+
+<style>
+  .sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.6rem;
+    max-width: 62rem;
+    margin: 0 auto;
+  }
+  .sheet-head,
+  .sheet-foot,
+  .takeaways {
+    grid-column: 1 / -1;
+  }
+  .sheet-head h1 {
+    margin: 0.5rem 0 0.2rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+  }
+  .sheet-head p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .print {
+    margin-top: 0.6rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    border: var(--border-w) solid var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .block {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .block h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--color-accent);
+  }
+  .takeaways ol {
+    columns: 2;
+    column-gap: 1.6rem;
+    margin: 0;
+    padding-left: 1.3rem;
+  }
+  .takeaways li {
+    break-inside: avoid;
+    margin-bottom: 0.35rem;
+  }
+  ul,
+  ol {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  li {
+    margin-bottom: 0.2rem;
+  }
+  .words {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+  }
+  .words div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0.5rem;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+  }
+  .sheet-foot {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+  @media (max-width: 44rem) {
+    .sheet {
+      grid-template-columns: 1fr;
+    }
+    .takeaways ol {
+      columns: 1;
+    }
+  }
+  @media print {
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+    :global(.site-header),
+    :global(.sub-nav),
+    :global(.site-footer),
+    :global(.skip-link),
+    .print {
+      display: none !important;
+    }
+    :global(.ref-main) {
+      padding: 0 !important;
+      max-width: none !important;
+    }
+    .sheet {
+      font-size: 8.6pt;
+      line-height: 1.32;
+      gap: 3mm 5mm;
+      max-width: none;
+    }
+    .block {
+      padding: 2.5mm 3.5mm;
+      break-inside: avoid;
+    }
+    .sheet-head h1 {
+      font-size: 15pt;
+      margin-top: 0;
+    }
+    .block h2 {
+      font-size: 10pt;
+    }
+  }
+</style>

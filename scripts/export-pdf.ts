@@ -2,8 +2,8 @@
  * PDF export (plan step 12): `pnpm deck:pdf` and `pnpm cheatsheet:pdf`.
  * Serves the built site with `astro preview`, prints the page with Playwright and writes to exports/.
  *
- *   node scripts/export-pdf.ts deck [--notes] [--variant=90]
- *   node scripts/export-pdf.ts cheat-sheet
+ *   node scripts/export-pdf.ts deck [--approach=ddd] [--notes] [--variant=90]
+ *   node scripts/export-pdf.ts cheat-sheet [--approach=ddd]
  *
  * Run `pnpm build` first.
  */
@@ -14,8 +14,18 @@ import { chromium } from '@playwright/test';
 const target = process.argv[2] ?? 'deck';
 const notes = process.argv.includes('--notes');
 const variant = process.argv.find((a) => a.startsWith('--variant='))?.split('=')[1] === '90' ? '90' : '60';
+const approach = process.argv.find((a) => a.startsWith('--approach='))?.split('=')[1] ?? 'ddd';
+
+const deckTargets: Record<string, { route: string; prefix: string }> = {
+  ddd: { route: '/ddd/deck/', prefix: 'ddd-deck' },
+  'event-storming': { route: '/event-storming/deck/', prefix: 'event-storming-deck' },
+};
+
+const cheatSheetTargets: Record<string, { route: string; file: string }> = {
+  ddd: { route: '/ddd/cheat-sheet/', file: 'exports/ddd-cheat-sheet.pdf' },
+};
 const port = 4329;
-const base = (process.env['BASE'] ?? '/harborwatch-ddd-workshop').replace(/\/$/, '');
+const base = (process.env['BASE'] ?? '/harborwatch').replace(/\/$/, '');
 const origin = `http://localhost:${port}${base}`;
 
 async function waitForServer(url: string, tries = 60): Promise<void> {
@@ -42,13 +52,19 @@ try {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   if (target === 'deck') {
+    const deckTarget = deckTargets[approach];
+    if (!deckTarget) {
+      throw new Error(
+        `Unknown approach "${approach}" for deck export. Expected one of: ${Object.keys(deckTargets).join(', ')}.`,
+      );
+    }
     const query = new URLSearchParams({ print: '1' });
     if (notes) query.set('notes', '1');
     if (variant === '90') query.set('variant', '90');
-    await page.goto(`${origin}/deck/?${query}`, { waitUntil: 'networkidle' });
+    await page.goto(`${origin}${deckTarget.route}?${query}`, { waitUntil: 'networkidle' });
     await page.waitForSelector('[data-deck][data-ready]');
     await page.emulateMedia({ media: 'print' });
-    const file = `exports/deck${variant === '90' ? '-90' : ''}${notes ? '-notes' : ''}.pdf`;
+    const file = `exports/${deckTarget.prefix}${variant === '90' ? '-90' : ''}${notes ? '-notes' : ''}.pdf`;
     await page.pdf(
       notes
         ? { path: file, width: '1600px', printBackground: true }
@@ -56,10 +72,16 @@ try {
     );
     console.log(`Wrote ${file}`);
   } else if (target === 'cheat-sheet') {
-    await page.goto(`${origin}/cheat-sheet/`, { waitUntil: 'networkidle' });
+    const sheetTarget = cheatSheetTargets[approach];
+    if (!sheetTarget) {
+      throw new Error(
+        `Unknown approach "${approach}" for cheat-sheet export. Expected one of: ${Object.keys(cheatSheetTargets).join(', ')}.`,
+      );
+    }
+    await page.goto(`${origin}${sheetTarget.route}`, { waitUntil: 'networkidle' });
     await page.emulateMedia({ media: 'print' });
-    await page.pdf({ path: 'exports/cheat-sheet.pdf', format: 'A4', printBackground: true, preferCSSPageSize: true });
-    console.log('Wrote exports/cheat-sheet.pdf');
+    await page.pdf({ path: sheetTarget.file, format: 'A4', printBackground: true, preferCSSPageSize: true });
+    console.log(`Wrote ${sheetTarget.file}`);
   } else {
     throw new Error(`Unknown target "${target}". Use deck or cheat-sheet.`);
   }

@@ -43,7 +43,14 @@ function pageJs(relHtml: string) {
 }
 
 test('routes without Svelte islands stay tiny and ship no island runtime', () => {
-  const staticPages = ['index.html', 'cheat-sheet/index.html', 'faq/index.html', '404.html'];
+  const staticPages = [
+    'index.html',
+    'ddd/index.html',
+    'ddd/cheat-sheet/index.html',
+    'ddd/faq/index.html',
+    'event-storming/index.html',
+    '404.html',
+  ];
   for (const rel of staticPages) {
     const { files, total } = pageJs(rel);
     expect(
@@ -53,7 +60,13 @@ test('routes without Svelte islands stay tiny and ship no island runtime', () =>
     expect(total, `${rel} total JS (${(total / KB).toFixed(1)} KiB gz)`).toBeLessThanOrEqual(5 * KB);
   }
 
-  for (const rel of ['event-storming/index.html', 'deck/presenter/index.html']) {
+  for (const rel of [
+    'event-storming/board/index.html',
+    'event-storming/story/index.html',
+    'event-storming/deck/index.html',
+    'event-storming/deck/presenter/index.html',
+    'ddd/deck/presenter/index.html',
+  ]) {
     const { files, total } = pageJs(rel);
     expect(
       [...files].some((f) => /^client\./.test(f)),
@@ -65,10 +78,10 @@ test('routes without Svelte islands stay tiny and ship no island runtime', () =>
 
 test('routes with islands stay within their gzipped JS budgets', () => {
   const budgets: [string, number][] = [
-    ['glossary/index.html', 40 * KB],
-    ['contexts/index.html', 45 * KB],
-    ['story/index.html', 50 * KB],
-    ['deck/index.html', 60 * KB],
+    ['ddd/glossary/index.html', 40 * KB],
+    ['ddd/contexts/index.html', 45 * KB],
+    ['ddd/story/index.html', 50 * KB],
+    ['ddd/deck/index.html', 60 * KB],
   ];
   for (const [rel, max] of budgets) {
     const { total } = pageJs(rel);

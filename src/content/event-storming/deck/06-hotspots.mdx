@@ -1,0 +1,37 @@
+---
+order: 6
+section: hotspots
+title: Hot spots and PO decisions
+minutes: 8
+variant: '60'
+---
+import StickyNote from '@/components/stickies/StickyNote.astro';
+
+<Slide id="es-pink-stickies" title="Park disagreements on hot-pink stickies" story="es-act-5-hotspots">
+  <Big size="md">Do not debate for 20 minutes. Write the question on a hot spot and keep moving.</Big>
+  <ul>
+    <li>Hot spots capture ambiguity, conflicting rules, or missing owners right where they occur on the timeline.</li>
+    <li>For Product Owners, the hot-spot list is the highest-value output of the workshop.</li>
+    <li>Every hot spot found on a wall is one fewer surprise during development or release.</li>
+  </ul>
+  <Notes>
+    - Explain the facilitator's golden rule: when two people repeat themselves, hand them a hot-pink sticky and park the question.
+    - Emphasize that hot spots are not failures; they are the exact reason you ran the workshop.
+    - **Transition:** "Let's look at four real hot spots from Port Vellmar."
+  </Notes>
+</Slide>
+
+<Slide id="es-ask-prioritize" layout="question" density="compact" title="Which decision do you make first?" story="es-act-5-decisions">
+  <Ask minutes={2}>As Product Owner, which of these four hot spots needs an answer before sprint 1?</Ask>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.8rem;">
+    <StickyNote kind="hotspot" label="#2 Approaching or entering?" sub="When does a warning actually fire?" size="sm" />
+    <StickyNote kind="hotspot" label="#3 Unidentified track?" sub="Can a warning fire without a vessel name?" size="sm" />
+    <StickyNote kind="hotspot" label="#7 Warning vs. incident resolved?" sub="Does leaving the area close the incident?" size="sm" />
+    <StickyNote kind="hotspot" label="#18 Area expires mid-crossing?" sub="Keep warning active or auto-resolve?" size="sm" />
+  </div>
+  <Notes>
+    - Take a quick show of hands on which hot spot feels riskiest.
+    - Notice there is no single "correct" ranking: the value is making the choice explicit and naming an owner for each hot spot.
+    - **Transition:** "Once the wall and hot spots are ready, what happens next?"
+  </Notes>
+</Slide>

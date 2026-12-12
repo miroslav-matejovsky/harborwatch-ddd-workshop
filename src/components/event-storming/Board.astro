@@ -8,6 +8,13 @@ import StickyNote, { type StickyKind } from '@/components/stickies/StickyNote.as
 import { index, list } from '@/lib/content/data';
 import { hotspotUrl } from '@/lib/content/links';
 
+interface Props {
+  /** Compact mode for story sidebars: hides tool controls and scales neatly inside the sticky scene. */
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
 const items = await list('board');
 const [events, commands, roles, policies, hotspots, contexts] = await Promise.all([
   index('events'),
@@ -66,16 +73,22 @@ const stickies = items.map((item) => {
 });
 ---
 
-<div class="board-wrap" data-board-wrap>
-  <div class="board-tools">
-    <button type="button" data-board-fit aria-pressed="false">
-      Fit the board to the screen
-    </button>
-    <label class="switch">
-      <input type="checkbox" data-disruption-toggle />
-      Show the disruptions (camera fault, lost track, area expiry…)
-    </label>
-  </div>
+<div class:list={['board-wrap', compact && 'is-compact']} data-board-wrap>
+  {!compact && (
+    <div class="board-tools">
+      <button type="button" data-board-fit aria-pressed="false">
+        Fit the board to the screen
+      </button>
+      <label class="switch">
+        <input type="checkbox" data-disruption-toggle />
+        Show the disruptions (camera fault, lost track, area expiry…)
+      </label>
+      <label class="switch">
+        <input type="checkbox" data-ddd-lens-toggle />
+        Show DDD lens (aggregates and candidate boundaries)
+      </label>
+    </div>
+  )}
   {/* A scrollable region must be focusable so keyboard users can scroll it (axe: scrollable-region-focusable). */}
   {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
   <div
@@ -86,13 +99,15 @@ const stickies = items.map((item) => {
     data-board-scroll
   >
     {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
-    <div class="board" data-board data-board-step="8" style={`--cols: ${COLS}; --rows: ${ROWS};`}>
+    <div class="board" data-board data-board-step="7" style={`--cols: ${COLS}; --rows: ${ROWS};`}>
       <div class="lanes" aria-hidden="true">
         <span style="--row: 0">Actors · read models</span>
         <span style="--row: 1">Commands</span>
         <span style="--row: 2">Events</span>
         <span style="--row: 3">Policies</span>
-        <span style="--row: 4">Aggregates</span>
+        <span style="--row: 4" class="ddd-lane">
+          Aggregates (DDD)
+        </span>
         <span style="--row: 5">External systems</span>
         <span style="--row: 6">Hot spots</span>
         <span style="--row: 8" class="disruption-lane">
@@ -102,9 +117,10 @@ const stickies = items.map((item) => {
       <ol class="stickies">
         {stickies.map((s) => (
           <li
-            class:list={['item', `kind-${s.kind}`, s.disruption && 'is-disruption']}
+            class:list={['item', `kind-${s.kind}`, s.disruption && 'is-disruption', s.lens === 'ddd' && 'is-ddd-lens']}
             data-appear={s.step}
             data-kind={s.kind}
+            data-lens={s.lens}
             style={`--col: ${s.col}; --row: ${s.row}; --span: ${s.span}; --rows: ${s.rows}; --scol: ${s.scatter.col}; --srow: ${s.scatter.row};`}
           >
             {s.kind === 'boundary' ? (
@@ -130,6 +146,9 @@ const stickies = items.map((item) => {
     --cell-w: 168px;
     --cell-h: 112px;
     --gap: 10px;
+  }
+  .board-wrap.is-compact .board-scroll {
+    max-height: calc(100vh - 10rem);
   }
   .board-tools {
     display: flex;
@@ -255,6 +274,18 @@ const stickies = items.map((item) => {
   }
   .board:not([data-disruption]) .is-disruption {
     display: none;
+  }
+  .board:not([data-ddd-lens]) .is-ddd-lens {
+    display: none;
+  }
+  .board:not([data-ddd-lens]) .ddd-lane {
+    display: none;
+  }
+  .board:not([data-ddd-lens]) .kind-event :global(.sub) {
+    display: none;
+  }
+  .board:not([data-ddd-lens]) .kind-event :global(.is-event) {
+    border-left-color: transparent;
   }
   .item.is-new :global(.sticky-note) {
     outline: 3px solid var(--color-ink);

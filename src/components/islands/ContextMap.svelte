@@ -207,13 +207,13 @@
     return contextMap.get(id)?.family ?? 'generic';
   }
 
-  function relationAriaLabel(rel: MapRelation): string {
+  function relationAriaLabel(rel: MapRelation, pillText: string): string {
     const up = nameOf(rel.upstream);
     const down = rel.downstream.map(nameOf).join(', ');
     const decoded = decodePatterns(rel.patterns, patterns)
       .map((p) => p.name)
       .join(', ');
-    return `${up} supplies ${down} with ${rel.flows}. Patterns: ${decoded}. Press Enter for details.`;
+    return `${up} supplies ${down} with ${rel.flows}. ${pillText}: ${decoded}. Press Enter for details.`;
   }
 
   function contextAriaLabel(c: MapContext): string {
@@ -416,7 +416,7 @@
               class:is-selected={isSelected}
               role="button"
               tabindex="0"
-              aria-label={relationAriaLabel(rel)}
+              aria-label={relationAriaLabel(rel, label)}
               aria-pressed={isSelected}
               onmouseenter={() => setHover({ kind: 'relation', id: rel.id })}
               onmouseleave={() => leaveHover('relation', rel.id)}
@@ -440,18 +440,6 @@
                 <circle cx={route.junction[0]} cy={route.junction[1]} r="4.5" class="junction-dot" />
               {/if}
 
-              <!-- U / D micro-badges -->
-              <g class="ud-badge" aria-hidden="true">
-                <circle cx={route.uMarker[0]} cy={route.uMarker[1]} r="8" />
-                <text x={route.uMarker[0]} y={route.uMarker[1] + 3.5} text-anchor="middle">U</text>
-              </g>
-              {#each route.branches as branch (branch.downstreamId)}
-                <g class="ud-badge" aria-hidden="true">
-                  <circle cx={branch.dMarker[0]} cy={branch.dMarker[1]} r="8" />
-                  <text x={branch.dMarker[0]} y={branch.dMarker[1] + 3.5} text-anchor="middle">D</text>
-                </g>
-              {/each}
-
               <!-- Label pill -->
               <g class="pill" transform="translate({route.pill[0]} {route.pill[1]})">
                 <rect x={-pw / 2} y={-PILL_H / 2} width={pw} height={PILL_H} rx={PILL_H / 2} />
@@ -459,6 +447,20 @@
                   {label}
                 </text>
               </g>
+            </g>
+
+            <!-- U / D micro-badges sit outside the button so visible button text matches the pill label -->
+            <g class="ud-badges" class:is-dim={!highlighted} class:is-hi={emphasized} aria-hidden="true">
+              <g class="ud-badge">
+                <circle cx={route.uMarker[0]} cy={route.uMarker[1]} r="8" />
+                <text x={route.uMarker[0]} y={route.uMarker[1] + 3.5} text-anchor="middle">U</text>
+              </g>
+              {#each route.branches as branch (branch.downstreamId)}
+                <g class="ud-badge">
+                  <circle cx={branch.dMarker[0]} cy={branch.dMarker[1]} r="8" />
+                  <text x={branch.dMarker[0]} y={branch.dMarker[1] + 3.5} text-anchor="middle">D</text>
+                </g>
+              {/each}
             </g>
           {/each}
         </g>
@@ -509,26 +511,32 @@
                 {#if n.lines.length === 1}
                   <text x={n.x + 48} y={n.y + n.h / 2 + 6} class="node-name">{n.lines[0]}</text>
                 {:else}
-                  <text x={n.x + 48} y={n.y + 32} class="node-name">{n.lines[0]}</text>
-                  <text x={n.x + 48} y={n.y + 53} class="node-name">{n.lines[1]}</text>
-                {/if}
-
-                {#if c.classification === 'core'}
-                  <g class="core-tag" transform="translate({n.x + n.w - 52} {n.y - 10})" aria-hidden="true">
-                    <rect width="46" height="19" rx="9.5" />
-                    <text x="23" y="13" text-anchor="middle">CORE</text>
-                  </g>
-                {/if}
-
-                {#if role === 'upstream' || role === 'downstream' || role === 'ripple'}
-                  <g class="role-tag is-{role}" transform="translate({n.x + 10} {n.y - 11})" aria-hidden="true">
-                    <rect width={role === 'ripple' ? 76 : 72} height="19" rx="9.5" />
-                    <text x={role === 'ripple' ? 38 : 36} y="13" text-anchor="middle">
-                      {role === 'upstream' ? 'Upstream' : role === 'downstream' ? 'Downstream' : '2nd-hop'}
-                    </text>
-                  </g>
+                  <text x={n.x + 48} y={n.y + 32} class="node-name">
+                    <tspan x={n.x + 48} y={n.y + 32}>{n.lines[0]}</tspan>
+                    <tspan x={n.x + 48} y={n.y + 53}>{n.lines[1]}</tspan>
+                  </text>
                 {/if}
               </g>
+
+              {#if c.classification === 'core' || role === 'upstream' || role === 'downstream' || role === 'ripple'}
+                <g class="node-tags role-{role}" data-family={c.family} aria-hidden="true">
+                  {#if c.classification === 'core'}
+                    <g class="core-tag" transform="translate({n.x + n.w - 52} {n.y - 10})">
+                      <rect width="46" height="19" rx="9.5" />
+                      <text x="23" y="13" text-anchor="middle">CORE</text>
+                    </g>
+                  {/if}
+
+                  {#if role === 'upstream' || role === 'downstream' || role === 'ripple'}
+                    <g class="role-tag is-{role}" transform="translate({n.x + 10} {n.y - 11})">
+                      <rect width={role === 'ripple' ? 76 : 72} height="19" rx="9.5" />
+                      <text x={role === 'ripple' ? 38 : 36} y="13" text-anchor="middle">
+                        {role === 'upstream' ? 'Upstream' : role === 'downstream' ? 'Downstream' : '2nd-hop'}
+                      </text>
+                    </g>
+                  {/if}
+                </g>
+              {/if}
             {/if}
           {/each}
         </g>
@@ -979,6 +987,13 @@
   }
 
   /* U / D badges */
+  .ud-badges {
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-soft);
+  }
+  .ud-badges.is-dim {
+    opacity: 0.16;
+  }
   .ud-badge circle {
     fill: var(--color-surface);
     stroke: var(--color-accent);
@@ -989,10 +1004,10 @@
     font-weight: 800;
     fill: var(--color-accent-strong);
   }
-  .edge.is-hi .ud-badge circle {
+  .ud-badges.is-hi .ud-badge circle {
     fill: var(--color-accent);
   }
-  .edge.is-hi .ud-badge text {
+  .ud-badges.is-hi .ud-badge text {
     fill: var(--color-paper);
   }
 
@@ -1039,8 +1054,13 @@
     color: var(--fam-ink);
     transition: opacity var(--duration-fast) var(--ease-soft);
   }
-  .node.role-dim {
+  .node.role-dim,
+  .node-tags.role-dim {
     opacity: 0.24;
+  }
+  .node-tags {
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-soft);
   }
   .node-box {
     fill: var(--fam-surface);

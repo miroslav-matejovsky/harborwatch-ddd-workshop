@@ -4,19 +4,27 @@
  */
 import { Font } from 'astro:assets';
 import '@/styles/global.css';
+import { getApproach, type ApproachId } from '@/lib/approaches';
 import { routeUrl } from '@/lib/content/links';
 
 interface Props {
   title: string;
   description: string;
+  approach?: ApproachId | undefined;
   /** Hide the footer (deck, presenter). */
   bare?: boolean;
   bodyClass?: string;
   mainId?: string;
 }
 
-const { title, description, bare = false, bodyClass, mainId = 'main' } = Astro.props;
-const fullTitle = title === 'HarborWatch' ? 'HarborWatch: One World, Many Models' : `${title} · HarborWatch`;
+const { title, description, approach, bare = false, bodyClass, mainId = 'main' } = Astro.props;
+const approachName = approach ? getApproach(approach).shortName : undefined;
+const fullTitle =
+  title === 'HarborWatch'
+    ? 'HarborWatch: Product Discovery & Modeling'
+    : approachName
+      ? `${title} | ${approachName} | HarborWatch`
+      : `${title} | HarborWatch`;
 ---
 
 <!doctype html>
@@ -51,15 +59,21 @@ const fullTitle = title === 'HarborWatch' ? 'HarborWatch: One World, Many Models
       <footer class="site-footer">
         <p>
           <strong>Fictional case study.</strong> HarborWatch, Port Vellmar, <em>Northern Star</em> and every identifier
-          on this site are invented for teaching Domain-Driven Design. Any resemblance to real ports, vessels, vendors
-          or registries is coincidental.
+          on this site are invented for teaching product discovery and modeling approaches. Any resemblance to real
+          ports, vessels, vendors or registries is coincidental.
         </p>
         <p class="hint">
           Press <kbd>?</kbd> for keyboard shortcuts · <kbd>T</kbd> toggles the high-contrast projector theme.
         </p>
         <p>
-          <a href={routeUrl('/faq')}>Questions Product Owners ask</a> ·
-          <a href={routeUrl('/cheat-sheet')}>Cheat sheet</a>
+          {approach === 'ddd' ? (
+            <>
+              <a href={routeUrl('/ddd/faq')}>Questions Product Owners ask</a> ·{' '}
+              <a href={routeUrl('/ddd/cheat-sheet')}>Cheat sheet</a>
+            </>
+          ) : (
+            <a href={routeUrl('/')}>Portal overview</a>
+          )}
         </p>
       </footer>
     )}

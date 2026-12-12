@@ -1,0 +1,78 @@
+---
+/**
+ * Reusable presenter-led slide deck page shell. Renders one 1600x900 stage with scoped BroadcastChannel
+ * sync (`data-deck-id`), controls, keyboard shortcuts, and PDF print support.
+ *
+ * Callers render their MDX `<Content />` sections in the default slot (rather than passing `Content` as a prop)
+ * so Astro propagates stylesheets from components imported by those MDX files into `<head>`.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import KeyboardHelp from '@/components/ui/KeyboardHelp.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { ApproachId } from '@/lib/approaches';
+import { routeUrl, type Route } from '@/lib/content/links';
+import '@/styles/deck.css';
+
+interface Props {
+  deckId: ApproachId;
+  title: string;
+  description: string;
+  heading: string;
+  presenterRoute: Route;
+  homeRoute: Route;
+  homeLabel?: string;
+}
+
+const { deckId, title, description, heading, presenterRoute, homeRoute, homeLabel = 'Home' } = Astro.props;
+
+const shortcuts = [
+  { keys: ['→', 'Space', 'PageDown'], action: 'Next step or slide' },
+  { keys: ['←', 'Shift+Space', 'PageUp'], action: 'Previous step or slide' },
+  { keys: ['Shift+→', 'Shift+←'], action: 'Skip to the next or previous slide' },
+  { keys: ['Home', 'End'], action: 'First or last slide' },
+  { keys: ['O'], action: 'Overview: jump to any slide, including backup slides' },
+  { keys: ['B', '.'], action: 'Blank the screen' },
+  { keys: ['P'], action: 'Open the presenter view (notes, timer, next slide)' },
+  { keys: ['Esc'], action: 'Leave the overview or the blank screen' },
+];
+---
+
+<BaseLayout title={title} description={description} approach={deckId} bare bodyClass="deck-body" mainId="deck-stage">
+  <div class="deck" data-deck data-deck-id={deckId} data-presenter-url={routeUrl(presenterRoute)}>
+    <h1 class="sr-only">{heading}</h1>
+    <main class="deck-stage" id="deck-stage" data-stage tabindex="-1">
+      <slot />
+    </main>
+    <nav class="deck-chrome" aria-label="Deck controls">
+      <button type="button" data-deck-prev>
+        <Icon name="arrow-left" /> <span class="sr-only">Previous</span>
+      </button>
+      <button type="button" data-deck-next>
+        <span class="sr-only">Next</span> <Icon name="arrow-right" />
+      </button>
+      <button type="button" data-deck-overview>
+        Overview
+      </button>
+      <button type="button" data-deck-presenter>
+        Presenter view
+      </button>
+      <button type="button" data-deck-help>
+        Keys
+      </button>
+      <a href={routeUrl(homeRoute)}>{homeLabel}</a>
+      <span class="deck-counter" data-deck-counter></span>
+    </nav>
+    <div class="deck-progress" data-deck-progress aria-hidden="true"></div>
+    <p class="sr-only" aria-live="polite" data-deck-live></p>
+  </div>
+  <KeyboardHelp title="Deck shortcuts" shortcuts={shortcuts} />
+</BaseLayout>
+
+<script>
+  import { initDeck } from '@/lib/deck/controller';
+
+  document.body.dataset['ownThemeKey'] = 'true';
+  document.body.dataset['ownHelpKey'] = 'true';
+  const root = document.querySelector<HTMLElement>('[data-deck]');
+  if (root) initDeck(root);
+</script>

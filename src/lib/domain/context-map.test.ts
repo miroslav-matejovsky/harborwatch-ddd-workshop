@@ -20,7 +20,7 @@ import {
   type MapRelation,
 } from './context-map';
 
-const dataDir = join(import.meta.dirname, '../../content/data');
+const dataDir = join(import.meta.dirname, '../../content/ddd/data');
 const relations = parse(readFileSync(join(dataDir, 'relations.yaml'), 'utf8')) as MapRelation[];
 const patterns = parse(readFileSync(join(dataDir, 'patterns.yaml'), 'utf8')) as MapPattern[];
 

@@ -1,77 +1,46 @@
 /**
- * The story page's step controller (plan steps 05 and 13). The active step is the one crossing the reading
- * line; its merged scene drives the sticky harbor scene, the event rail and the scene bus (islands).
- * Stepper mode (button or `?stepper=1`) lets a clicker or the arrow keys move one step at a time.
+ * Story step controllers:
+ * - `initStoryShell`: generic scroll/stepper/hash/progress/live-region orchestration for any story page.
+ * - `initDddStory`: DDD-specific adapter driving the sticky HarborMap, lens banner, and EventRail.
  */
 import { isInWidget, prefersReducedMotion } from '@/lib/a11y/motion';
 import { parseSceneAttr, setScene, type SceneState } from '@/lib/scene';
 import { activeFromTops, applyAction, indexOfStep, parseHash, sceneAt, stepKeyAction } from '@/lib/steps/engine';
 
-export function initStory(root: HTMLElement) {
+export interface StoryShellOptions {
+  onScene?: (scene: SceneState, step: HTMLElement, index: number) => void;
+  announce?: (step: HTMLElement, index: number, total: number, scene: SceneState) => string;
+}
+
+export function initStoryShell(root: HTMLElement, options: StoryShellOptions = {}) {
   const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
   if (steps.length === 0) return;
   const ids = steps.map((s) => s.id);
   const scenes = steps.map((s) => parseSceneAttr(s.dataset.scene));
-  const harbor = root.querySelector<SVGSVGElement>('[data-story-scene] svg.harbor');
-  const label = harbor?.querySelector<SVGTextElement>('[data-vessel-label]');
-  const labelBg = harbor?.querySelector<SVGRectElement>('.label-bg');
-  const lens = root.querySelector<HTMLElement>('[data-story-lens]');
-  const railItems = [...root.querySelectorAll<HTMLElement>('[data-event-rail] .item')];
   const live = root.querySelector<HTMLElement>('[data-story-live]');
   const progress = root.querySelector<HTMLElement>('[data-story-progress]');
   const stepperBtn = root.querySelector<HTMLButtonElement>('[data-stepper-toggle]');
-  const scenarioOrder = (root.dataset.scenarioOrder ?? '').split(' ').filter(Boolean);
-  const contextNames: Record<string, { name: string; family: string }> = JSON.parse(root.dataset.contexts ?? '{}');
 
   let active = -1;
   let stepper = new URLSearchParams(location.search).has('stepper');
-
-  function applyScene(scene: SceneState) {
-    setScene(scene);
-    if (harbor) {
-      if (scene['layers'] !== undefined) harbor.dataset.layers = scene['layers'];
-      if (scene['x']) harbor.style.setProperty('--vx', `${scene['x']}px`);
-      if (scene['y']) harbor.style.setProperty('--vy', `${scene['y']}px`);
-    }
-    if (label && scene['label']) {
-      label.textContent = scene['label'];
-      // Fit the label pill to its text.
-      const width = Math.max(140, scene['label'].length * 9.4 + 36);
-      labelBg?.setAttribute('width', String(width));
-      labelBg?.setAttribute('x', String(-width / 2));
-    }
-    if (lens) {
-      const ctx = scene['context'] ? contextNames[scene['context']] : undefined;
-      lens.hidden = !ctx;
-      if (ctx) {
-        lens.dataset.family = ctx.family;
-        lens.querySelector('[data-lens-context]')!.textContent = ctx.name;
-        lens.querySelector('[data-lens-label]')!.textContent = scene['label'] ?? '';
-      }
-    }
-    const reached = scene['rail'] ? scenarioOrder.indexOf(scene['rail']) : -1;
-    for (const item of railItems) {
-      const at = scenarioOrder.indexOf(item.dataset.scenarioStep ?? '');
-      item.classList.toggle('is-future', at > reached);
-      item.classList.toggle('is-new', at === reached);
-    }
-    const list = root.querySelector<HTMLElement>('[data-event-rail] .rail-scroll');
-    if (list) list.scrollTop = list.scrollHeight;
-  }
 
   function activate(index: number, opts: { hash?: boolean } = {}) {
     if (index === active || index < 0) return;
     active = index;
     steps.forEach((s, i) => s.toggleAttribute('data-active', i === index));
     const scene = sceneAt(scenes, index) as SceneState;
-    applyScene(scene);
     const step = steps[index]!;
+    setScene(scene);
+    options.onScene?.(scene, step, index);
     root.toggleAttribute('data-wide-active', step.classList.contains('is-wide'));
     if (progress) progress.style.setProperty('--p', String((index + 1) / steps.length));
     if (live) {
-      const title = step.querySelector('.step-title')?.textContent ?? '';
-      const where = scene['label'] ? ` Northern Star is now: ${scene['label']}.` : '';
-      live.textContent = `Step ${index + 1} of ${steps.length}. ${title}${where}`;
+      if (options.announce) {
+        live.textContent = options.announce(step, index, steps.length, scene);
+      } else {
+        const title = step.querySelector('.step-title')?.textContent ?? '';
+        live.textContent = `Step ${index + 1} of ${steps.length}. ${title}`;
+      }
     }
     if (opts.hash !== false) history.replaceState(null, '', `${location.pathname}${location.search}#${step.id}`);
   }
@@ -108,8 +77,15 @@ export function initStory(root: HTMLElement) {
   }
 
   document.addEventListener('keydown', (e) => {
-    if (!stepper || e.defaultPrevented || isInWidget(e.target)) return;
+    if (e.defaultPrevented) return;
     if (document.querySelector('dialog[open]')) return;
+    if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable], [data-own-keys]')) return;
+      stepperBtn?.click();
+      return;
+    }
+    if (!stepper || isInWidget(e.target)) return;
     const action = stepKeyAction(e);
     if (!action) return;
     e.preventDefault();
@@ -134,3 +110,55 @@ export function initStory(root: HTMLElement) {
   }
   if (stepper) setStepper(true);
 }
+
+export function initDddStory(root: HTMLElement) {
+  const harbor = root.querySelector<SVGSVGElement>('[data-story-scene] svg.harbor');
+  const label = harbor?.querySelector<SVGTextElement>('[data-vessel-label]');
+  const labelBg = harbor?.querySelector<SVGRectElement>('.label-bg');
+  const lens = root.querySelector<HTMLElement>('[data-story-lens]');
+  const railItems = [...root.querySelectorAll<HTMLElement>('[data-event-rail] .item')];
+  const scenarioOrder = (root.dataset.scenarioOrder ?? '').split(' ').filter(Boolean);
+  const contextNames: Record<string, { name: string; family: string }> = JSON.parse(root.dataset.contexts ?? '{}');
+
+  initStoryShell(root, {
+    onScene(scene) {
+      if (harbor) {
+        if (scene['layers'] !== undefined) harbor.dataset.layers = scene['layers'];
+        if (scene['x']) harbor.style.setProperty('--vx', `${scene['x']}px`);
+        if (scene['y']) harbor.style.setProperty('--vy', `${scene['y']}px`);
+      }
+      if (label && scene['label']) {
+        label.textContent = scene['label'];
+        // Fit the label pill to its text.
+        const width = Math.max(140, scene['label'].length * 9.4 + 36);
+        labelBg?.setAttribute('width', String(width));
+        labelBg?.setAttribute('x', String(-width / 2));
+      }
+      if (lens) {
+        const ctx = scene['context'] ? contextNames[scene['context']] : undefined;
+        lens.hidden = !ctx;
+        if (ctx) {
+          lens.dataset.family = ctx.family;
+          lens.querySelector('[data-lens-context]')!.textContent = ctx.name;
+          lens.querySelector('[data-lens-label]')!.textContent = scene['label'] ?? '';
+        }
+      }
+      const reached = scene['rail'] ? scenarioOrder.indexOf(scene['rail']) : -1;
+      for (const item of railItems) {
+        const at = scenarioOrder.indexOf(item.dataset.scenarioStep ?? '');
+        item.classList.toggle('is-future', at > reached);
+        item.classList.toggle('is-new', at === reached);
+      }
+      const list = root.querySelector<HTMLElement>('[data-event-rail] .rail-scroll');
+      if (list) list.scrollTop = list.scrollHeight;
+    },
+    announce(step, index, total, scene) {
+      const title = step.querySelector('.step-title')?.textContent ?? '';
+      const where = scene['label'] ? ` Northern Star is now: ${scene['label']}.` : '';
+      return `Step ${index + 1} of ${total}. ${title}${where}`;
+    },
+  });
+}
+
+/** Backwards-compatible alias for `initDddStory`. */
+export const initStory = initDddStory;

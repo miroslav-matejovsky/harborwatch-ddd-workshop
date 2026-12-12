@@ -2,14 +2,19 @@ import type { Page } from '@playwright/test';
 
 export const routes = [
   './',
-  'story/',
-  'deck/',
-  'deck/presenter/',
-  'glossary/',
-  'contexts/',
+  'ddd/',
+  'ddd/story/',
+  'ddd/deck/',
+  'ddd/deck/presenter/',
+  'ddd/glossary/',
+  'ddd/contexts/',
+  'ddd/cheat-sheet/',
+  'ddd/faq/',
   'event-storming/',
-  'cheat-sheet/',
-  'faq/',
+  'event-storming/story/',
+  'event-storming/deck/',
+  'event-storming/deck/presenter/',
+  'event-storming/board/',
 ];
 
 /** Collects console errors and page errors; call `errors()` at the end of a test. */

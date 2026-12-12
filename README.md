@@ -1,90 +1,95 @@
-# HarborWatch: Domain-Driven Design for Product Owners
+# HarborWatch: Product Discovery & Modeling for Product Owners
 
-A static web app that teaches Domain-Driven Design to Product Owners through one fictional harbor-monitoring
-product, **HarborWatch**, and one scenario: at 09:14, _Northern Star_ enters a temporarily restricted area in Port
-Vellmar.
+A static workshop portal that teaches Product Owners two complementary approaches -- **Event Storming** and **Domain-Driven Design (DDD)** -- through one fictional harbor-monitoring product, **HarborWatch**, and one shared scenario: at 09:14, _Northern Star_ enters a temporarily restricted area in Port Vellmar.
 
-Every page draws on one content source in `src/content/`:
+Every page draws on one validated content source in `src/content/`:
 
-| Route             | What it is                                                                                               |
-| ----------------- | -------------------------------------------------------------------------------------------------------- |
-| `/story`          | Scrollytelling walk through the scenario (about 10 minutes). Press <kbd>S</kbd> for stepper mode.        |
-| `/deck`           | The 60-minute presenter-led deck. `?variant=90` gives the extended version, `?print=1` the print layout. |
-| `/deck/presenter` | Presenter view: current and next slide, notes, timer, pace and a parking lot. Synced with `/deck`.       |
-| `/glossary`       | Terms per context, the domain events and the DDD concepts in plain words. Filterable.                    |
-| `/contexts`       | The bounded contexts, the lens switcher, the candidate context map and the subdomains.                   |
-| `/event-storming` | The scenario as an Event Storming board that builds up step by step, plus the hot spots.                 |
-| `/cheat-sheet`    | One printable A4 page.                                                                                   |
-| `/faq`            | Questions Product Owners ask.                                                                            |
+| Route                            | What it is                                                                                               |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                              | Portal overview introducing the 09:14 scenario, both approaches, and how they compare and connect.       |
+| `/event-storming`                | Event Storming overview, sticky-note legend, outputs for POs, and 60-minute session agenda.              |
+| `/event-storming/story`          | Scrollytelling walk (~10 minutes) synced to the sticky board. Press <kbd>S</kbd> for stepper mode.       |
+| `/event-storming/deck`           | 60-minute presenter-led Event Storming deck (`?variant=90` adds extended slides, `?print=1` prints).     |
+| `/event-storming/deck/presenter` | Event Storming presenter view: notes, timer, pace, and parking lot, synced to `/event-storming/deck`.    |
+| `/event-storming/board`          | Interactive 6-step neutral board + disruptions + 19 hot spots + optional Step 7 DDD lens toggle.         |
+| `/ddd`                           | Domain-Driven Design overview, ways in, and 60-minute session agenda.                                    |
+| `/ddd/story`                     | Scrollytelling walk (~10 minutes) through one vessel across eleven contexts. Press <kbd>S</kbd> to step. |
+| `/ddd/deck`                      | 60-minute presenter-led DDD deck (`?variant=90` adds extended slides, `?print=1` prints).                |
+| `/ddd/deck/presenter`            | DDD presenter view: current and next slide, notes, timer, pace, and parking lot, synced to `/ddd/deck`.  |
+| `/ddd/glossary`                  | Terms per context, domain events, and DDD concepts in plain words. Filterable.                           |
+| `/ddd/contexts`                  | Bounded contexts, lens switcher, candidate context map, subdomains, and aggregates.                      |
+| `/ddd/cheat-sheet`               | One printable A4 page for DDD.                                                                           |
+| `/ddd/faq`                       | Questions Product Owners ask about DDD.                                                                  |
 
 HarborWatch, Port Vellmar, _Northern Star_ and every identifier in the app are invented for teaching.
 
 ## Getting started
 
-The toolchain is pinned in `mise.toml` (Node 26, pnpm 12).
+The toolchain and dev tasks are configured in `.mise/config.toml` (Node 26, pnpm 12).
 
 ```sh
 mise install
-pnpm install
-pnpm dev            # http://localhost:4321/harborwatch-ddd-workshop/
+mise run setup              # installs pnpm deps, Playwright Chromium, and runs mise run doctor
+mise run dev                # http://localhost:4321/harborwatch/
 ```
 
-The first time on a new machine, install the Playwright browser and its system libraries:
+On Linux, install Playwright Chromium system libraries once on a new machine:
 
 ```sh
-pnpm exec playwright install chromium
-sudo pnpm exec playwright install-deps chromium   # Linux only
+mise run setup --with-deps
 ```
+
+Run `mise run doctor` to verify the toolchain and Chromium shared libraries, and `mise run all` to run formatting checks and the full verification suite.
 
 ## Scripts
 
-| Command                       | Does                                                                                                                                                            |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                    | Dev server. The styleguide and the island playground are under `/dev/`; set `DEV_ROUTES=1` to include them in a build.                                          |
-| `pnpm build` / `pnpm preview` | Static build into `dist/`, and serve it locally.                                                                                                                |
-| `pnpm check`                  | `astro check` and `svelte-check`.                                                                                                                               |
-| `pnpm lint` / `pnpm format`   | ESLint, Prettier.                                                                                                                                               |
-| `pnpm test`                   | Unit tests (domain rules, deck and story engines, content integrity and content lint).                                                                          |
-| `pnpm test:e2e`               | Playwright: every route, axe in both themes, deck keys and presenter sync, story, hash links, offline. Needs a build. `ALL_BROWSERS=1` adds Firefox and WebKit. |
-| `pnpm verify`                 | All of the above in order. CI runs this.                                                                                                                        |
-| `pnpm deck:pdf`               | Deck PDF into `exports/` (one slide per page). `deck:pdf:notes` adds the speaker notes. Needs a build.                                                          |
-| `pnpm cheatsheet:pdf`         | Cheat-sheet PDF into `exports/`. Needs a build.                                                                                                                 |
+| Command                       | Does                                                                                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                    | Dev server. The styleguide and island playground are under `/dev/`; set `DEV_ROUTES=1` to include them in a build.                                               |
+| `pnpm build` / `pnpm preview` | Static build into `dist/`, and serve it locally.                                                                                                                 |
+| `pnpm check`                  | `astro check` and `svelte-check`.                                                                                                                                |
+| `pnpm lint` / `pnpm format`   | ESLint, Prettier.                                                                                                                                                |
+| `pnpm test`                   | Unit tests (domain rules, approaches, deck and story engines, content integrity, and content lint).                                                              |
+| `pnpm test:e2e`               | Playwright: every route, axe in both themes, deck keys and isolated presenter sync, stories, hash links, offline. Needs a build. `ALL_BROWSERS=1` adds browsers. |
+| `pnpm verify`                 | All of the above in order. CI runs this.                                                                                                                         |
+| `pnpm deck:pdf`               | DDD deck PDF into `exports/ddd-deck.pdf`. `pnpm deck:pdf:notes` adds speaker notes. Needs a build.                                                               |
+| `pnpm deck:es:pdf`            | Event Storming deck PDF into `exports/event-storming-deck.pdf`. `pnpm deck:es:pdf:notes` adds speaker notes. Needs a build.                                      |
+| `pnpm cheatsheet:pdf`         | DDD cheat-sheet PDF into `exports/ddd-cheat-sheet.pdf`. Needs a build.                                                                                           |
 
 ## Presenting
 
 1. `pnpm build && pnpm preview` on the presenting laptop. Everything is self-hosted, so it works without a network.
-   Always serve it over `http://localhost`: opening `dist/index.html` from disk breaks module scripts and the
-   presenter sync.
-2. Open `/deck` on the projector and press <kbd>P</kbd> to open the presenter view on your own screen.
+   Always serve it over `http://localhost`: opening `dist/index.html` from disk breaks module scripts and presenter sync.
+2. Open `/event-storming/deck` or `/ddd/deck` on the projector and press <kbd>P</kbd> to open its presenter view on your own screen. Each deck uses its own BroadcastChannel and local storage keys so both can be open at once without cross-talk.
 3. <kbd>T</kbd> switches to the high-contrast projector theme, <kbd>O</kbd> opens the overview (backup slides are at the
    end), <kbd>B</kbd> blanks the screen, <kbd>?</kbd> lists every shortcut. Clickers (PageUp/PageDown) work.
-4. Keep `exports/deck.pdf` on the laptop as the last-resort fallback.
+4. Keep `exports/ddd-deck.pdf` and `exports/event-storming-deck.pdf` on the laptop as last-resort fallbacks.
 
 ## Deploy
 
 `.github/workflows/github-pages.yml` builds and deploys the site to GitHub Pages on every push to `main` (or via
-manual dispatch). One-time setup: **Settings → Pages → Source: GitHub Actions**. The Pages URL and base path come from
-the repository settings; locally they default to `/harborwatch-ddd-workshop` (see `astro.config.ts`, overridable with
+manual dispatch). One-time setup: **Settings -> Pages -> Source: GitHub Actions**. The Pages URL and base path come from
+the repository settings; locally they default to `/harborwatch` (see `astro.config.ts`, overridable with
 `SITE` and `BASE`).
 
 ## Project layout
 
-```
-src/content/        One content source: data/*.yaml (contexts, glossary, events, cast, …), story/, deck/,
-                    concepts/, event-storming/ (MDX). Schemas in src/content.config.ts.
-src/components/     ui/, content/ (inline terms, ids, events), diagrams/, stickies/, harbor/, deck/, story/,
-                    event-storming/, islands/ (Svelte) and interactive/ (their Astro wrappers).
-src/lib/            domain/ (warning, incident and lifecycle-game rules), deck/, story/, steps/, content/ (data and
-                    link builders), a11y/.
-src/pages/          One file per route.
+```text
+src/content/
+  shared/data/        Shared HarborWatch scenario YAML (cast, roles, scenario, requirements, events, commands, policies).
+  ddd/                DDD YAML (data/), concepts/, story/, deck/ (MDX).
+  event-storming/     Event Storming YAML (data/), steps/, story/, deck/ (MDX).
+src/components/       ui/, content/, diagrams/, stickies/, harbor/, deck/, story/, event-storming/, islands/ (Svelte),
+                      and interactive/ (Astro wrappers).
+src/lib/              approaches.ts, domain/, deck/, story/, event-storming/, steps/, content/ (data & link builders), a11y/.
+src/pages/            Portal root (/), /event-storming/*, /ddd/*, and /404.
 tests/unit, tests/e2e
-dev/evaluation, dev/plan   The analysis and the implementation plan this app was built from.
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the conventions.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [src/content/README.md](src/content/README.md) for conventions.
 
 ## Known issues
 
 - `pnpm install` warns that `eslint-plugin-jsx-a11y` (pulled in by `eslint-plugin-astro`) doesn't list ESLint 10 as a
   peer. It works; the warning goes away when the plugin catches up.
-- `/deck` with JavaScript off shows every slide as one long document instead of a slideshow, by design.
+- `/ddd/deck` and `/event-storming/deck` with JavaScript off show every slide as one long document instead of a slideshow, by design.

@@ -1,0 +1,24 @@
+---
+order: 1
+act: I
+title: Facts first, no order yet
+---
+import { routeUrl } from '@/lib/content/links';
+
+<Step
+  id="es-act-1-events"
+  scene="boardStep: 1; disruption: off; dddLens: off"
+  title="Chaotic exploration"
+  linkLabel="Board step 1"
+  linkHref={`${routeUrl('/event-storming/board')}#board-step-1`}
+>
+Start without structure. Everyone in the room writes business facts on orange stickies and puts them on the wall at the same time. No waiting turns, no neat rows yet.
+
+Look at the board: <Ev id="NavigationWarningRaised" />, <Ev id="IncidentOpened" />, <Ev id="VisualObservationRecorded" />, <Ev id="TrackCreated" />. Scattered across the wall, they look messy, and that is the point. Getting every role's facts out of their heads comes before tidying up.
+</Step>
+
+<Step id="es-act-1-past-tense" title="Why every orange sticky is in the past tense">
+Orange stickies describe something that has already happened, never a vague wish or a UI click. "Check safety" is fuzzy. <Ev id="NavigationWarningRaised" /> is a concrete business fact that other people and rules can react to.
+
+Past tense also keeps the room in business language. Nobody needs to agree on screens or software structure yet; everyone only needs to agree on what actually occurs in Port Vellmar.
+</Step>

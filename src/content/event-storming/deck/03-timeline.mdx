@@ -1,0 +1,48 @@
+---
+order: 3
+section: timeline
+title: Ordering the timeline
+minutes: 8
+variant: '60'
+---
+<Slide id="es-order-timeline" title="Enforce the timeline from left to right" story="es-act-2-timeline">
+  <Columns count={2}>
+    <div>
+      <h3>What ordering reveals</h3>
+      <ul>
+        <li><strong>Duplicates:</strong> two teams used different words for the same fact.</li>
+        <li><strong>Missing steps:</strong> something jumped from sensor to warning without a track.</li>
+        <li><strong>Parallel work:</strong> visual observation and radio contact happen at the same time.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Facilitation move</h3>
+      <p>Walk the wall backwards from <Ev id="IncidentClosed" /> to <Ev id="RestrictedAreaPublished" />. Asking "what had to happen just before this?" catches skipped steps fast.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Walking backwards is a great facilitator trick when a group thinks they are done too early.
+    - Keep moving; if two people argue over order, stick a hot spot between them and move on.
+    - **Transition:** "Now look closely at two events near the end."
+  </Notes>
+</Slide>
+
+<Slide id="es-pivotal-gap" layout="compare" title="Pivotal events expose hidden gaps" story="es-act-2-pivotal">
+  <Columns count={2}>
+    <div>
+      <h3>09:31 · Navigation safety</h3>
+      <p><Ev id="NavigationWarningResolved" /></p>
+      <p><Id ref="northern-star" /> leaves <Id ref="ra-07" />. The safety warning is resolved immediately.</p>
+    </div>
+    <div>
+      <h3>09:50 · Operational follow-up</h3>
+      <p><Ev id="IncidentResolved" /> then <Ev id="IncidentClosed" /></p>
+      <p>The incident stays open for 19 more minutes while the coordinator finishes the report.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Highlight the word "resolved": on a timeline you can literally see the 19-minute gap between the two meanings.
+    - Without a timeline, teams routinely merge these two states and break operator workflows.
+    - **Transition:** "Now that we have events, let's ask what causes them."
+  </Notes>
+</Slide>

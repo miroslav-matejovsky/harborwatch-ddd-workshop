@@ -1,0 +1,165 @@
+---
+/**
+ * `/event-storming/story`: the ~10-minute Event Storming scrollytelling story on Port Vellmar 09:14.
+ * Driven by `initStoryShell` and synced to a sticky compact `<Board />` via `applyBoardState`.
+ */
+import { getCollection, render } from 'astro:content';
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import Board from '@/components/event-storming/Board.astro';
+import NeutralEventName from '@/components/event-storming/NeutralEventName.astro';
+import Icon from '@/components/ui/Icon.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { contentComponents } from '@/components/content';
+import { storyComponents } from '@/components/story';
+import { routeUrl } from '@/lib/content/links';
+import '@/styles/story.css';
+
+const entries = (await getCollection('eventStormingStory')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(entries.map(async (e) => ({ entry: e, Content: (await render(e)).Content })));
+const prologue = rendered.filter((r) => r.entry.data.act === 'prologue');
+const acts = rendered.filter((r) => r.entry.data.act !== 'prologue');
+const components = { ...contentComponents, Ev: NeutralEventName, ...storyComponents };
+
+const shortcuts = [
+  { keys: ['S'], action: 'Stepper mode on or off (for presenting)' },
+  { keys: ['→', 'Space', 'PageDown'], action: 'Stepper mode: next step' },
+  { keys: ['←', 'PageUp'], action: 'Stepper mode: previous step' },
+];
+---
+
+<ReferenceLayout
+  title="Story"
+  description="Follow a team through Port Vellmar 09:14 as an Event Storming wall builds up, step by step, in about 10 minutes."
+  approach="event-storming"
+  current="/event-storming/story"
+  wide
+  shortcuts={shortcuts}
+>
+  <article class="story es-story" data-story data-es-story>
+    <header class="story-head">
+      <p class="eyebrow">A 10-minute read · Port Vellmar, 09:14</p>
+      <h1>Put the story on the wall</h1>
+      <p class="lede">
+        Four roles sit down to plan a feature around <em>Northern Star</em> entering a restricted area. Watch how an
+        Event Storming wall turns four conflicting mental models into one shared timeline and a backlog of open
+        decisions.
+      </p>
+      <p class="head-actions">
+        <button type="button" class="stepper-toggle" data-stepper-toggle aria-pressed="false">
+          <Icon name="presentation" /> Stepper mode
+        </button>
+        <LinkButton href={routeUrl('/event-storming/deck')} icon="presentation" variant="quiet">
+          Open the deck
+        </LinkButton>
+        <LinkButton href={routeUrl('/event-storming/board')} icon="sticky" variant="quiet">
+          Open the interactive board
+        </LinkButton>
+      </p>
+    </header>
+    <div class="story-progress" data-story-progress aria-hidden="true"></div>
+
+    {prologue.map(({ entry, Content }) => (
+      <section class="act act-wide" aria-labelledby={`act-${entry.id}`}>
+        <h2 class="act-title" id={`act-${entry.id}`}>
+          <span>Prologue</span> {entry.data.title}
+        </h2>
+        <Content components={components} />
+      </section>
+    ))}
+
+    <div class="story-scroller">
+      <div class="story-steps">
+        {acts.map(({ entry, Content }) => (
+          <section class="act" aria-labelledby={`act-${entry.id}`}>
+            <h2 class="act-title" id={`act-${entry.id}`}>
+              <span>{entry.data.act === 'epilogue' ? 'Epilogue' : `Act ${entry.data.act}`}</span> {entry.data.title}
+            </h2>
+            <Content components={components} />
+          </section>
+        ))}
+      </div>
+      <aside class="story-scene" data-story-scene aria-label="The Event Storming board">
+        <div class="scene-sticky">
+          <p class="board-badge" data-es-story-badge>
+            Board view: all core steps
+          </p>
+          <Board compact />
+        </div>
+      </aside>
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-story-live></p>
+  </article>
+</ReferenceLayout>
+
+<script>
+  import { applyBoardState } from '@/lib/event-storming/board';
+  import { initStoryShell } from '@/lib/story/controller';
+
+  const STEP_LABELS: Record<number, string> = {
+    1: 'Step 1 · Chaotic events',
+    2: 'Step 2 · Timeline order',
+    3: 'Step 3 · Commands, actors, read models',
+    4: 'Step 4 · Policies',
+    5: 'Step 5 · External systems',
+    6: 'Step 6 · Hot spots',
+    7: 'Step 7 · Methodology lenses',
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-es-story]');
+  if (root) {
+    const board = root.querySelector<HTMLElement>('[data-board]');
+    const scroll = root.querySelector<HTMLElement>('[data-board-scroll]');
+    const badge = root.querySelector<HTMLElement>('[data-es-story-badge]');
+    const items = board ? [...board.querySelectorAll<HTMLElement>('.item')] : [];
+
+    const fitBoard = () => {
+      if (!board || !scroll) return;
+      board.style.setProperty('--fit', '1');
+      const scale = Math.min(1, scroll.clientWidth / board.scrollWidth);
+      board.style.setProperty('--fit', String(scale));
+    };
+
+    let prevStep = 0;
+
+    initStoryShell(root, {
+      onScene(scene) {
+        if (!board) return;
+        const step = Number(scene['boardStep'] ?? '1') || 1;
+        const disruption = scene['disruption'] === 'on';
+        const dddLens = scene['dddLens'] === 'on';
+        const forward = step > prevStep;
+        prevStep = step;
+        applyBoardState(board, items, { step, disruption, dddLens }, forward);
+        if (badge) {
+          const extras = [disruption && 'Disruptions on', dddLens && 'DDD lens on'].filter(Boolean).join(' · ');
+          const base = STEP_LABELS[step] ?? `Step ${step}`;
+          badge.textContent = extras ? `${base} · ${extras}` : base;
+        }
+        fitBoard();
+      },
+      announce(stepEl, index, total, scene) {
+        const title = stepEl.querySelector('.step-title')?.textContent ?? '';
+        const boardStep = scene['boardStep'] ? ` Board at step ${scene['boardStep']}.` : '';
+        return `Step ${index + 1} of ${total}. ${title}${boardStep}`;
+      },
+    });
+
+    fitBoard();
+    window.addEventListener('resize', fitBoard);
+  }
+</script>
+
+<style>
+  .board-badge {
+    margin: 0 0 0.5rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 750;
+    font-size: 0.88rem;
+    display: inline-block;
+  }
+</style>

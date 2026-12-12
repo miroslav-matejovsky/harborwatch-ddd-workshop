@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 const dist = join(import.meta.dirname, '../../dist');
-const base = (process.env['BASE'] ?? '/harborwatch-ddd-workshop').replace(/\/$/, '');
+const base = (process.env['BASE'] ?? '/harborwatch').replace(/\/$/, '');
 
 function htmlFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -48,12 +48,17 @@ test('every internal #link resolves to an element on its target page', () => {
 });
 
 test('deck slide hashes used in links exist as slides', () => {
-  const deck = readFileSync(join(dist, 'deck/index.html'), 'utf8');
-  const slides = new Set(
-    [...deck.matchAll(/data-slide[^>]*\sid="([^"]+)"|\sid="([^"]+)"[^>]*data-slide/g)].map((m) => m[1] ?? m[2]),
-  );
-  for (const file of htmlFiles(dist)) {
-    for (const m of readFileSync(file, 'utf8').matchAll(/href="[^"]*\/deck\/#([^"/]+)/g))
-      expect(slides.has(m[1]!), m[1]).toBe(true);
+  const decks: [string, RegExp][] = [
+    ['ddd/deck/index.html', /href="[^"]*\/ddd\/deck\/#([^"/]+)/g],
+    ['event-storming/deck/index.html', /href="[^"]*\/event-storming\/deck\/#([^"/]+)/g],
+  ];
+  for (const [htmlPath, linkPattern] of decks) {
+    const deck = readFileSync(join(dist, htmlPath), 'utf8');
+    const slides = new Set(
+      [...deck.matchAll(/data-slide[^>]*\sid="([^"]+)"|\sid="([^"]+)"[^>]*data-slide/g)].map((m) => m[1] ?? m[2]),
+    );
+    for (const file of htmlFiles(dist)) {
+      for (const m of readFileSync(file, 'utf8').matchAll(linkPattern)) expect(slides.has(m[1]!), m[1]).toBe(true);
+    }
   }
 });

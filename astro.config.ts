@@ -8,7 +8,7 @@ import devRoutes from './src/integrations/dev-routes';
 // Override with SITE / BASE env vars for another host or a custom domain;
 // the offline laptop build uses the same output served at the BASE path.
 const site = process.env.SITE ?? 'https://miroslav-matejovsky.github.io';
-const base = process.env.BASE ?? '/harborwatch-ddd-workshop';
+const base = process.env.BASE ?? '/harborwatch';
 
 const fontFile = (pkg: string, file: string) => `./node_modules/@fontsource-variable/${pkg}/files/${file}`;
 

@@ -1,0 +1,120 @@
+---
+/**
+ * `/story`: the Northern Star journey as scrollytelling (plan step 13). Prologue and epilogue are full width;
+ * acts I–VI scroll past a sticky harbor scene and the event rail. Reads as a plain article without JavaScript.
+ */
+import { getCollection, render } from 'astro:content';
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import HarborMap from '@/components/harbor/HarborMap.astro';
+import EventRail from '@/components/diagrams/EventRail.astro';
+import Icon from '@/components/ui/Icon.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import GodVessel from '@/components/interactive/GodVessel.astro';
+import { contentComponents } from '@/components/content';
+import { storyComponents } from '@/components/story';
+import { list } from '@/lib/content/data';
+import { routeUrl } from '@/lib/content/links';
+import '@/styles/story.css';
+
+const entries = (await getCollection('story')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(entries.map(async (e) => ({ entry: e, Content: (await render(e)).Content })));
+const prologue = rendered.filter((r) => r.entry.data.act === 'prologue');
+const epilogue = rendered.filter((r) => r.entry.data.act === 'epilogue');
+const acts = rendered.filter((r) => !['prologue', 'epilogue'].includes(r.entry.data.act));
+const components = { ...contentComponents, ...storyComponents };
+const scenarioOrder = (await list('scenario')).map((s) => s.id).join(' ');
+const contexts = JSON.stringify(
+  Object.fromEntries((await list('contexts')).map((c) => [c.id, { name: c.data.name, family: c.data.family }])),
+);
+const shortcuts = [
+  { keys: ['S'], action: 'Stepper mode on or off (for presenting)' },
+  { keys: ['→', 'Space', 'PageDown'], action: 'Stepper mode: next step' },
+  { keys: ['←', 'PageUp'], action: 'Stepper mode: previous step' },
+];
+---
+
+<ReferenceLayout
+  title="Story"
+  description="The Northern Star journey: one vessel, eleven contexts, told step by step."
+  approach="ddd"
+  current="/ddd/story"
+  wide
+  shortcuts={shortcuts}
+>
+  <article class="story" data-story data-scenario-order={scenarioOrder} data-contexts={contexts}>
+    <header class="story-head">
+      <p class="eyebrow">A 10-minute read · Port Vellmar, 09:14</p>
+      <h1>The vessel that knew too much</h1>
+      <p class="lede">
+        One vessel crosses into a restricted area. Follow it through HarborWatch and watch it become a different thing
+        in every part of the product.
+      </p>
+      <p class="head-actions">
+        <button type="button" class="stepper-toggle" data-stepper-toggle aria-pressed="false">
+          <Icon name="presentation" /> Stepper mode
+        </button>
+        <LinkButton href={routeUrl('/ddd/deck')} icon="presentation" variant="quiet">
+          Open the deck
+        </LinkButton>
+      </p>
+    </header>
+    <div class="story-progress" data-story-progress aria-hidden="true"></div>
+
+    <div class="story-scroller is-prologue">
+      <div class="story-steps">
+        {prologue.map(({ entry, Content }) => (
+          <section class="act" aria-labelledby={`act-${entry.id}`}>
+            <h2 class="act-title" id={`act-${entry.id}`}>
+              <span>Prologue</span> {entry.data.title}
+            </h2>
+            <Content components={components} />
+          </section>
+        ))}
+      </div>
+      <aside class="story-scene prologue-scene" aria-label="The universal Vessel card">
+        <div class="scene-sticky">
+          <GodVessel sceneKey="godVessel" />
+        </div>
+      </aside>
+    </div>
+
+    <div class="story-scroller">
+      <div class="story-steps">
+        {acts.map(({ entry, Content }) => (
+          <section class="act" aria-labelledby={`act-${entry.id}`}>
+            <h2 class="act-title" id={`act-${entry.id}`}>
+              <span>Act {entry.data.act}</span> {entry.data.title}
+            </h2>
+            <Content components={components} />
+          </section>
+        ))}
+      </div>
+      <aside class="story-scene" data-story-scene aria-label="The harbor scene">
+        <div class="scene-sticky">
+          <HarborMap id="story-harbor" layers={['equipment']} vessel={{ x: 90, y: 340, label: 'Northern Star' }} />
+          <p class="lens" data-story-lens hidden>
+            <span data-lens-context></span> calls it <strong data-lens-label></strong>
+          </p>
+          <EventRail interactive compact title="Event rail: what has happened" />
+        </div>
+      </aside>
+    </div>
+
+    {epilogue.map(({ entry, Content }) => (
+      <section class="act act-wide" aria-labelledby={`act-${entry.id}`}>
+        <h2 class="act-title" id={`act-${entry.id}`}>
+          <span>Epilogue</span> {entry.data.title}
+        </h2>
+        <Content components={components} />
+      </section>
+    ))}
+    <p class="sr-only" aria-live="polite" data-story-live></p>
+  </article>
+</ReferenceLayout>
+
+<script>
+  import { initDddStory } from '@/lib/story/controller';
+
+  const root = document.querySelector<HTMLElement>('[data-story]');
+  if (root) initDddStory(root);
+</script>

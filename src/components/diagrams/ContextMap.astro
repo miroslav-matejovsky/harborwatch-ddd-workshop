@@ -62,7 +62,7 @@ const mapPatterns: MapPattern[] = patternEntries.map((p) => ({
 }));
 
 const generic = contextEntries.filter((c) => c.data.classification === 'generic');
-const contextsBaseUrl = routeUrl('/contexts');
+const contextsBaseUrl = routeUrl('/ddd/contexts');
 const mapNodes = serializeMapNodes();
 const mapRoutes = serializeMapRoutes();
 ---

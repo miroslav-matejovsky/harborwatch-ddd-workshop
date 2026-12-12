@@ -4,38 +4,75 @@ import StickyNote, { type StickyKind } from './StickyNote.astro';
 
 interface Props {
   compact?: boolean;
+  mode?: 'neutral' | 'all';
 }
-const { compact = false } = Astro.props;
-const items: { kind: StickyKind; label: string; example: string }[] = [
+const { compact = false, mode = 'all' } = Astro.props;
+
+const coreItems: { kind: StickyKind; label: string; example: string }[] = [
   { kind: 'event', label: 'Domain event', example: 'NavigationWarningRaised' },
   { kind: 'command', label: 'Command', example: 'AcknowledgeNavigationWarning' },
   { kind: 'actor', label: 'Actor', example: 'Maritime Traffic Operator' },
   { kind: 'policy', label: 'Policy', example: 'When… then…' },
-  { kind: 'aggregate', label: 'Aggregate', example: 'NavigationWarning' },
   { kind: 'external', label: 'External system', example: 'Coastal sensor' },
   { kind: 'read-model', label: 'Read model', example: 'Operator view' },
   { kind: 'hotspot', label: 'Hot spot', example: 'Approaching or entering?' },
 ];
+
+const aggregateItem: { kind: StickyKind; label: string; example: string } = {
+  kind: 'aggregate',
+  label: 'Aggregate',
+  example: 'NavigationWarning',
+};
+
+const allItems = [...coreItems.slice(0, 4), aggregateItem, ...coreItems.slice(4)];
 ---
 
 <figure class:list={['legend', compact && 'is-compact']} aria-labelledby="es-legend-title">
-  <figcaption id="es-legend-title">Legend</figcaption>
+  <figcaption id="es-legend-title">{mode === 'neutral' ? 'Core stickies' : 'Legend'}</figcaption>
   <ul>
-    {items.map((i) => (
+    {(mode === 'neutral' ? coreItems : allItems).map((i) => (
       <li>
         <StickyNote kind={i.kind} label={i.label} sub={compact ? undefined : i.example} size="sm" tilt={0} />
       </li>
     ))}
   </ul>
+  {mode === 'neutral' && (
+    <div class="lens-group">
+      <p class="lens-heading">Optional DDD lens</p>
+      <ul>
+        <li>
+          <StickyNote
+            kind={aggregateItem.kind}
+            label={aggregateItem.label}
+            sub={compact ? undefined : aggregateItem.example}
+            size="sm"
+            tilt={0}
+          />
+        </li>
+      </ul>
+    </div>
+  )}
 </figure>
 
 <style>
   .legend {
     margin: 0;
   }
-  figcaption {
+  figcaption,
+  .lens-heading {
     font-weight: 750;
-    margin-bottom: 0.5rem;
+    margin: 0 0 0.5rem;
+  }
+  .lens-group {
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px dashed var(--color-line-strong);
+  }
+  .lens-heading {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
   ul {
     list-style: none;

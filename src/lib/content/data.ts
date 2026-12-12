@@ -34,7 +34,7 @@ export function index<C extends DataCollection>(collection: C): Promise<Map<stri
 
 export async function get<C extends DataCollection>(collection: C, id: string): Promise<Entry<C>> {
   const entry = (await index(collection)).get(id);
-  if (!entry) throw new Error(`Unknown ${String(collection)} id "${id}". Check src/content/data.`);
+  if (!entry) throw new Error(`Unknown ${String(collection)} id "${id}". Check src/content/.`);
   return entry;
 }
 

@@ -13,27 +13,32 @@ export const withBase = (path: string): string => joinBase(import.meta.env.BASE_
 
 export type Route =
   | '/'
-  | '/story'
-  | '/deck'
-  | '/deck/presenter'
-  | '/glossary'
-  | '/contexts'
+  | '/ddd'
+  | '/ddd/story'
+  | '/ddd/deck'
+  | '/ddd/deck/presenter'
+  | '/ddd/glossary'
+  | '/ddd/contexts'
+  | '/ddd/cheat-sheet'
+  | '/ddd/faq'
   | '/event-storming'
-  | '/cheat-sheet'
-  | '/faq';
+  | '/event-storming/story'
+  | '/event-storming/deck'
+  | '/event-storming/deck/presenter'
+  | '/event-storming/board';
 
 export const routeUrl = (route: Route): string => withBase(route === '/' ? '/' : `${route}/`);
 
 const hashed = (route: Route, id: string) => `${routeUrl(route)}#${encodeURIComponent(id)}`;
 
-/** A deck slide, optionally at a fragment (`/deck/#bounded-contexts-3`). */
-export const slideUrl = (slideId: string, fragment?: number): string =>
-  hashed('/deck', fragment ? `${slideId}/${fragment}` : slideId).replace('%2F', '/');
+/** A deck slide, optionally at a fragment (`/ddd/deck/#bounded-contexts/3`). */
+export const slideUrl = (slideId: string, fragment?: number, route: Route = '/ddd/deck'): string =>
+  hashed(route, fragment ? `${slideId}/${fragment}` : slideId).replace('%2F', '/');
 
-export const storyStepUrl = (stepId: string): string => hashed('/story', stepId);
-export const glossaryUrl = (termId: string): string => hashed('/glossary', termId);
-export const conceptUrl = (conceptId: string): string => hashed('/glossary', `concept-${conceptId}`);
-export const contextUrl = (contextId: string): string => hashed('/contexts', contextId);
-export const hotspotUrl = (number: number): string => hashed('/event-storming', `hotspot-${number}`);
-export const eventUrl = (eventId: string): string => hashed('/glossary', `event-${eventId}`);
-export const faqUrl = (faqId: string): string => hashed('/faq', faqId);
+export const storyStepUrl = (stepId: string, route: Route = '/ddd/story'): string => hashed(route, stepId);
+export const glossaryUrl = (termId: string): string => hashed('/ddd/glossary', termId);
+export const conceptUrl = (conceptId: string): string => hashed('/ddd/glossary', `concept-${conceptId}`);
+export const contextUrl = (contextId: string): string => hashed('/ddd/contexts', contextId);
+export const hotspotUrl = (number: number): string => hashed('/event-storming/board', `hotspot-${number}`);
+export const eventUrl = (eventId: string): string => hashed('/ddd/glossary', `event-${eventId}`);
+export const faqUrl = (faqId: string): string => hashed('/ddd/faq', faqId);

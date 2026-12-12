@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4321;
-const base = process.env['BASE'] ?? '/harborwatch-ddd-workshop';
+const base = process.env['BASE'] ?? '/harborwatch';
 
 export default defineConfig({
   testDir: 'tests/e2e',

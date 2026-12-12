@@ -155,7 +155,12 @@ export type SyncMessage =
   | { type: 'hello'; from: string }
   | { type: 'blank'; on: boolean; from: string };
 
-export const CHANNEL = 'harborwatch-deck';
+export const deckChannel = (deckId: string): string => `harborwatch-deck:${deckId}`;
+
+export const presenterStorageKeys = (deckId: string): { parking: string; timer: string } => ({
+  parking: `hw-parking-lot:${deckId}`,
+  timer: `hw-presenter-timer:${deckId}`,
+});
 
 export function isSyncMessage(value: unknown): value is SyncMessage {
   if (!value || typeof value !== 'object') return false;

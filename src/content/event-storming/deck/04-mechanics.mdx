@@ -1,0 +1,48 @@
+---
+order: 4
+section: mechanics
+title: Commands, actors, read models, policies
+minutes: 10
+variant: '60'
+---
+import EventStormingLegend from '@/components/stickies/EventStormingLegend.astro';
+import CommandEventPolicy from '@/components/diagrams/CommandEventPolicy.astro';
+
+<Slide id="es-legend" layout="diagram" density="compact" title="The core sticky colors">
+  <EventStormingLegend mode="neutral" compact />
+  <Notes>
+    - Introduce the 7 core colors briefly. Point out that Aggregate sits separately under Optional DDD lens: you do not need it for core discovery.
+    - Keep the color grammar light: orange = what happened, blue = deliberate trigger, yellow = who acted, green = what they looked at, lilac = automatic rule.
+    - **Transition:** "Let's see how three of these colors work together."
+  </Notes>
+</Slide>
+
+<Slide id="es-cep" layout="diagram" density="compact" title="Command -> Event -> Policy" story="es-act-3-policies">
+  <CommandEventPolicy neutral />
+  <Notes>
+    - Walk left to right: Maritime Traffic Operator issues AcknowledgeNavigationWarning (can be refused if already acknowledged), producing NavigationWarningAcknowledged (a past-tense fact).
+    - Lilac policies bridge events without a human clicking a button: "Whenever a track updates near an active area, evaluate the navigation condition."
+    - Notice there is no DDD jargon in the table; any product team can use this grammar.
+  </Notes>
+</Slide>
+
+<Slide id="es-read-models" variant="90" minutes={3} title="Read models: what people need to decide">
+  <Columns count={2}>
+    <div>
+      <p>Before an operator issues <Cmd id="AcknowledgeNavigationWarning" />, they look at a <strong>green read model</strong>:</p>
+      <p><em>Operator view: monitored vessels with active warnings</em></p>
+    </div>
+    <div>
+      <h3>PO questions for every green sticky</h3>
+      <ul>
+        <li>Which fields are essential for the decision?</li>
+        <li>How fresh must this view be?</li>
+        <li>What happens if one upstream source is delayed?</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - 90-minute deep dive slide.
+    - Green read models are where UI requirements connect back to business decisions without turning the workshop into a wireframing session.
+  </Notes>
+</Slide>

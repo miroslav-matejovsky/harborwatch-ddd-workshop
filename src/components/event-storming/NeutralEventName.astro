@@ -1,0 +1,10 @@
+---
+/** Methodology-neutral inline event pill for standalone Event Storming pages (no DDD context label or family border). */
+import EventName from '@/components/content/EventName.astro';
+
+interface Props {
+  id: string;
+}
+---
+
+<EventName {...Astro.props} neutral />

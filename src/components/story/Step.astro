@@ -16,9 +16,12 @@ interface Props {
   title?: string;
   /** Concept spotlight: links to the concept card in the glossary. */
   concept?: string;
+  /** Optional custom link (used by Event Storming story steps to link to board steps or hot spots). */
+  linkLabel?: string;
+  linkHref?: string;
   wide?: boolean;
 }
-const { id, scene, time, title, concept, wide = false } = Astro.props;
+const { id, scene, time, title, concept, linkLabel, linkHref, wide = false } = Astro.props;
 const conceptEntry = concept ? await get('concepts', concept) : undefined;
 ---
 
@@ -46,6 +49,11 @@ const conceptEntry = concept ? await get('concepts', concept) : undefined;
     {conceptEntry && (
       <p class="step-concept">
         <Icon name="lightbulb" /> Concept: <a href={conceptUrl(conceptEntry.id)}>{conceptEntry.data.title}</a>
+      </p>
+    )}
+    {linkLabel && linkHref && (
+      <p class="step-concept">
+        <Icon name="sticky" /> On the board: <a href={linkHref}>{linkLabel}</a>
       </p>
     )}
   </div>

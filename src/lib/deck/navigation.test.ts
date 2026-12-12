@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  deckChannel,
   deckKeyAction,
   formatMinutes,
   hashFor,
@@ -8,6 +9,7 @@ import {
   nextPosition,
   plannedCues,
   positionFromHash,
+  presenterStorageKeys,
   prevPosition,
   visibleSlides,
   type SlideInfo,
@@ -99,6 +101,19 @@ describe('presenter sync messages', () => {
     expect(isSyncMessage({ type: 'position', slideId: 'a', from: 'x' })).toBe(false);
     expect(isSyncMessage({ type: 'hello', from: 'x' })).toBe(true);
     expect(isSyncMessage(null)).toBe(false);
+  });
+
+  it('scopes BroadcastChannel and storage keys by deck id', () => {
+    expect(deckChannel('ddd')).toBe('harborwatch-deck:ddd');
+    expect(deckChannel('event-storming')).toBe('harborwatch-deck:event-storming');
+    expect(presenterStorageKeys('ddd')).toEqual({
+      parking: 'hw-parking-lot:ddd',
+      timer: 'hw-presenter-timer:ddd',
+    });
+    expect(presenterStorageKeys('event-storming')).toEqual({
+      parking: 'hw-parking-lot:event-storming',
+      timer: 'hw-presenter-timer:event-storming',
+    });
   });
 });
 
