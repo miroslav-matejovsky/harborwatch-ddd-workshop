@@ -5,22 +5,3 @@ Do not use this file for tracking progress or track finished work. If work is fi
 Keep this file short; active implementation plans live in `dev/plans/`,
 the structured backlog of lower-priority follow-ups lives in `dev/backlog/` (start at `dev/backlog/README.md`),
 and the architecture overview lives in `README.md`.
-
-## Manual Verification: Use-Case 2.0 Approach (`pnpm build && pnpm preview`)
-
-- [ ] **Home page and 3-approach navigation** (`/`): Check desktop (`1440px`), laptop (`1280px`), and mobile (`375px`) layouts for `SiteHeader` wrapping, 3-card `.approach-grid`, hero CTAs, and 3-row comparison table.
-- [ ] **Interactive Explorer** (`/use-case-2/explorer/`):
-  - [ ] Walk View 1 (Big-Picture Map): click every use case (`UC-1`..`UC-7`, `UC-I1`), confirm `[Machine]` and `[Infra]` badges are readable without relying on color alone.
-  - [ ] Walk View 2 (`UC-3` Flow & Slice Tracer): trace `Slice 3.1` through `3.7`, confirm active flows, test cases (`AC1`-`AC8`), and state ladder (`Simplest Story Fulfilled` -> `Sufficient Stories Fulfilled` -> `All Stories Fulfilled`) update clearly.
-  - [ ] Walk View 3 (Delivery View): toggle Scrum Increments vs. Kanban board, verify WIP limits and slice cards align cleanly.
-  - [ ] Toggle Event Storming Hot-Spot lens and DDD-Context lens on and off; confirm links jump to the right anchors on `/event-storming/board` and `/ddd/contexts`.
-- [ ] **10-Minute Story** (`/use-case-2/story/`): Read end-to-end in scroll mode (~10 minutes) and press `S` to step through with a clicker or arrow keys; verify sticky scene transitions stay legible.
-- [ ] **Presenter Deck & Dual-Window Sync** (`/use-case-2/deck/` + `/use-case-2/deck/presenter/`):
-  - [ ] Open `/use-case-2/deck/` on external projector/window, press `P` for presenter view, `T` for projector theme, `O` for overview, `B` for blank, `?` for help.
-  - [ ] Open `/ddd/deck/` and `/event-storming/deck/` in separate tabs at the same time and confirm advancing `/use-case-2/deck/presenter/` never moves the other two decks.
-  - [ ] Check `?variant=90` extended slides and backup slides for visual polish and zero text clipping.
-- [ ] **Printable A4 Cheat Sheet & PDF Exports**:
-  - [ ] Open `exports/use-case-2-cheat-sheet.pdf` and verify it fits cleanly on 1 A4 page with readable text and no cut-off borders.
-  - [ ] Open `exports/use-case-2-deck.pdf` and `exports/use-case-2-deck-notes.pdf` to verify fallback slide exports are clean and complete.
-- [ ] **Facilitator Dry Run**: Rehearse the 60-minute core deck using the presenter timer and confirm pacing matches the planned 60-minute schedule and plain-language PO tone.
-- [ ] **Cleanup**: Once all manual checks above are signed off, remove `dev/plans/use-case-2/`.
