@@ -1,0 +1,209 @@
+# Use-Case 2.0 reference facts: 6 principles, 8 hub spokes, terminology bridge, myth-busting rows,
+# User Stories vs. Use-Case 2.0 traits, and the 2x2 SME-access x error-severity fit matrix.
+# Grounded in Jacobson, Spence, and Kerr ("Use-Case 2.0: The Hub of Software Development").
+
+# --- Six Principles (pp. 4-10) ---
+- id: p1-stories
+  kind: principle
+  number: 1
+  title: Keep it simple by telling stories
+  summary: Tell how users and systems achieve a goal in plain language before writing detailed specifications.
+  harborwatch: Walk through Northern Star entering RA-07 at 09:14, then tell what happens when the track is unidentified or stale.
+
+- id: p2-big-picture
+  kind: principle
+  number: 2
+  title: Understand the big picture
+  summary: Keep all actors and use cases visible on one map so individual tickets never lose sight of the whole product.
+  harborwatch: Eight HarborWatch use cases connect six human roles, sensor CS-03, and camera CAM-E2 on a single overview.
+
+- id: p3-value
+  kind: principle
+  number: 3
+  title: Focus on value
+  summary: Prioritize and order work by business value and risk rather than technical layers or document completion.
+  harborwatch: Deliver a working restricted-area warning first; defer false-alarm disputes and area revisions to Release 2.
+
+- id: p4-slices
+  kind: principle
+  number: 4
+  title: Build the system in slices
+  summary: Split each use case into thin vertical slices that carry one or more stories plus upfront test cases.
+  harborwatch: UC-3 splits into 7 slices (3.1 to 3.7), each pairing specific flows with concrete acceptance tests (AC1-AC8).
+
+- id: p5-increments
+  kind: principle
+  number: 5
+  title: Deliver the system in increments
+  summary: Combine thin slices from one or more use cases into demonstrable increments and release once sufficient stories are fulfilled.
+  harborwatch: Increment 1 pairs Slice 1.1, Slice 2.1, and Slice 3.1 to ship a live end-to-end warning thread.
+
+- id: p6-adapt
+  kind: principle
+  number: 6
+  title: Adapt to meet the team's needs
+  summary: Start with bare essentials (index cards and bulleted outlines) and add narrative detail only when risk or governance demands it.
+  harborwatch: Use concise bullets for Port Vellmar sprints; expand detail only for safety-critical rules or vendor handoffs.
+
+# --- Eight Hub Spokes (Fig. 1, p. 4) ---
+- id: spoke-requirements
+  kind: hub-spoke
+  title: Requirements
+  summary: Captures goals, flows, and special requirements in one place.
+
+- id: spoke-architecture
+  kind: hub-spoke
+  title: Architecture
+  summary: Guides system boundaries around real usage scenarios.
+
+- id: spoke-design
+  kind: hub-spoke
+  title: Software design
+  summary: Connects slices to concrete realizations without drowning POs in code.
+
+- id: spoke-test
+  kind: hub-spoke
+  title: Test
+  summary: Attaches upfront acceptance test cases directly to every slice.
+
+- id: spoke-ux
+  kind: hub-spoke
+  title: User experience design
+  summary: Grounds screens and alerts in operator goals and timing.
+
+- id: spoke-business
+  kind: hub-spoke
+  title: Business modeling
+  summary: Links operational goals across harbor roles and procedures.
+
+- id: spoke-planning
+  kind: hub-spoke
+  title: Sprint planning
+  summary: Feeds sized, prioritized slices into Scrum sprints or Kanban queues.
+
+- id: spoke-reuse
+  kind: hub-spoke
+  title: Reuse
+  summary: Keeps a living functional map that outlasts completed sprint tickets.
+
+# --- Four-Row Terminology Bridge ---
+- id: bridge-use-case
+  kind: term-bridge
+  ucTerm: Use Case
+  meaning: Goal-level interaction between an actor and the system, covering a basic flow and alternative flows.
+  scrumEquivalent: Capability or epic goal
+  bddEquivalent: Feature area
+  harborwatch: "UC-3: Handle Navigation Warning"
+
+- id: bridge-story
+  kind: term-bridge
+  ucTerm: Story
+  meaning: One scenario (story) through the basic and alternative flows of a use case.
+  scrumEquivalent: Acceptance scenario inside a story
+  bddEquivalent: Scenario or concrete example
+  harborwatch: "Northern Star enters active RA-07 at 09:14 and triggers NW-5531"
+
+- id: bridge-slice
+  kind: term-bridge
+  ucTerm: Use-Case Slice
+  meaning: One or more stories selected as a vertical backlog work item with upfront test cases and an estimate.
+  scrumEquivalent: Sprint-sized Scrum User Story
+  bddEquivalent: Deliverable scenario bundle
+  harborwatch: "Slice 3.1: Raise and show warning on active area entry (AC1, AC2)"
+
+- id: bridge-increment
+  kind: term-bridge
+  ucTerm: Increment
+  meaning: A demonstrable set of slices from one or more use cases that delivers a usable step forward.
+  scrumEquivalent: Sprint increment or release candidate
+  bddEquivalent: Verified release build
+  harborwatch: "Increment 1: Slices 1.1 + 2.1 + 3.1 (thin end-to-end warning thread)"
+
+# --- Use-Case 1.0 vs. Use-Case 2.0 Myth-Busting ---
+- id: myth-spec
+  kind: myth
+  oldWay: Heavy upfront 40-page Word specification before coding starts
+  newWay: Start with index cards and a 1-page bulleted outline; add detail only when risk requires it.
+
+- id: myth-waterfall
+  kind: myth
+  oldWay: Waterfall only, incompatible with agile backlogs
+  newWay: Works with Scrum sprint backlogs, Kanban one-piece flow, or Waterfall governance.
+
+- id: myth-ui
+  kind: myth
+  oldWay: Human UI screens and click-by-click forms only
+  newWay: Treats machine and sensor actors (such as Coastal Sensor CS-03) as first-class users.
+
+- id: myth-all-or-nothing
+  kind: myth
+  oldWay: All-or-nothing delivery; a use case is done only when every edge case is coded
+  newWay: Ships value early at Simplest Story Fulfilled and stops cleanly at Sufficient Stories Fulfilled.
+
+# --- 2x2 Fit Matrix (pp. 27-28: SME Access x Error Severity) ---
+- id: fit-easy-low
+  kind: fit-quadrant
+  smeAccess: Easy SME access
+  errorSeverity: Low error severity
+  recommendation: Plain User Stories
+  recommendedApproach: user-stories
+  summary: Lightest choice when domain experts sit beside the team and mistakes are cheap to fix.
+  harborwatch: Internal admin preference panel or cosmetic label tweaks.
+
+- id: fit-easy-high
+  kind: fit-quadrant
+  smeAccess: Easy SME access
+  errorSeverity: High error severity
+  recommendation: Use-Case 2.0
+  recommendedApproach: use-case-2
+  summary: Safety and compliance rules need explicit alternative flows and upfront test cases even with close SMEs.
+  harborwatch: HarborWatch navigation warnings (UC-3), where missed alerts or false alarms carry safety risk.
+
+- id: fit-hard-low
+  kind: fit-quadrant
+  smeAccess: Hard SME access
+  errorSeverity: Low error severity
+  recommendation: Use-Case 2.0
+  recommendedApproach: use-case-2
+  summary: Keeps shared context visible between sporadic expert sessions and exposes missing cases early.
+  harborwatch: Multi-shift port coordination workflows where operators are rarely free for daily standups.
+
+- id: fit-hard-high
+  kind: fit-quadrant
+  smeAccess: Hard SME access
+  errorSeverity: High error severity
+  recommendation: Use-Case 2.0
+  recommendedApproach: use-case-2
+  summary: Scalable detail, explicit alternative flows, and verifiable slices protect high-stakes delivery.
+  harborwatch: Cross-agency maritime incident and audit compliance handoffs.
+
+# --- User Stories vs. Use-Case 2.0 Shared DNA & Added Value ---
+- id: shared-thin-slices
+  kind: story-shared
+  title: Thin vertical increments
+  summary: Both deliver small, end-to-end slices of user value rather than horizontal technical layers.
+
+- id: shared-conversations
+  kind: story-shared
+  title: Conversation before documentation
+  summary: Both treat cards and outlines as placeholders for team conversations, not rigid contracts.
+
+- id: shared-testable
+  kind: story-shared
+  title: Upfront acceptance tests
+  summary: Both define how a slice will be verified before implementation finishes.
+
+- id: added-big-picture
+  kind: story-added
+  title: Persistent big-picture map
+  summary: Keeps a living map of actors and goals after sprint tickets are closed and archived.
+
+- id: added-alt-flows
+  kind: story-added
+  title: Structured alternative flows
+  summary: Makes edge cases, stale data, and failures visible in one place instead of scattered tickets.
+
+- id: added-state-control
+  kind: story-added
+  title: Explicit scope control
+  summary: Tracks Use-Case states so POs can deliberately stop at Sufficient Stories Fulfilled and defer the rest.

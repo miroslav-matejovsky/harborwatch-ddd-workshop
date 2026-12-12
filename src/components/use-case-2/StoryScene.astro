@@ -1,0 +1,412 @@
+---
+/**
+ * Compact sticky scene panel for `/use-case-2/story/`.
+ * Renders 8 progressive views directly from the validated Use-Case 2.0 collections.
+ * Without JS, shows the Big-Picture summary statically.
+ */
+import { get, index, list } from '@/lib/content/data';
+
+const useCases = await list('useCases');
+const actorsById = await index('useCaseActors');
+const uc3 = await get('useCases', 'uc-3');
+const allSlices = await list('useCaseSlices');
+const uc3Slices = allSlices.filter((s) => s.data.useCase.id === 'uc-3');
+const increments = await list('useCaseIncrements');
+const comparisons = await list('useCaseComparisons');
+const fitQuadrants = comparisons.filter((c) => c.data.kind === 'fit-quadrant');
+
+const kanbanSummary = [
+  { label: 'Input (R2)', count: allSlices.filter((s) => s.data.kanbanStage === 'input').length },
+  { label: 'Prep', count: allSlices.filter((s) => s.data.kanbanStage.startsWith('prep')).length },
+  { label: 'Dev', count: allSlices.filter((s) => s.data.kanbanStage.startsWith('dev')).length },
+  { label: 'Verify', count: allSlices.filter((s) => s.data.kanbanStage === 'system-doing').length },
+  { label: 'Live', count: allSlices.filter((s) => s.data.kanbanStage === 'live').length },
+];
+---
+
+<div class="uc-story-scene" data-uc-scene data-active-scene="big-picture">
+  <p class="uc-scene-badge" data-uc-story-badge>
+    Big-Picture Map &middot; 8 HarborWatch use cases
+  </p>
+
+  <!-- 1. Flat tickets -->
+  <div class="uc-scene-card" data-scene-panel="tickets" hidden>
+    <h3 class="uc-scene-title">47 flat tickets in the backlog</h3>
+    <ul class="uc-ticket-stack">
+      <li>HW-104: Show warning banner on map</li>
+      <li>HW-112: Add "acknowledge" button</li>
+      <li>HW-119: Bug: duplicate alerts for Northern Star</li>
+      <li>HW-127: What if RA-07 expires at 16:00?</li>
+      <li>HW-131: Handle unidentified track T-311</li>
+      <li>HW-144: CS-03 stale reading flag</li>
+    </ul>
+    <p class="uc-scene-note">
+      Every ticket makes sense on its own, yet nobody can see the whole workflow or what is still missing.
+    </p>
+  </div>
+
+  <!-- 2. Big-picture map (default static view without JS) -->
+  <div class="uc-scene-card" data-scene-panel="big-picture">
+    <h3 class="uc-scene-title">Port Vellmar Big-Picture Map</h3>
+    <ul class="uc-mini-grid">
+      {useCases.map((uc) => {
+        const primary = actorsById.get(uc.data.primaryActor.id);
+        const isMachine = primary?.data.kind === 'machine';
+        return (
+          <li
+            class:list={['uc-mini-tile', uc.data.hero && 'is-hero', uc.data.infrastructure && 'is-infra']}
+            data-scene-focus-group={isMachine ? 'machine' : uc.data.hero ? 'map' : 'actors'}
+          >
+            <span class="uc-mini-code">
+              {uc.data.code}
+              {isMachine && ' [Machine]'}
+              {uc.data.infrastructure && ' [Infra]'}
+            </span>
+            <strong>{uc.data.name}</strong>
+            <span class="uc-mini-actor">{primary?.data.name}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <!-- 3. UC-3 Flows -->
+  <div class="uc-scene-card" data-scene-panel="flows" hidden>
+    <h3 class="uc-scene-title">UC-3: Handle Navigation Warning</h3>
+    <div class="uc-flow-group" data-scene-focus-group="basic">
+      <h4>Basic Flow (8 steps)</h4>
+      <ol class="uc-compact-list">
+        {uc3.data.basicFlow.slice(0, 4).map((s) => (
+          <li>
+            <code>{s.id}</code> {s.text}
+          </li>
+        ))}
+        <li>
+          <code>BF-5..8</code> Operator acknowledges &rarr; vessel leaves RA-07 &rarr; NW-5531 resolves.
+        </li>
+      </ol>
+    </div>
+    <div class="uc-flow-group" data-scene-focus-group="alt">
+      <h4>Alternative Flows ({uc3.data.altFlows.length} branches)</h4>
+      <p class="uc-scene-note">
+        A1 inactive area &middot; A2 duplicate &middot; A3 unidentified T-311 &middot; A4 stale CS-03 &middot; A5 2nd
+        ack refused &middot; A6-A9 expiry, revisions, lost track, false alarm.
+      </p>
+    </div>
+    <div class="uc-flow-group" data-scene-focus-group="special">
+      <h4>Special Requirements ({uc3.data.specialReqs.length})</h4>
+      <p class="uc-scene-note">
+        SR1 Freshness &middot; SR2 Alert latency &middot; SR3 Auditability &middot; SR4 Authorization.
+      </p>
+    </div>
+  </div>
+
+  <!-- 4. UC-3 Slices -->
+  <div class="uc-scene-card" data-scene-panel="slices" hidden>
+    <h3 class="uc-scene-title">UC-3 Vertical Slices &amp; States</h3>
+    <ul class="uc-mini-slices">
+      {uc3Slices.map((s) => (
+        <li class="uc-mini-slice" data-scene-slice-code={s.data.code}>
+          <span class="uc-mini-slice-head">
+            <strong>Slice {s.data.code}</strong>
+            <span>
+              {s.data.release} &middot; {s.data.estimate} pts
+            </span>
+          </span>
+          <span>{s.data.title}</span>
+          {s.data.ucStateMilestone && (
+            <span class="uc-milestone-tag">{s.data.ucStateMilestone.replaceAll('-', ' ')}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- 5. Scrum Increments -->
+  <div class="uc-scene-card" data-scene-panel="increments" hidden>
+    <h3 class="uc-scene-title">Release 1 Increments &amp; R2 Deferral</h3>
+    <ul class="uc-mini-inc-list">
+      {increments.map((inc) => (
+        <li class:list={['uc-mini-inc', inc.data.release === 'R2' && 'is-r2']}>
+          <strong>
+            {inc.data.label}: {inc.data.title}
+          </strong>
+          <span>
+            {inc.data.slices.length} slices ({inc.data.release})
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- 6. Kanban Flow -->
+  <div class="uc-scene-card" data-scene-panel="kanban" hidden>
+    <h3 class="uc-scene-title">Kanban One-Piece Slice Flow</h3>
+    <ul class="uc-kanban-mini">
+      {kanbanSummary.map((col) => (
+        <li>
+          <strong>{col.label}</strong>
+          <span class="uc-kanban-count">{col.count} slices</span>
+        </li>
+      ))}
+    </ul>
+    <p class="uc-scene-note">
+      Each slice moves Scoped &rarr; Prepared &rarr; Analyzed &rarr; Implemented &rarr; Verified under WIP limits.
+    </p>
+  </div>
+
+  <!-- 7. Fit Matrix -->
+  <div class="uc-scene-card" data-scene-panel="fit-matrix" hidden>
+    <h3 class="uc-scene-title">SME Access &times; Error Severity</h3>
+    <ul class="uc-fit-mini">
+      {fitQuadrants.map((q) => (
+        <li class:list={[q.data.recommendedApproach === 'user-stories' && 'is-us']}>
+          <span class="uc-fit-mini-axes">
+            {q.data.smeAccess} &middot; {q.data.errorSeverity}
+          </span>
+          <strong>{q.data.recommendation}</strong>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- 8. Language collisions -->
+  <div class="uc-scene-card" data-scene-panel="language-limit" hidden>
+    <h3 class="uc-scene-title">Where a Single Glossary Stretches</h3>
+    <ul class="uc-collision-list">
+      <li>
+        <strong>&ldquo;vessel&rdquo;</strong>: Registered Vessel (<code>VR-1182</code>) vs. Track (<code>T-204</code>)
+        vs. Visual Subject
+      </li>
+      <li>
+        <strong>&ldquo;available&rdquo;</strong>: Device Health (working) vs. Visual Surveillance (eligible &amp; free)
+      </li>
+      <li>
+        <strong>&ldquo;resolved&rdquo;</strong>: Warning resolved on exit vs. Incident closed after review
+      </li>
+    </ul>
+    <p class="uc-scene-note">
+      Use-Case 2.0 excels at goals and slicing; DDD steps in when shared words split across bounded contexts.
+    </p>
+  </div>
+</div>
+
+<style>
+  .uc-story-scene {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .uc-scene-badge {
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 750;
+    font-size: 0.85rem;
+    display: inline-block;
+    width: fit-content;
+  }
+  .uc-scene-card {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .uc-scene-title {
+    margin: 0 0 0.7rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  .uc-scene-note {
+    margin: 0.6rem 0 0;
+    font-size: 0.84rem;
+    color: var(--color-muted);
+  }
+  .uc-ticket-stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .uc-ticket-stack li {
+    padding: 0.45rem 0.65rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .uc-mini-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .uc-mini-tile {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    font-size: 0.8rem;
+  }
+  .uc-mini-tile.is-hero {
+    border-color: var(--color-accent);
+  }
+  .uc-mini-tile.is-infra {
+    border-style: dashed;
+  }
+  .uc-mini-tile[data-highlighted] {
+    outline: 2px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  }
+  .uc-mini-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--color-accent);
+  }
+  .uc-mini-actor {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+  }
+  .uc-flow-group {
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    margin-bottom: 0.5rem;
+  }
+  .uc-flow-group[data-highlighted] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface));
+  }
+  .uc-flow-group h4 {
+    margin: 0 0 0.3rem;
+    font-size: 0.86rem;
+    font-weight: 800;
+  }
+  .uc-compact-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .uc-mini-slices,
+  .uc-mini-inc-list,
+  .uc-kanban-mini,
+  .uc-fit-mini,
+  .uc-collision-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .uc-mini-slice {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.8rem;
+  }
+  .uc-mini-slice[data-highlighted] {
+    border-color: var(--color-accent);
+    outline: 2px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  }
+  .uc-mini-slice-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--color-accent);
+  }
+  .uc-milestone-tag {
+    width: fit-content;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+  }
+  .uc-mini-inc {
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.82rem;
+  }
+  .uc-mini-inc.is-r2 {
+    border-style: dashed;
+  }
+  .uc-mini-inc span {
+    font-size: 0.76rem;
+    color: var(--color-muted);
+  }
+  .uc-kanban-mini li {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+  }
+  .uc-kanban-count {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .uc-fit-mini {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .uc-fit-mini li {
+    padding: 0.55rem 0.6rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.8rem;
+  }
+  .uc-fit-mini li.is-us {
+    border-style: dashed;
+  }
+  .uc-fit-mini-axes {
+    font-size: 0.72rem;
+    color: var(--color-muted);
+  }
+  .uc-collision-list li {
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    font-size: 0.84rem;
+  }
+</style>

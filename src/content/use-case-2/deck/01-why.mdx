@@ -1,0 +1,99 @@
+---
+order: 1
+section: why
+title: Why Use-Case 2.0?
+minutes: 6
+variant: '60'
+---
+<Slide id="uc-flat-backlog" title="The flat backlog trap" story="uc-prologue-1">
+  <Columns count={2}>
+    <div>
+      <h3>47 tickets in one list</h3>
+      <ul>
+        <li>HW-104: Show warning banner on map</li>
+        <li>HW-112: Add acknowledge button</li>
+        <li>HW-119: Bug -- duplicate alerts for <Id ref="northern-star" /></li>
+        <li>HW-127: What if <Id ref="ra-07" /> expires at 16:00?</li>
+        <li>HW-131: Handle unidentified track <Id ref="t-311" /></li>
+      </ul>
+    </div>
+    <div>
+      <h3>What goes missing</h3>
+      <ul>
+        <li>Closed sprint tickets leave no living product map.</li>
+        <li>Edge cases hide in separate bugs and comments.</li>
+        <li>Nobody can tell when a capability is "sufficient" for Release 1.</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Ask the room: how many have seen a Jira backlog where everyone understands single tickets, yet nobody sees the whole product?
+    - Emphasize that flat user stories are great for starting conversations, not for holding the big picture over 6+ sprints.
+  </Notes>
+</Slide>
+
+<Slide id="uc-the-hub" density="compact" title="Use-Case 2.0: the hub of delivery">
+  <p>One living map of user and system goals connects eight practices:</p>
+  <Columns count={2}>
+    <ul>
+      <li><strong>Requirements:</strong> goals, flows, and special rules</li>
+      <li><strong>Sprint planning:</strong> sized, prioritized vertical slices</li>
+      <li><strong>Test:</strong> upfront acceptance tests per slice</li>
+      <li><strong>User experience:</strong> grounded in operator goals</li>
+    </ul>
+    <ul>
+      <li><strong>Architecture:</strong> shaped by real usage scenarios</li>
+      <li><strong>Software design:</strong> realizations linked to slices</li>
+      <li><strong>Business modeling:</strong> aligned with harbor roles</li>
+      <li><strong>Reuse:</strong> a map that outlasts closed tickets</li>
+    </ul>
+  </Columns>
+  <Notes>
+    - Based on Jacobson, Spence, and Kerr ("Use-Case 2.0: The Hub of Software Development").
+    - Product Owners do not own architecture or design, but their use-case map becomes the shared anchor for all eight practices.
+  </Notes>
+</Slide>
+
+<Slide id="uc-six-principles" density="dense" title="Six principles in plain words">
+  <Columns count={2}>
+    <ol>
+      <li><strong>Keep it simple by telling stories</strong> -- plain language before detailed specs.</li>
+      <li><strong>Understand the big picture</strong> -- keep all actors and goals visible on one map.</li>
+      <li><strong>Focus on value</strong> -- order work by business risk and value, not layers.</li>
+    </ol>
+    <ol start={4}>
+      <li><strong>Build the system in slices</strong> -- thin vertical slices with upfront tests.</li>
+      <li><strong>Deliver in increments</strong> -- combine slices across use cases and release early.</li>
+      <li><strong>Adapt to the team's needs</strong> -- start with bullets; add detail only when risk demands it.</li>
+    </ol>
+  </Columns>
+  <Notes>
+    - Walk through the six principles briskly; every remaining section of this deck shows one of them live on Port Vellmar.
+  </Notes>
+</Slide>
+
+<Slide id="uc-not-1990s" layout="compare" density="compact" title="Not 1990s Use-Case 1.0">
+  <Columns count={2}>
+    <div>
+      <h3>1990s stereotype</h3>
+      <ul>
+        <li>40-page Word spec signed off before coding</li>
+        <li>Waterfall only</li>
+        <li>Human UI click-by-click forms only</li>
+        <li>All-or-nothing delivery</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Use-Case 2.0 today</h3>
+      <ul>
+        <li>Index cards and 1-page bulleted outlines</li>
+        <li>Scrum, Kanban, or Waterfall governance</li>
+        <li>Machine and sensor actors (<Id ref="cs-03" />) included</li>
+        <li>Ships early at <em>Simplest</em> and <em>Sufficient</em> states</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Clear the room's skepticism early: if someone was burned by heavy 1990s use-case templates, Use-Case 2.0 is explicitly designed to avoid that trap.
+  </Notes>
+</Slide>

@@ -1,0 +1,31 @@
+---
+order: 8
+section: next-steps
+title: Starting Monday morning
+minutes: 4
+variant: '60'
+---
+import { routeUrl } from '@/lib/content/links';
+
+<Slide id="uc-monday-steps" density="compact" title="Four small steps for Monday morning" story="uc-epilogue-next">
+  <ol>
+    <li><strong>Sketch one big-picture map</strong> (5-8 use cases + human and machine actors) on a single whiteboard.</li>
+    <li><strong>Pick one high-risk use case</strong> and outline its Basic Flow + top Alternative Flows in concise bullets.</li>
+    <li><strong>Carve 3-5 vertical slices</strong>, each with at least one upfront acceptance test case.</li>
+    <li><strong>Mark the Sufficient Stories line</strong> so Release 1 scope is explicit and lower-risk slices defer cleanly.</li>
+  </ol>
+  <Notes>
+    - Keep the first experiment small: one feature area, one 60-minute refinement session, zero new tooling required.
+  </Notes>
+</Slide>
+
+<Slide id="uc-resources" density="compact" title="Keep exploring HarborWatch">
+  <ul>
+    <li><a href={routeUrl('/use-case-2/explorer')}>Use-Case &amp; Slice Explorer</a> -- inspect all 8 use cases, trace UC-3 slices, toggle Event Storming &amp; DDD lenses.</li>
+    <li><a href={routeUrl('/use-case-2/story')}>10-minute Story</a> -- share as a quick recap or pre-read for teammates.</li>
+    <li><a href={routeUrl('/event-storming')}>Event Storming</a> and <a href={routeUrl('/ddd')}>Domain-Driven Design</a> -- compare all three lenses on Port Vellmar 09:14.</li>
+  </ul>
+  <Notes>
+    - Thank the room and open the floor for Q&A; use the backup slides (`99-backup`) if questions come up about Use-Case 1.0 myths, Waterfall governance, or Business Use Cases.
+  </Notes>
+</Slide>

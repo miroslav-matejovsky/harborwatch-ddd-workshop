@@ -1,0 +1,110 @@
+---
+/**
+ * `/use-case-2/story/`: 10-minute scrollytelling walk through Port Vellmar 09:14 in Use-Case 2.0.
+ * Powered by `initStoryShell` and synced to a compact sticky `<StoryScene />` via `applyStoryScene`.
+ */
+import { getCollection, render } from 'astro:content';
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import StoryScene from '@/components/use-case-2/StoryScene.astro';
+import NeutralEventName from '@/components/event-storming/NeutralEventName.astro';
+import Icon from '@/components/ui/Icon.astro';
+import LinkButton from '@/components/ui/LinkButton.astro';
+import { contentComponents } from '@/components/content';
+import { storyComponents } from '@/components/story';
+import { routeUrl } from '@/lib/content/links';
+import '@/styles/story.css';
+
+const entries = (await getCollection('useCaseStory')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(entries.map(async (e) => ({ entry: e, Content: (await render(e)).Content })));
+const prologue = rendered.filter((r) => r.entry.data.act === 'prologue');
+const acts = rendered.filter((r) => r.entry.data.act !== 'prologue');
+const components = { ...contentComponents, Ev: NeutralEventName, ...storyComponents };
+
+const shortcuts = [
+  { keys: ['S'], action: 'Stepper mode on or off (for presenting)' },
+  { keys: ['→', 'Space', 'PageDown'], action: 'Stepper mode: next step' },
+  { keys: ['←', 'PageUp'], action: 'Stepper mode: previous step' },
+];
+---
+
+<ReferenceLayout
+  title="Story"
+  description="Follow Port Vellmar 09:14 from 47 flat backlog tickets to a big-picture use-case map, thin testable slices, and Release 1 increments in about 10 minutes."
+  approach="use-case-2"
+  current="/use-case-2/story"
+  wide
+  shortcuts={shortcuts}
+>
+  <article class="story uc-story" data-story data-uc-story>
+    <header class="story-head">
+      <p class="eyebrow">A 10-minute read &middot; Port Vellmar, 09:14</p>
+      <h1>From 47 flat tickets to thin, testable slices</h1>
+      <p class="lede">
+        At 09:14, <em>Northern Star</em> crosses into restricted area <code>RA-07</code>. Watch how Use-Case 2.0 turns a
+        flat backlog into a living big-picture map, concise alternative flows, and vertical increments you can ship and
+        verify.
+      </p>
+      <p class="head-actions">
+        <button type="button" class="stepper-toggle" data-stepper-toggle aria-pressed="false">
+          <Icon name="presentation" /> Stepper mode
+        </button>
+        <LinkButton href={routeUrl('/use-case-2/explorer')} icon="layers" variant="quiet">
+          Open the interactive explorer
+        </LinkButton>
+      </p>
+    </header>
+    <div class="story-progress" data-story-progress aria-hidden="true"></div>
+
+    {prologue.map(({ entry, Content }) => (
+      <section class="act act-wide" aria-labelledby={`act-${entry.id}`}>
+        <h2 class="act-title" id={`act-${entry.id}`}>
+          <span>Prologue</span> {entry.data.title}
+        </h2>
+        <Content components={components} />
+      </section>
+    ))}
+
+    <div class="story-scroller">
+      <div class="story-steps">
+        {acts.map(({ entry, Content }) => (
+          <section class="act" aria-labelledby={`act-${entry.id}`}>
+            <h2 class="act-title" id={`act-${entry.id}`}>
+              <span>{entry.data.act === 'epilogue' ? 'Epilogue' : `Act ${entry.data.act}`}</span> {entry.data.title}
+            </h2>
+            <Content components={components} />
+          </section>
+        ))}
+      </div>
+      <aside class="story-scene" data-story-scene aria-label="Use-Case 2.0 progressive scene">
+        <div class="scene-sticky">
+          <StoryScene />
+        </div>
+      </aside>
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-story-live></p>
+  </article>
+</ReferenceLayout>
+
+<script>
+  import { initStoryShell } from '@/lib/story/controller';
+  import { applyStoryScene, parseStoryScene, sceneBadgeLabel } from '@/lib/use-case-2/story-scene';
+
+  const root = document.querySelector<HTMLElement>('[data-uc-story]');
+  if (root) {
+    const panel = root.querySelector<HTMLElement>('[data-uc-scene]');
+
+    initStoryShell(root, {
+      onScene(raw) {
+        if (!panel) return;
+        const state = parseStoryScene(raw);
+        applyStoryScene(panel, state);
+      },
+      announce(stepEl, index, total, raw) {
+        const title = stepEl.querySelector('.step-title')?.textContent ?? '';
+        const label = sceneBadgeLabel(parseStoryScene(raw));
+        return `Step ${index + 1} of ${total}. ${title}. Scene: ${label}.`;
+      },
+    });
+  }
+</script>

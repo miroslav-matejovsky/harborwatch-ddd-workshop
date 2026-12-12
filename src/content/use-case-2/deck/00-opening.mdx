@@ -1,0 +1,40 @@
+---
+order: 0
+section: opening
+title: Opening
+minutes: 0
+variant: '60'
+---
+import HarborMap from '@/components/harbor/HarborMap.astro';
+
+<Slide id="uc-title" layout="title" title="See the big picture, deliver in thin slices">
+  <Big size="hero">Use-Case 2.0 for Product Owners</Big>
+  <p style="font-size: var(--text-deck-lg); margin: 0;">Port Vellmar · 09:14 · Goals, flows, and testable increments</p>
+  <Notes>
+    - Welcome everyone. This is a 60-minute practical workshop on Use-Case 2.0 for Product Owners.
+    - We use the exact same fictional Port Vellmar 09:14 scenario as HarborWatch's Event Storming and DDD sessions.
+    - No 1990s UML diagrams or heavy upfront specs: we focus on goals, concise flows, thin vertical slices, and upfront tests.
+  </Notes>
+</Slide>
+
+<Slide id="uc-how-we-work" layout="diagram" density="compact" title="Port Vellmar, 09:14">
+  <Columns count={2}>
+    <div>
+      <p>At 09:14, <Id ref="northern-star" /> crosses into restricted area <Id ref="ra-07" />.</p>
+      <ul>
+        <li>Coastal sensor <Id ref="cs-03" /> tracks vessel positions.</li>
+        <li>Six harbor roles manage warnings, cameras, radio, incidents, and device health.</li>
+        <li>Question for today: how do we keep the big picture visible while slicing work small enough to ship?</li>
+      </ul>
+    </div>
+    <HarborMap
+      id="uc-deck-harbor"
+      layers={['area', 'equipment', 'track', 'vessel', 'warning']}
+      vessel={{ x: 600, y: 295, label: 'Northern Star' }}
+    />
+  </Columns>
+  <Notes>
+    - Ground the room in the shared scenario and keep tangential questions in a parking lot.
+    - **Transition:** "Let's start with what happens when a flat backlog hits Release 1 planning."
+  </Notes>
+</Slide>

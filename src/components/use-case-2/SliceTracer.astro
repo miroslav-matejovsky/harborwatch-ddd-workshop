@@ -1,0 +1,503 @@
+---
+/**
+ * View 2 of `/use-case-2/explorer/`: UC-3 Flow & Slice Tracer.
+ * Shows the 5-state Use-Case meter, Basic Flow (BF-1..BF-8), Alternative Flows (A1..A9),
+ * Special Requirements (SR1..SR4), interactive slice buttons (3.1..3.7), and detailed Slice Cards.
+ */
+import { get, index, list } from '@/lib/content/data';
+import { hotspotUrl } from '@/lib/content/links';
+import { USE_CASE_STATES } from '@/lib/use-case-2/explorer';
+
+const uc3 = await get('useCases', 'uc-3');
+
+const allSlices = await list('useCaseSlices');
+const uc3Slices = allSlices.filter((s) => s.data.useCase.id === 'uc-3');
+const hotspotsById = await index('hotspots');
+---
+
+<div class="uc-tracer">
+  <div class="uc-state-bar" aria-label="UC-3 Use-Case state ladder">
+    <div class="uc-state-bar-head">
+      <div>
+        <p class="uc-eyebrow">UC-3: Handle Navigation Warning</p>
+        <p class="uc-state-current">
+          Current state: <strong data-uc-state-summary>Simplest Story Fulfilled</strong>
+        </p>
+      </div>
+      <label class="uc-cumulative-label">
+        <input type="checkbox" checked data-cumulative-toggle />
+        <span>Cumulative (include slices up to selected)</span>
+      </label>
+    </div>
+    <ol class="uc-state-ladder">
+      {USE_CASE_STATES.map((st, idx) => (
+        <li
+          class="uc-state-step"
+          data-uc-state={st.id}
+          data-reached={idx <= 2 ? '' : undefined}
+          data-current={idx === 2 ? '' : undefined}
+        >
+          <span class="uc-state-num">{idx + 1}</span>
+          <span>{st.label}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="uc-slice-strip" role="group" aria-label="Select a UC-3 slice">
+    {uc3Slices.map((s) => (
+      <button
+        type="button"
+        id={s.id}
+        class="uc-slice-pill"
+        data-slice-select={s.id}
+        data-slice-code={s.data.code}
+        data-slice-flows={s.data.flows.join(',')}
+        data-slice-milestone={s.data.ucStateMilestone ?? ''}
+        aria-pressed={s.id === 'slice-3-1' ? 'true' : 'false'}
+      >
+        <span class="uc-slice-pill-top">
+          <strong>Slice {s.data.code}</strong>
+          <span class="uc-slice-rel">{s.data.release}</span>
+        </span>
+        <span class="uc-slice-pill-title">{s.data.title}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="uc-tracer-grid">
+    <div class="uc-flows-col">
+      <section class="uc-flow-box" aria-labelledby="uc3-bf-heading">
+        <h3 id="uc3-bf-heading">Basic Flow (BF-1 to BF-8)</h3>
+        <ol class="uc-flow-list">
+          {uc3.data.basicFlow.map((step) => (
+            <li class="uc-flow-row" data-flow-id={step.id}>
+              <span class="uc-flow-code">{step.id}</span>
+              <span class="uc-flow-text">{step.text}</span>
+              <span class="uc-flow-status" data-flow-status>
+                Not yet
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="uc-flow-box" aria-labelledby="uc3-alt-heading">
+        <h3 id="uc3-alt-heading">Alternative Flows (A1 to A9)</h3>
+        <ul class="uc-flow-list">
+          {uc3.data.altFlows.map((alt) => (
+            <li class:list={['uc-flow-row', alt.poDecision && 'uc-flow-decision']} data-flow-id={alt.id}>
+              <span class="uc-flow-code">{alt.id}</span>
+              <div class="uc-flow-body">
+                <div class="uc-flow-title-row">
+                  <strong>{alt.title}</strong>
+                  <span class="uc-branch">at {alt.branchAt}</span>
+                  {alt.poDecision && <span class="uc-po-badge">PO decision</span>}
+                </div>
+                <p class="uc-flow-outcome">{alt.outcome}</p>
+                {alt.hotspots.length > 0 && (
+                  <p class="uc-flow-lens" data-hotspot-badge>
+                    {alt.hotspots.map((hsRef, idx) => {
+                      const hs = hotspotsById.get(hsRef.id);
+                      if (!hs) return null;
+                      return (
+                        <>
+                          {idx > 0 && ' · '}
+                          <a href={hotspotUrl(hs.data.number)}>HS-{hs.data.number}</a>
+                        </>
+                      );
+                    })}
+                  </p>
+                )}
+              </div>
+              <span class="uc-flow-status" data-flow-status>
+                Not yet
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="uc-flow-box" aria-labelledby="uc3-sr-heading">
+        <h3 id="uc3-sr-heading">Special Requirements (SR1 to SR4)</h3>
+        <ul class="uc-flow-list">
+          {uc3.data.specialReqs.map((sr) => (
+            <li class="uc-flow-row" data-flow-id={sr.id}>
+              <span class="uc-flow-code">{sr.id}</span>
+              <div class="uc-flow-body">
+                <strong>{sr.title}:</strong> {sr.text}
+                {sr.hotspots.length > 0 && (
+                  <span class="uc-flow-lens" data-hotspot-badge>
+                    {' '}
+                    (
+                    {sr.hotspots.map((hsRef, idx) => {
+                      const hs = hotspotsById.get(hsRef.id);
+                      if (!hs) return null;
+                      return (
+                        <>
+                          {idx > 0 && ', '}
+                          <a href={hotspotUrl(hs.data.number)}>HS-{hs.data.number}</a>
+                        </>
+                      );
+                    })}
+                    )
+                  </span>
+                )}
+              </div>
+              <span class="uc-flow-status" data-flow-status>
+                Not yet
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <aside class="uc-slice-inspector" aria-label="Selected slice card">
+      {uc3Slices.map((s) => (
+        <article class="uc-slice-card" data-slice-card={s.id}>
+          <header class="uc-slice-card-head">
+            <span class="uc-code">Slice {s.data.code}</span>
+            <span class="uc-slice-meta">
+              {s.data.priority} &middot; {s.data.release} &middot; Est. {s.data.estimate} pts
+            </span>
+          </header>
+          <h4>{s.data.title}</h4>
+          <p class="uc-slice-story">{s.data.storySummary}</p>
+          <dl class="uc-slice-dl">
+            <div>
+              <dt>Flows covered</dt>
+              <dd class="uc-mono">{s.data.flows.join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Slice state</dt>
+              <dd class="uc-capitalize">{s.data.sliceState}</dd>
+            </div>
+            {s.data.ucStateMilestone && (
+              <div>
+                <dt>Use-Case milestone</dt>
+                <dd>
+                  {USE_CASE_STATES.find((st) => st.id === s.data.ucStateMilestone)?.label ?? s.data.ucStateMilestone}
+                </dd>
+              </div>
+            )}
+          </dl>
+          <div class="uc-tests-box">
+            <h5>Upfront test cases</h5>
+            <ul>
+              {s.data.tests.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </aside>
+  </div>
+</div>
+
+<style>
+  .uc-tracer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  .uc-state-bar {
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .uc-state-bar-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+  .uc-eyebrow {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+  .uc-state-current {
+    margin: 0.15rem 0 0;
+    font-size: 1rem;
+  }
+  .uc-cumulative-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .uc-state-ladder {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.45rem;
+  }
+  .uc-state-step {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .uc-state-step[data-reached] {
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 650;
+  }
+  .uc-state-step[data-current] {
+    border-width: 2px;
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  }
+  .uc-state-num {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.78rem;
+  }
+  .uc-slice-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+    gap: 0.55rem;
+  }
+  .uc-slice-pill {
+    text-align: left;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.45rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+    font: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .uc-slice-pill[data-included] {
+    border-color: var(--color-accent);
+  }
+  .uc-slice-pill[data-current] {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  }
+  .uc-slice-pill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.84rem;
+  }
+  .uc-slice-rel {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--color-muted);
+  }
+  .uc-slice-pill-title {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    line-height: 1.25;
+  }
+  .uc-tracer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .uc-flows-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .uc-flow-box {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .uc-flow-box h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  .uc-flow-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .uc-flow-row {
+    display: grid;
+    grid-template-columns: 3.3rem minmax(0, 1fr) auto;
+    gap: 0.6rem;
+    align-items: start;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    font-size: 0.9rem;
+  }
+  .uc-flow-decision {
+    border-style: dashed;
+  }
+  .uc-flow-row[data-covered] {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface));
+  }
+  .uc-flow-code {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: var(--color-accent);
+  }
+  .uc-flow-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .uc-branch {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--color-muted);
+  }
+  .uc-po-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.05rem 0.38rem;
+    border-radius: 0.25rem;
+    border: 1px dashed var(--color-accent);
+    color: var(--color-accent);
+  }
+  .uc-flow-outcome {
+    margin: 0.2rem 0 0;
+    font-size: 0.84rem;
+    color: var(--color-muted);
+  }
+  .uc-flow-lens {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+  }
+  .uc-flow-status {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.12rem 0.42rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .uc-flow-row[data-covered] .uc-flow-status {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+  .uc-slice-inspector {
+    position: sticky;
+    top: 4.5rem;
+  }
+  .uc-slice-card {
+    padding: 1.2rem 1.3rem;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .uc-slice-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .uc-code {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    color: var(--color-accent);
+  }
+  .uc-slice-meta {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .uc-slice-card h4 {
+    margin: 0 0 0.45rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+  .uc-slice-story {
+    margin: 0 0 0.85rem;
+    color: var(--color-muted);
+  }
+  .uc-slice-dl {
+    margin: 0 0 0.9rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .uc-slice-dl dt {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+  }
+  .uc-slice-dl dd {
+    margin: 0.1rem 0 0;
+    font-size: 0.9rem;
+  }
+  .uc-mono {
+    font-family: var(--font-mono);
+    font-size: 0.84rem !important;
+  }
+  .uc-capitalize {
+    text-transform: capitalize;
+  }
+  .uc-tests-box {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .uc-tests-box h5 {
+    margin: 0 0 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+  .uc-tests-box ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.88rem;
+  }
+  .uc-tests-box li {
+    margin-bottom: 0.35rem;
+  }
+  @media (max-width: 60rem) {
+    .uc-tracer-grid {
+      grid-template-columns: 1fr;
+    }
+    .uc-slice-inspector {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,170 @@
+---
+/**
+ * Composes the three Use-Case 2.0 Explorer views (Map, UC-3 Flow & Slice Tracer, Delivery View),
+ * ARIA tablist controls, and optional Event Storming Hot-Spot and DDD-Context lenses.
+ */
+import UseCaseMap from './UseCaseMap.astro';
+import SliceTracer from './SliceTracer.astro';
+import DeliveryView from './DeliveryView.astro';
+---
+
+<div class="uc-explorer" data-uc-explorer data-active-view="map">
+  <div class="uc-toolbar">
+    <div class="uc-tabs" role="tablist" aria-label="Use-Case 2.0 Explorer views">
+      <button
+        type="button"
+        role="tab"
+        id="uc-tab-map"
+        aria-controls="uc-panel-map"
+        aria-selected="true"
+        data-uc-view-tab="map"
+        class="uc-tab"
+      >
+        1. Big-Picture Map
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="uc-tab-tracer"
+        aria-controls="uc-panel-tracer"
+        aria-selected="false"
+        tabindex="-1"
+        data-uc-view-tab="tracer"
+        class="uc-tab"
+      >
+        2. UC-3 Flow &amp; Slice Tracer
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="uc-tab-delivery"
+        aria-controls="uc-panel-delivery"
+        aria-selected="false"
+        tabindex="-1"
+        data-uc-view-tab="delivery"
+        class="uc-tab"
+      >
+        3. Delivery View (Scrum / Kanban)
+      </button>
+    </div>
+
+    <div class="uc-lenses" aria-label="Optional cross-approach lenses">
+      <label class="uc-lens-toggle">
+        <input type="checkbox" data-hotspot-lens-toggle />
+        <span>Show Event Storming hot spots</span>
+      </label>
+      <label class="uc-lens-toggle">
+        <input type="checkbox" data-ddd-lens-toggle />
+        <span>Show DDD contexts</span>
+      </label>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-uc-live></p>
+
+  <section id="uc-panel-map" role="tabpanel" aria-labelledby="uc-tab-map" data-uc-view-panel="map" class="uc-panel">
+    <h2 class="uc-panel-heading">1. Big-Picture Use-Case Map</h2>
+    <UseCaseMap />
+  </section>
+
+  <section
+    id="uc-panel-tracer"
+    role="tabpanel"
+    aria-labelledby="uc-tab-tracer"
+    data-uc-view-panel="tracer"
+    class="uc-panel"
+  >
+    <h2 class="uc-panel-heading">2. UC-3 Flow &amp; Slice Tracer</h2>
+    <SliceTracer />
+  </section>
+
+  <section
+    id="uc-panel-delivery"
+    role="tabpanel"
+    aria-labelledby="uc-tab-delivery"
+    data-uc-view-panel="delivery"
+    class="uc-panel"
+  >
+    <h2 class="uc-panel-heading">3. Delivery View: Scrum Increments &amp; Kanban Flow</h2>
+    <DeliveryView />
+  </section>
+</div>
+
+<style>
+  .uc-explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+  .uc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.9rem 1.4rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .uc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .uc-tab {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.4rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .uc-tab[aria-selected='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+  .uc-lenses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.1rem;
+  }
+  .uc-lens-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .uc-panel-heading {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  /* Cross-approach lenses are hidden until toggled on (when JS is active). */
+  :global(html.js) .uc-explorer:not([data-hotspot-lens]) :global([data-hotspot-badge]) {
+    display: none;
+  }
+  :global(html.js) .uc-explorer:not([data-ddd-lens]) :global([data-ddd-badge]) {
+    display: none;
+  }
+
+  /* No-JS readability: show all three views and all details linearly without JS tabs. */
+  :global(html:not(.js)) .uc-toolbar {
+    display: none;
+  }
+  :global(html:not(.js)) .uc-panel + .uc-panel {
+    margin-top: 2rem;
+  }
+  :global(html:not(.js)) :global(.uc-detail-card + .uc-detail-card),
+  :global(html:not(.js)) :global(.uc-slice-card + .uc-slice-card),
+  :global(html:not(.js)) :global([data-delivery-panel] + [data-delivery-panel]) {
+    margin-top: 1rem;
+  }
+</style>

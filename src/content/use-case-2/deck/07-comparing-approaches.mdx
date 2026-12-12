@@ -1,0 +1,63 @@
+---
+order: 7
+section: comparing
+title: Working with Event Storming and DDD
+minutes: 6
+variant: '60'
+---
+<Slide id="uc-three-lenses" density="dense" title="One Port Vellmar scenario, three peer lenses" story="uc-epilogue-compare">
+  <Columns count={3}>
+    <div>
+      <h3>Event Storming</h3>
+      <p><strong>Question:</strong> What happens over time, and where do people disagree?</p>
+      <p><strong>Output:</strong> Shared timeline + prioritized hot spots.</p>
+    </div>
+    <div>
+      <h3>Use-Case 2.0</h3>
+      <p><strong>Question:</strong> What goals must the system fulfill, and how do we slice them?</p>
+      <p><strong>Output:</strong> Big-picture map, flows, thin testable slices, increments.</p>
+    </div>
+    <div>
+      <h3>Domain-Driven Design</h3>
+      <p><strong>Question:</strong> Which words mean what, and who owns each rule?</p>
+      <p><strong>Output:</strong> Bounded contexts, per-context glossary, invariants.</p>
+    </div>
+  </Columns>
+  <Notes>
+    - No mandatory sequence: teams can start with whichever question hurts most today.
+    - All 19 Event Storming hot spots map directly onto HarborWatch's use cases and alternative flows.
+  </Notes>
+</Slide>
+
+<Slide id="uc-language-limit" density="compact" title="Honest limit: where a single glossary stretches" story="uc-act-5-language">
+  <p>Use-Case 2.0 assumes one shared glossary. In Port Vellmar, three everyday words split across subsystems:</p>
+  <ul>
+    <li><strong>"vessel":</strong> Registered Vessel (<Id ref="vr-1182" />) vs. moving Track (<Id ref="t-204" />) vs. camera Visual Subject</li>
+    <li><strong>"available":</strong> Device Health (working hardware) vs. Visual Surveillance (eligible and free)</li>
+    <li><strong>"resolved":</strong> Navigation Warning cleared on exit vs. Operational Incident closed after review</li>
+  </ul>
+  <Notes>
+    - Being honest about limitations builds trust. When words mean different things in different parts of the product, DDD's bounded contexts and ubiquitous language step in.
+  </Notes>
+</Slide>
+
+<Slide id="uc-not-a-context" title="A use case is NOT a bounded context">
+  <Big>One slice often crosses several contexts.</Big>
+  <p><code>UC-3: Handle Navigation Warning</code> touches <strong>four</strong> DDD bounded contexts: Vessel Tracking, Geographic Area Management, Navigation Safety, and Operational Visualization.</p>
+  <p>Use cases slice <em>user value</em>; bounded contexts separate <em>models and language</em>.</p>
+  <Notes>
+    - Crucial distinction for POs who work with both approaches: never turn every use case into a separate team or bounded context.
+  </Notes>
+</Slide>
+
+<Slide id="uc-slices-across-contexts" variant="90" minutes={5} density="compact" title="Tracing Slice 3.1 across four DDD contexts">
+  <ol>
+    <li><strong>Vessel Tracking:</strong> updates <Id ref="t-204" /> position inside <Id ref="ra-07" />.</li>
+    <li><strong>Geographic Area Management:</strong> supplies active <Id ref="ra-07" /> rev 2 validity window.</li>
+    <li><strong>Navigation Safety:</strong> evaluates entry rule and raises <Id ref="nw-5531" /> (no duplicates).</li>
+    <li><strong>Operational Visualization:</strong> displays <Id ref="nw-5531" /> with severity and track age.</li>
+  </ol>
+  <Notes>
+    - 90-minute extension: show how toggling the DDD Context lens in `/use-case-2/explorer/` makes these exact cross-context dependencies visible.
+  </Notes>
+</Slide>

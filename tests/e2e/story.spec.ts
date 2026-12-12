@@ -93,3 +93,35 @@ test.describe('event storming story', () => {
     for (const hash of new Set(hrefs)) await expect(page.locator(hash)).toHaveAttribute('data-step', '');
   });
 });
+
+test.describe('use-case 2.0 story', () => {
+  test('a step hash lands on the step and updates the sticky scene', async ({ page }) => {
+    await page.goto('use-case-2/story/#uc-act-3-slices');
+    await page.waitForSelector('[data-uc-story][data-ready]');
+    await expect(page.locator('#uc-act-3-slices')).toHaveAttribute('data-active', '');
+    await expect(page.locator('[data-uc-scene]')).toHaveAttribute('data-active-scene', 'slices');
+  });
+
+  test('stepper mode moves one step at a time with clicker keys', async ({ page }) => {
+    await page.goto('use-case-2/story/?stepper=1#uc-act-4-increments');
+    await page.waitForSelector('[data-uc-story][data-ready]');
+    await expect(page.locator('[data-uc-scene]')).toHaveAttribute('data-active-scene', 'increments');
+    await page.keyboard.press('PageDown');
+    await expect(page).toHaveURL(/#uc-act-4-release$/);
+    await page.keyboard.press('PageDown');
+    await expect(page).toHaveURL(/#uc-act-4-kanban$/);
+    await expect(page.locator('[data-uc-scene]')).toHaveAttribute('data-active-scene', 'kanban');
+    await page.keyboard.press('PageUp');
+    await expect(page).toHaveURL(/#uc-act-4-release$/);
+  });
+
+  test('every Use-Case 2.0 deck "See it in the story" link lands on an existing step', async ({ page }) => {
+    await page.goto('use-case-2/deck/');
+    const hrefs = await page
+      .locator('[data-story-link]')
+      .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).hash));
+    expect(hrefs.length).toBeGreaterThan(0);
+    await page.goto('use-case-2/story/');
+    for (const hash of new Set(hrefs)) await expect(page.locator(hash)).toHaveAttribute('data-step', '');
+  });
+});

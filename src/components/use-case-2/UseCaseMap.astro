@@ -1,0 +1,398 @@
+---
+/**
+ * View 1 of `/use-case-2/explorer/`: Big-Picture Map of actors (human, machine, external) and
+ * all 8 Port Vellmar use cases (`UC-1`..`UC-7` + `UC-I1`), with an accessible detail inspector.
+ */
+import { index, list } from '@/lib/content/data';
+import { contextUrl, hotspotUrl } from '@/lib/content/links';
+
+const actors = await list('useCaseActors');
+const useCases = await list('useCases');
+const slices = await list('useCaseSlices');
+const hotspotsById = await index('hotspots');
+const contextsById = await index('contexts');
+const requirementsById = await index('requirements');
+const actorsById = new Map(actors.map((a) => [a.id, a]));
+
+const slicesByUc = new Map<string, typeof slices>();
+for (const s of slices) {
+  const ucId = s.data.useCase.id;
+  const arr = slicesByUc.get(ucId) ?? [];
+  arr.push(s);
+  slicesByUc.set(ucId, arr);
+}
+---
+
+<div class="uc-map-layout">
+  <div class="uc-map-actors" aria-label="HarborWatch actors">
+    <h3 class="uc-subhead">Actors</h3>
+    <ul class="uc-actor-list">
+      {actors.map((actor) => (
+        <li class:list={['uc-actor-chip', `uc-actor-${actor.data.kind}`]}>
+          <span class="uc-actor-name">{actor.data.name}</span>
+          {actor.data.kind === 'machine' && <span class="uc-tag uc-tag-machine">[Machine]</span>}
+          {actor.data.kind === 'external' && <span class="uc-tag uc-tag-external">[External]</span>}
+          <span class="uc-actor-summary">{actor.data.summary}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="uc-map-canvas">
+    <h3 class="uc-subhead">HarborWatch System Boundary (8 Use Cases)</h3>
+    <ul class="uc-tile-grid" aria-label="Use cases">
+      {useCases.map((uc) => {
+        const primary = actorsById.get(uc.data.primaryActor.id);
+        const ucSlices = slicesByUc.get(uc.id) ?? [];
+        return (
+          <li id={uc.id} class="uc-tile-item">
+            <button
+              type="button"
+              class:list={['uc-tile', uc.data.hero && 'uc-tile-hero', uc.data.infrastructure && 'uc-tile-infra']}
+              data-uc-select={uc.id}
+              data-uc-name={`${uc.data.code}: ${uc.data.name}`}
+              aria-pressed={uc.id === 'uc-3' ? 'true' : 'false'}
+            >
+              <span class="uc-tile-top">
+                <span class="uc-code">{uc.data.code}</span>
+                <span class="uc-prio">{uc.data.priority}</span>
+                {uc.data.infrastructure && <span class="uc-tag uc-tag-infra">[Infra]</span>}
+                {uc.data.hero && <span class="uc-tag uc-tag-hero">Hero</span>}
+              </span>
+              <strong class="uc-tile-name">{uc.data.name}</strong>
+              <span class="uc-tile-actor">
+                Primary: {primary?.data.name ?? uc.data.primaryActor.id}
+                {primary?.data.kind === 'machine' && ' [Machine]'}
+              </span>
+              <span class="uc-tile-meta">
+                {uc.data.release} &middot; {uc.data.size} &middot; {ucSlices.length} slices
+              </span>
+              {uc.data.hotspots.length > 0 && (
+                <span class="uc-lens-row" data-hotspot-badge>
+                  {uc.data.hotspots.map((hsRef) => {
+                    const hs = hotspotsById.get(hsRef.id);
+                    return hs ? <span class="uc-hs-pill">HS-{hs.data.number}</span> : null;
+                  })}
+                </span>
+              )}
+              {uc.data.contexts.length > 0 && (
+                <span class="uc-lens-row" data-ddd-badge>
+                  {uc.data.contexts.map((ctxRef) => {
+                    const ctx = contextsById.get(ctxRef.id);
+                    return ctx ? <span class="uc-ddd-pill">{ctx.data.name}</span> : null;
+                  })}
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="uc-inspector" aria-label="Selected use-case details">
+      {useCases.map((uc) => {
+        const primary = actorsById.get(uc.data.primaryActor.id);
+        const secondary = uc.data.secondaryActors.map((ref) => actorsById.get(ref.id)?.data.name).filter(Boolean);
+        const req = uc.data.requirementRef ? requirementsById.get(uc.data.requirementRef.id) : undefined;
+        const ucSlices = slicesByUc.get(uc.id) ?? [];
+        return (
+          <article class="uc-detail-card" data-uc-detail={uc.id}>
+            <header class="uc-detail-head">
+              <div>
+                <p class="uc-detail-code">
+                  {uc.data.code} &middot; {uc.data.priority} &middot; {uc.data.release} &middot; Size {uc.data.size}
+                  {uc.data.infrastructure && ' · [Infra]'}
+                </p>
+                <h4>{uc.data.name}</h4>
+              </div>
+              {uc.id === 'uc-3' && (
+                <button type="button" class="uc-action-btn" data-uc-open-tracer>
+                  Trace UC-3 flows &amp; slices &rarr;
+                </button>
+              )}
+            </header>
+            <p class="uc-detail-goal">
+              <strong>Goal:</strong> {uc.data.goal}
+            </p>
+            <p class="uc-detail-summary">{uc.data.summary}</p>
+            <dl class="uc-detail-dl">
+              <div>
+                <dt>Primary actor</dt>
+                <dd>
+                  {primary?.data.name ?? uc.data.primaryActor.id}
+                  {primary?.data.kind === 'machine' && ' [Machine]'}
+                  {uc.data.triggerNote && <span class="uc-trigger-note"> ({uc.data.triggerNote})</span>}
+                </dd>
+              </div>
+              {secondary.length > 0 && (
+                <div>
+                  <dt>Secondary actors</dt>
+                  <dd>{secondary.join(', ')}</dd>
+                </div>
+              )}
+              {req && (
+                <div>
+                  <dt>Source requirement</dt>
+                  <dd>
+                    <strong>{req.data.label}:</strong> {req.data.text}
+                  </dd>
+                </div>
+              )}
+              {ucSlices.length > 0 && (
+                <div>
+                  <dt>Vertical slices ({ucSlices.length})</dt>
+                  <dd>{ucSlices.map((s) => `${s.data.code} (${s.data.release})`).join(' · ')}</dd>
+                </div>
+              )}
+            </dl>
+
+            {uc.data.hotspots.length > 0 && (
+              <div class="uc-lens-panel" data-hotspot-badge>
+                <strong>Event Storming hot spots:</strong>{' '}
+                {uc.data.hotspots.map((hsRef, idx) => {
+                  const hs = hotspotsById.get(hsRef.id);
+                  if (!hs) return null;
+                  return (
+                    <>
+                      {idx > 0 && ', '}
+                      <a href={hotspotUrl(hs.data.number)}>
+                        HS-{hs.data.number}: {hs.data.question}
+                      </a>
+                    </>
+                  );
+                })}
+              </div>
+            )}
+
+            {uc.data.contexts.length > 0 && (
+              <div class="uc-lens-panel" data-ddd-badge>
+                <strong>DDD bounded contexts touched:</strong>{' '}
+                {uc.data.contexts.map((ctxRef, idx) => {
+                  const ctx = contextsById.get(ctxRef.id);
+                  if (!ctx) return null;
+                  return (
+                    <>
+                      {idx > 0 && ', '}
+                      <a href={contextUrl(ctx.id)}>{ctx.data.name}</a>
+                    </>
+                  );
+                })}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</div>
+
+<style>
+  .uc-map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .uc-subhead {
+    margin: 0 0 0.7rem;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+  }
+  .uc-actor-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .uc-actor-chip {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.45rem;
+    background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .uc-actor-machine,
+  .uc-actor-external {
+    border-style: dashed;
+  }
+  .uc-actor-name {
+    font-weight: 750;
+    font-size: 0.92rem;
+  }
+  .uc-actor-summary {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    line-height: 1.3;
+  }
+  .uc-tag {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.08rem 0.4rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-paper);
+  }
+  .uc-tag-hero {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .uc-tile-grid {
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+    gap: 0.75rem;
+  }
+  .uc-tile {
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font: inherit;
+  }
+  .uc-tile-infra {
+    border-style: dashed;
+  }
+  .uc-tile[data-selected] {
+    border-color: var(--color-accent);
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .uc-tile-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .uc-code {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--color-accent);
+  }
+  .uc-prio {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .uc-tile-name {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .uc-tile-actor,
+  .uc-tile-meta {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+  }
+  .uc-lens-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.2rem;
+  }
+  .uc-hs-pill,
+  .uc-ddd-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.08rem 0.38rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-paper);
+  }
+  .uc-detail-card {
+    padding: 1.2rem 1.35rem;
+    border: 2px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .uc-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+  .uc-detail-code {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .uc-detail-head h4 {
+    margin: 0.15rem 0 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+  .uc-action-btn {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 0.4rem;
+    background: var(--color-accent);
+    color: var(--color-paper);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .uc-detail-goal,
+  .uc-detail-summary {
+    margin: 0 0 0.6rem;
+  }
+  .uc-detail-summary {
+    color: var(--color-muted);
+  }
+  .uc-detail-dl {
+    margin: 0.8rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.7rem 1.2rem;
+  }
+  .uc-detail-dl dt {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+  }
+  .uc-detail-dl dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.92rem;
+  }
+  .uc-trigger-note {
+    color: var(--color-muted);
+    font-size: 0.86rem;
+  }
+  .uc-lens-panel {
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 58rem) {
+    .uc-map-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

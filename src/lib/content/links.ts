@@ -25,7 +25,13 @@ export type Route =
   | '/event-storming/story'
   | '/event-storming/deck'
   | '/event-storming/deck/presenter'
-  | '/event-storming/board';
+  | '/event-storming/board'
+  | '/use-case-2'
+  | '/use-case-2/story'
+  | '/use-case-2/deck'
+  | '/use-case-2/deck/presenter'
+  | '/use-case-2/explorer'
+  | '/use-case-2/cheat-sheet';
 
 export const routeUrl = (route: Route): string => withBase(route === '/' ? '/' : `${route}/`);
 
@@ -42,3 +48,5 @@ export const contextUrl = (contextId: string): string => hashed('/ddd/contexts',
 export const hotspotUrl = (number: number): string => hashed('/event-storming/board', `hotspot-${number}`);
 export const eventUrl = (eventId: string): string => hashed('/ddd/glossary', `event-${eventId}`);
 export const faqUrl = (faqId: string): string => hashed('/ddd/faq', faqId);
+export const useCaseUrl = (ucId: string): string => hashed('/use-case-2/explorer', ucId);
+export const sliceUrl = (sliceId: string): string => hashed('/use-case-2/explorer', sliceId);

@@ -47,6 +47,12 @@ const modes: { route: Route; icon: IconName; title: string; text: string }[] = [
     text: 'Discover the 09:14 timeline with your team on the standalone Event Storming board before or alongside DDD.',
   },
   {
+    route: '/use-case-2',
+    icon: 'layers',
+    title: 'Use-Case 2.0 (companion)',
+    text: 'Keep actors, flows, and thin testable slices visible across releases alongside DDD boundaries.',
+  },
+  {
     route: '/ddd/cheat-sheet',
     icon: 'printer',
     title: 'Cheat sheet',
@@ -155,7 +161,8 @@ const modes: { route: Route; icon: IconName; title: string; text: string }[] = [
             <a href={routeUrl('/ddd/contexts')}>contexts explorer</a>.
           </li>
           <li>
-            Walk your team through the <a href={routeUrl('/event-storming')}>Event Storming board</a>, then check the{' '}
+            Walk your team through the <a href={routeUrl('/event-storming')}>Event Storming board</a> or the{' '}
+            <a href={routeUrl('/use-case-2')}>Use-Case 2.0 explorer</a>, then check the{' '}
             <a href={routeUrl('/ddd/faq')}>FAQ</a>.
           </li>
         </ol>

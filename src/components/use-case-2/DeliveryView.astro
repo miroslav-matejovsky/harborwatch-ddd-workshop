@@ -1,0 +1,303 @@
+---
+/**
+ * View 3 of `/use-case-2/explorer/`: Delivery View comparing Scrum Increments (Inc 1..4 + Release 2)
+ * against a Kanban WIP-limited slice flow board on the exact same 19 Port Vellmar slices.
+ */
+import { index, list } from '@/lib/content/data';
+
+const increments = await list('useCaseIncrements');
+const slices = await list('useCaseSlices');
+const useCasesById = await index('useCases');
+const slicesById = new Map(slices.map((s) => [s.id, s]));
+
+const kanbanColumns = [
+  { id: 'input', label: 'Input Queue (R2)', wip: null },
+  { id: 'prep-doing', label: 'Prep Doing', wip: 2 },
+  { id: 'prep-done', label: 'Prep Done', wip: 2 },
+  { id: 'dev-doing', label: 'Dev Doing', wip: 3 },
+  { id: 'dev-done', label: 'Dev Done', wip: 2 },
+  { id: 'system-doing', label: 'System Verify', wip: 2 },
+  { id: 'live', label: 'Live / Verified', wip: null },
+] as const;
+---
+
+<div id="delivery" class="uc-delivery">
+  <div class="uc-delivery-bar">
+    <p class="uc-delivery-intro">
+      The same 19 slices work in time-boxed <strong>Scrum Increments</strong> or continuous <strong>Kanban flow</strong>{' '}
+      with WIP limits.
+    </p>
+    <div class="uc-mode-toggle" role="group" aria-label="Delivery view mode">
+      <button type="button" class="uc-mode-btn" data-delivery-mode="increments" aria-pressed="true">
+        Scrum Increments (R1 &amp; R2)
+      </button>
+      <button type="button" class="uc-mode-btn" data-delivery-mode="kanban" aria-pressed="false">
+        Kanban Slice Flow
+      </button>
+    </div>
+  </div>
+
+  <div class="uc-inc-grid" data-delivery-panel="increments">
+    {increments.map((inc) => {
+      const incSlices = inc.data.slices
+        .map((ref) => slicesById.get(ref.id))
+        .filter((s): s is (typeof slices)[number] => Boolean(s));
+      const totalPts = incSlices.reduce((sum, s) => sum + s.data.estimate, 0);
+      return (
+        <section class:list={['uc-inc-card', inc.data.release === 'R2' && 'uc-inc-r2']}>
+          <header class="uc-inc-head">
+            <span class="uc-inc-label">{inc.data.label}</span>
+            <span class="uc-inc-pts">
+              {inc.data.release} &middot; {totalPts} pts
+            </span>
+          </header>
+          <h3>{inc.data.title}</h3>
+          <p class="uc-inc-goal">{inc.data.goal}</p>
+          <ul class="uc-inc-slices">
+            {incSlices.map((s) => {
+              const uc = useCasesById.get(s.data.useCase.id);
+              return (
+                <li class="uc-inc-slice">
+                  <span class="uc-inc-slice-top">
+                    <strong>
+                      {uc?.data.code ?? s.data.useCase.id} / Slice {s.data.code}
+                    </strong>
+                    <span class="uc-slice-state-tag">{s.data.sliceState}</span>
+                  </span>
+                  <span>{s.data.title}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+
+  <div class="uc-kanban-wrap" data-delivery-panel="kanban">
+    <div class="uc-kanban-board">
+      {kanbanColumns.map((col) => {
+        const colSlices = slices.filter((s) => s.data.kanbanStage === col.id);
+        return (
+          <section class="uc-kanban-col">
+            <header class="uc-kanban-head">
+              <h3>{col.label}</h3>
+              <span class="uc-kanban-wip">
+                {colSlices.length}
+                {col.wip !== null ? ` / WIP ${col.wip}` : ''}
+              </span>
+            </header>
+            <ul class="uc-kanban-list">
+              {colSlices.map((s) => {
+                const uc = useCasesById.get(s.data.useCase.id);
+                return (
+                  <li class="uc-kanban-card">
+                    <span class="uc-kanban-card-top">
+                      <strong>Slice {s.data.code}</strong>
+                      <span>{uc?.data.code}</span>
+                    </span>
+                    <span class="uc-kanban-title">{s.data.title}</span>
+                    <span class="uc-kanban-state">State: {s.data.sliceState}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</div>
+
+<style>
+  .uc-delivery {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .uc-delivery-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem 1.2rem;
+  }
+  .uc-delivery-intro {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .uc-delivery-intro strong {
+    color: var(--color-ink);
+  }
+  .uc-mode-toggle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .uc-mode-btn {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.4rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .uc-mode-btn[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+  .uc-inc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+  }
+  .uc-inc-card {
+    padding: 1.05rem 1.15rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .uc-inc-r2 {
+    border-style: dashed;
+  }
+  .uc-inc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .uc-inc-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+  .uc-inc-pts {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+  .uc-inc-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+  .uc-inc-goal {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-muted);
+  }
+  .uc-inc-slices {
+    list-style: none;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .uc-inc-slice {
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .uc-inc-slice-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .uc-slice-state-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-muted);
+  }
+  .uc-kanban-wrap {
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+  }
+  .uc-kanban-board {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(12rem, 1fr));
+    gap: 0.65rem;
+    min-width: 72rem;
+  }
+  .uc-kanban-col {
+    padding: 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .uc-kanban-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .uc-kanban-head h3 {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+  .uc-kanban-wip {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .uc-kanban-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .uc-kanban-card {
+    padding: 0.55rem 0.6rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    background: var(--color-paper);
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    font-size: 0.82rem;
+  }
+  .uc-kanban-card-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--color-accent);
+  }
+  .uc-kanban-title {
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .uc-kanban-state {
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    text-transform: capitalize;
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+order: 5
+act: V
+title: Know when it fits -- and where it stops
+---
+import { routeUrl } from '@/lib/content/links';
+
+<Step id="uc-act-5-fit" title="When plain user stories win" scene="scene: fit-matrix">
+Use-Case 2.0 is a tool, not a religion. Plot your product on two axes: how easily the team can reach domain experts (SME access) and how costly a mistake is (error severity).
+
+When experts sit beside the team and mistakes are cheap to fix, plain User Stories are lighter and faster. When error severity is high -- like maritime navigation warnings -- or experts are hard to schedule, Use-Case 2.0 protects the team with explicit alternative flows and upfront test cases.
+</Step>
+
+<Step id="uc-act-5-language" title="Where a single glossary starts to stretch" scene="scene: language-limit">
+Use-Case 2.0 assumes one shared glossary across the system, and Port Vellmar soon reveals the limit of that assumption. The word **vessel** means a registry entry (<Id ref="vr-1182" />) in one place, a moving track (<Id ref="t-204" />) in another, and a camera subject in `UC-4`.
+
+The same collision hits **available** (working hardware vs. eligible camera) and **resolved** (warning cleared on exit vs. incident closed after review). When language splits across subsystems like this, <a href={routeUrl('/ddd')}>Domain-Driven Design</a> is the sharper lens.
+</Step>

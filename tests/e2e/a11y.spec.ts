@@ -15,6 +15,11 @@ const pages = [
   'event-storming/story/',
   'event-storming/deck/',
   'event-storming/board/',
+  'use-case-2/',
+  'use-case-2/story/',
+  'use-case-2/deck/',
+  'use-case-2/explorer/',
+  'use-case-2/cheat-sheet/',
 ];
 
 for (const theme of ['reading', 'projector'] as const) {

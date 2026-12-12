@@ -1,0 +1,48 @@
+---
+/**
+ * `/use-case-2/deck/`: the 60-minute standalone Use-Case 2.0 session rendered via DeckPage.
+ */
+import { getCollection, render } from 'astro:content';
+import DeckPage from '@/components/deck/DeckPage.astro';
+import NeutralEventName from '@/components/event-storming/NeutralEventName.astro';
+import UseCaseSlide from '@/components/use-case-2/UseCaseSlide.astro';
+import { contentComponents } from '@/components/content';
+import { deckComponents } from '@/components/deck';
+
+const entries = (await getCollection('useCaseDeck')).sort((a, b) => a.data.order - b.data.order);
+const sections = await Promise.all(
+  entries.map(async (entry) => ({
+    id: entry.id,
+    data: entry.data,
+    Content: (await render(entry)).Content,
+  })),
+);
+const components = {
+  ...contentComponents,
+  Ev: NeutralEventName,
+  ...deckComponents,
+  Slide: UseCaseSlide,
+};
+---
+
+<DeckPage
+  deckId="use-case-2"
+  title="Deck"
+  description="The 60-minute presenter-led Use-Case 2.0 session on the Port Vellmar 09:14 scenario."
+  heading="HarborWatch: Use-Case 2.0 for Product Owners (slides)"
+  presenterRoute="/use-case-2/deck/presenter"
+  homeRoute="/use-case-2"
+  homeLabel="Use-Case 2.0"
+>
+  {sections.map(({ id, data, Content }) => (
+    <div
+      data-deck-section
+      data-section={id}
+      data-section-title={data.title}
+      data-minutes={data.minutes}
+      data-variant={data.variant}
+    >
+      <Content components={components} />
+    </div>
+  ))}
+</DeckPage>

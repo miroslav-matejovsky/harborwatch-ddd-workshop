@@ -16,8 +16,8 @@
     identifiers: Record<string, string>;
     vesselName: string;
     presenter?: boolean;
-    sceneKey?: string;
-    initial?: string;
+    sceneKey?: string | undefined;
+    initial?: string | undefined;
     size?: 'deck' | 'page';
   }
 

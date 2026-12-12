@@ -20,6 +20,7 @@ const yamlFile = (path: string) =>
 const sharedData = (name: string) => yamlFile(`src/content/shared/data/${name}.yaml`);
 const dddData = (name: string) => yamlFile(`src/content/ddd/data/${name}.yaml`);
 const esData = (name: string) => yamlFile(`src/content/event-storming/data/${name}.yaml`);
+const ucData = (name: string) => yamlFile(`src/content/use-case-2/data/${name}.yaml`);
 
 const order = z.number();
 
@@ -443,6 +444,155 @@ const board = defineCollection({
   }),
 });
 
+const useCaseComparisons = defineCollection({
+  loader: ucData('comparisons'),
+  schema: z.object({
+    order,
+    kind: z.enum(['principle', 'hub-spoke', 'term-bridge', 'myth', 'fit-quadrant', 'story-shared', 'story-added']),
+    number: z.number().optional(),
+    title: z.string().optional(),
+    summary: z.string().optional(),
+    harborwatch: z.string().optional(),
+    ucTerm: z.string().optional(),
+    meaning: z.string().optional(),
+    scrumEquivalent: z.string().optional(),
+    bddEquivalent: z.string().optional(),
+    oldWay: z.string().optional(),
+    newWay: z.string().optional(),
+    smeAccess: z.string().optional(),
+    errorSeverity: z.string().optional(),
+    recommendation: z.string().optional(),
+    recommendedApproach: z.enum(['user-stories', 'use-case-2']).optional(),
+  }),
+});
+
+const useCaseActors = defineCollection({
+  loader: ucData('actors'),
+  schema: z.object({
+    order,
+    name: z.string(),
+    kind: z.enum(['human', 'machine', 'external']),
+    roleRef: reference('roles').optional(),
+    castRef: reference('cast').optional(),
+    summary: z.string(),
+  }),
+});
+
+const useCases = defineCollection({
+  loader: ucData('use-cases'),
+  schema: z.object({
+    order,
+    code: z.string(),
+    name: z.string(),
+    goal: z.string(),
+    primaryActor: reference('useCaseActors'),
+    triggerNote: z.string().optional(),
+    secondaryActors: z.array(reference('useCaseActors')).default([]),
+    priority: z.enum(['MUST', 'SHOULD', 'COULD', 'WOULD']),
+    release: z.string(),
+    size: z.string(),
+    complexity: z.string(),
+    hero: z.boolean().default(false),
+    infrastructure: z.boolean().default(false),
+    requirementRef: reference('requirements').optional(),
+    hotspots: z.array(reference('hotspots')).default([]),
+    contexts: z.array(reference('contexts')).default([]),
+    summary: z.string(),
+    basicFlow: z
+      .array(
+        z.object({
+          id: z.string(),
+          step: z.number(),
+          text: z.string(),
+        }),
+      )
+      .default([]),
+    altFlows: z
+      .array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          branchAt: z.string(),
+          outcome: z.string(),
+          criteria: z.array(z.string()).default([]),
+          hotspots: z.array(reference('hotspots')).default([]),
+          poDecision: z.boolean().default(false),
+        }),
+      )
+      .default([]),
+    specialReqs: z
+      .array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          text: z.string(),
+          hotspots: z.array(reference('hotspots')).default([]),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+const useCaseSlices = defineCollection({
+  loader: ucData('slices'),
+  schema: z.object({
+    order,
+    code: z.string(),
+    useCase: reference('useCases'),
+    title: z.string(),
+    storySummary: z.string(),
+    flows: z.array(z.string()).default([]),
+    tests: z.array(z.string()).default([]),
+    estimate: z.number(),
+    priority: z.enum(['MUST', 'SHOULD', 'COULD', 'WOULD']),
+    increment: z.string(),
+    release: z.string(),
+    kanbanStage: z.enum(['input', 'prep-doing', 'prep-done', 'dev-doing', 'dev-done', 'system-doing', 'live']),
+    sliceState: z.enum(['scoped', 'prepared', 'analyzed', 'implemented', 'verified']),
+    ucStateMilestone: z
+      .enum([
+        'goal-established',
+        'story-structure-understood',
+        'simplest-story-fulfilled',
+        'sufficient-stories-fulfilled',
+        'all-stories-fulfilled',
+      ])
+      .optional(),
+  }),
+});
+
+const useCaseIncrements = defineCollection({
+  loader: ucData('increments'),
+  schema: z.object({
+    order,
+    label: z.string(),
+    release: z.string(),
+    title: z.string(),
+    goal: z.string(),
+    slices: z.array(reference('useCaseSlices')),
+  }),
+});
+
+const useCaseStory = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/use-case-2/story' }),
+  schema: z.object({
+    order: z.number(),
+    act: z.string(),
+    title: z.string(),
+  }),
+});
+
+const useCaseDeck = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/use-case-2/deck' }),
+  schema: z.object({
+    order: z.number(),
+    section: z.string(),
+    title: z.string(),
+    minutes: z.number(),
+    variant: z.enum(['60', '90', 'backup']),
+  }),
+});
+
 export const collections = {
   contexts,
   subdomains,
@@ -473,4 +623,11 @@ export const collections = {
   eventStormingStory,
   eventStormingDeck,
   board,
+  useCaseComparisons,
+  useCaseActors,
+  useCases,
+  useCaseSlices,
+  useCaseIncrements,
+  useCaseStory,
+  useCaseDeck,
 };

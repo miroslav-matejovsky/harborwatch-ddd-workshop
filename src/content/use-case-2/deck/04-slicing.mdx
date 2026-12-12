@@ -1,0 +1,138 @@
+---
+order: 4
+section: slicing
+title: Slicing for value and testability
+minutes: 12
+variant: '60'
+---
+<Slide id="uc-term-bridge" density="dense" title="Translating the words for Scrum teams" story="uc-act-3-bridge">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Use-Case 2.0</th>
+        <th>Plain meaning</th>
+        <th>Closest Scrum / BDD equivalent</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Use Case</strong></td>
+        <td>Goal-level interaction (basic + alt flows)</td>
+        <td>Capability / epic goal</td>
+      </tr>
+      <tr>
+        <td><strong>Story</strong></td>
+        <td>One scenario (story) through the flows</td>
+        <td>BDD Scenario / example</td>
+      </tr>
+      <tr>
+        <td><strong>Use-Case Slice</strong></td>
+        <td>One or more stories + upfront tests + estimate</td>
+        <td>Sprint-sized Scrum User Story</td>
+      </tr>
+      <tr>
+        <td><strong>Increment</strong></td>
+        <td>Demonstrable set of slices across use cases</td>
+        <td>Sprint increment / release candidate</td>
+      </tr>
+    </tbody>
+  </table>
+  <Notes>
+    - Pause on this slide! The word "Story" is the #1 source of confusion for Scrum POs reading Jacobson's paper.
+    - Repeat clearly: a **Use-Case Slice** is the backlog item that corresponds to a sprint-sized User Story.
+  </Notes>
+</Slide>
+
+<Slide id="uc-slice-anatomy" density="compact" title="Anatomy of a Use-Case Slice card">
+  <Columns count={2}>
+    <div>
+      <h3>Every slice card carries 4 facts</h3>
+      <ol>
+        <li><strong>Story / value name:</strong> what changes for the actor</li>
+        <li><strong>Flows covered:</strong> exact BF / Alt / SR codes</li>
+        <li><strong>Upfront test cases:</strong> concrete pass/fail checks</li>
+        <li><strong>Estimate &amp; priority:</strong> size + MoSCoW + target increment</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Example: Slice 3.1 (5 pts &middot; MUST &middot; Inc 1)</h3>
+      <p><strong>Raise and show warning on active area entry</strong></p>
+      <p>Flows: <code>BF-1, BF-2, BF-3, BF-4, A1</code></p>
+      <ul>
+        <li><strong>AC1:</strong> 09:14 <Id ref="t-204" /> in active <Id ref="ra-07" /> &rarr; <Id ref="nw-5531" /> raised</li>
+        <li><strong>AC2:</strong> 16:05 inactive <Id ref="ra-07" /> &rarr; no warning</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - Upfront test cases are first-class parts of the slice, not an afterthought written on the last day of the sprint.
+  </Notes>
+</Slide>
+
+<Slide id="uc-3-slices" density="dense" title="UC-3 split into seven vertical slices" story="uc-act-3-slices">
+  <Columns count={2}>
+    <ul>
+      <li><strong>3.1 (R1, Inc 1):</strong> Raise &amp; show on active entry (AC1, AC2)</li>
+      <li><strong>3.2 (R1, Inc 2):</strong> Suppress duplicates &amp; single ack (AC3, AC6)</li>
+      <li><strong>3.3 (R1, Inc 2):</strong> Resolve on vessel exit (AC7)</li>
+      <li><strong>3.4 (R1, Inc 3):</strong> Warn on unidentified <Id ref="t-311" /> (AC4)</li>
+    </ul>
+    <ul>
+      <li><strong>3.5 (R1, Inc 4):</strong> Flag stale data &amp; <Id ref="cs-03" /> fault (AC5, SR1)</li>
+      <li><strong>3.6 (R2):</strong> Area expiry &amp; live revisions (AC8, A6, A7)</li>
+      <li><strong>3.7 (R2):</strong> Lost track &amp; false-alarm dispute (A8, A9, SR3)</li>
+    </ul>
+  </Columns>
+  <Notes>
+    - Notice how every slice cuts vertically across detection, rules, display, and verification.
+    - None of them is "build UI" or "build backend".
+  </Notes>
+</Slide>
+
+<Slide id="uc-state-ladder" density="compact" title="The Use-Case state ladder controls scope" story="uc-act-3-states">
+  <ol>
+    <li><strong>Goal Established</strong> -- UC-3 named on the map with its primary actor.</li>
+    <li><strong>Story Structure Understood</strong> -- Basic flow, A1-A9, and SR1-SR4 outlined.</li>
+    <li><strong>Simplest Story Fulfilled</strong> -- Reached with <strong>Slice 3.1</strong> (live warning in Inc 1).</li>
+    <li><strong>Sufficient Stories Fulfilled</strong> -- Reached with <strong>Slices 3.1-3.5</strong> (ready for Release 1).</li>
+    <li><strong>All Stories Fulfilled</strong> -- Reached only if <strong>Slices 3.6-3.7</strong> are later built in R2.</li>
+  </ol>
+  <Notes>
+    - Emphasize state 4 (`Sufficient Stories Fulfilled`): Product Owners do not have to build every alternative flow before releasing.
+  </Notes>
+</Slide>
+
+<Slide id="uc-release-vote" title="Room decision: where do you draw the Release 1 line?">
+  <Ask prompt="Would you ship Release 1 after Slice 3.4, after Slice 3.5, or wait for 3.6 and 3.7?">
+    <p>Trade-off to weigh: <strong>Slice 3.5</strong> adds stale-data safety (<Id ref="cs-03" /> faults) before go-live, while <strong>3.6</strong> (live area revisions) and <strong>3.7</strong> (false-alarm disputes) can wait for Release 2 with an operational workaround.</p>
+  </Ask>
+  <Notes>
+    - Take a quick show of hands in the room (2 minutes). Notice how the state ladder turns a vague "is it done?" argument into a concrete risk conversation.
+  </Notes>
+</Slide>
+
+<Slide id="uc-exercise-uc4-uc6" variant="90" minutes={12} density="compact" title="Room exercise: slice UC-4 or UC-6">
+  <Columns count={2}>
+    <div>
+      <h3>Option A: UC-4 (Requirement B)</h3>
+      <p>Perform Visual Observation via <Id ref="cam-e2" /> (<Id ref="vor-118" />).</p>
+      <ul>
+        <li>Name the Simplest Story slice (R1).</li>
+        <li>Name 2 alternative flows (unavailable camera, mid-session drop).</li>
+        <li>Write 1 upfront test case.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Option B: UC-6 (Requirement C)</h3>
+      <p>Manage Operational Incident (<Id ref="inc-0042" />).</p>
+      <ul>
+        <li>Name the Simplest Story slice (open + assign).</li>
+        <li>Name 2 alternative flows (closure rules, reopening).</li>
+        <li>Decide which slice defers to Release 2.</li>
+      </ul>
+    </div>
+  </Columns>
+  <Notes>
+    - 90-minute hands-on exercise: 8 minutes in pairs, 4 minutes debrief comparing their slices against HarborWatch's Explorer.
+  </Notes>
+</Slide>

@@ -1,0 +1,108 @@
+---
+order: 99
+section: backup
+title: Backup slides
+minutes: 0
+variant: 'backup'
+---
+<Slide id="uc-backup-1-vs-2" backup density="dense" title="Backup: Use-Case 1.0 vs. Use-Case 2.0">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Dimension</th>
+        <th>1990s Use-Case 1.0</th>
+        <th>Use-Case 2.0</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Documentation</strong></td>
+        <td>40-page upfront Word template</td>
+        <td>Index cards + bulleted outline; add detail only when needed</td>
+      </tr>
+      <tr>
+        <td><strong>Process</strong></td>
+        <td>Waterfall sign-off</td>
+        <td>Scrum, Kanban, or Waterfall</td>
+      </tr>
+      <tr>
+        <td><strong>Actors</strong></td>
+        <td>Mostly human UI screens</td>
+        <td>Human, machine (<Id ref="cs-03" />), and external actors</td>
+      </tr>
+      <tr>
+        <td><strong>Delivery</strong></td>
+        <td>All-or-nothing per use case</td>
+        <td>Thin slices shipping at <em>Simplest</em> and <em>Sufficient</em> states</td>
+      </tr>
+    </tbody>
+  </table>
+  <Notes>
+    - Use when someone in the room equates use cases with heavy 1990s documentation.
+  </Notes>
+</Slide>
+
+<Slide id="uc-backup-terminology" backup density="dense" title="Backup: Use-Case 2.0, Scrum, and BDD terms">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Use-Case 2.0</th>
+        <th>Scrum / Jira</th>
+        <th>BDD / Gherkin</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Use Case</strong></td>
+        <td>Capability / Epic goal</td>
+        <td>Feature</td>
+      </tr>
+      <tr>
+        <td><strong>Story</strong></td>
+        <td>Acceptance scenario</td>
+        <td>Scenario / Example</td>
+      </tr>
+      <tr>
+        <td><strong>Use-Case Slice</strong></td>
+        <td>Sprint-sized User Story</td>
+        <td>Deliverable scenario bundle</td>
+      </tr>
+      <tr>
+        <td><strong>Increment</strong></td>
+        <td>Sprint Increment / Release</td>
+        <td>Verified release build</td>
+      </tr>
+    </tbody>
+  </table>
+  <Notes>
+    - Handy reference slide for teams mapping Use-Case 2.0 into Jira epics, stories, and Gherkin test suites.
+  </Notes>
+</Slide>
+
+<Slide id="uc-backup-waterfall" backup density="compact" title="Backup: Waterfall or vendor governance">
+  <p>Use-Case 2.0 scales up cleanly when regulatory sign-off or third-party vendor contracts require formal documentation:</p>
+  <ul>
+    <li>Expand bulleted flows into numbered narrative prose with explicit preconditions and postconditions.</li>
+    <li>Keep the exact same use-case IDs, slice IDs, and upfront acceptance test cases (`AC1`-`AC8`) as contract verification criteria.</li>
+    <li>Still deliver and verify in increments so integration defects surface early instead of at final handover.</li>
+  </ul>
+  <Notes>
+    - Use when a PO works in a regulated maritime or public-sector procurement setting.
+  </Notes>
+</Slide>
+
+<Slide id="uc-backup-business-uc" backup density="compact" title="Backup: Business Use Cases vs. System Use Cases">
+  <Columns count={2}>
+    <div>
+      <h3>Business Use Case</h3>
+      <p>Describes how the whole port organization serves an external stakeholder (for example, <em>Safeguard Restricted Waters</em> across harbor staff, radio, patrol boats, and software).</p>
+    </div>
+    <div>
+      <h3>System Use Case</h3>
+      <p>Describes how actors interact with the HarborWatch software system specifically (such as <code>UC-3: Handle Navigation Warning</code>).</p>
+    </div>
+  </Columns>
+  <Notes>
+    - Use-Case 2.0 is recursive: Business Use Cases frame organizational value and decompose into System Use Cases where software helps.
+  </Notes>
+</Slide>

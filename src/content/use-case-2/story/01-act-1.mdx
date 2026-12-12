@@ -1,0 +1,24 @@
+---
+order: 1
+act: I
+title: Zoom out to the big picture
+---
+import { useCaseUrl } from '@/lib/content/links';
+
+<Step id="uc-act-1-actors" title="Start with actors and their goals" scene="scene: big-picture; focus: actors">
+Before slicing a single backlog item, the Product Owner asks who interacts with HarborWatch and what each actor needs to achieve. Six human roles appear right away: Harbor Coordinator, Maritime Traffic Operator, Surveillance Operator, Communications Operator, Infrastructure Technician, and System Administrator.
+
+Each role has clear operational goals rather than a shopping list of buttons. Naming actors first stops teams from designing isolated screens that miss real handoffs across the harbor.
+</Step>
+
+<Step id="uc-act-1-map" title="Eight use cases on one living map" scene="scene: big-picture; focus: map">
+Those goals collapse into seven functional use cases (`UC-1` through `UC-7`) plus one cross-cutting infrastructure use case (`UC-I1: Enforce Access and Audit Trail`). Every ticket from the flat backlog now has a home.
+
+When <Id ref="northern-star" /> enters <Id ref="ra-07" />, the hero goal is `UC-3: Handle Navigation Warning`, triggered by vessel movement updates into an active restricted area. You can inspect all eight use cases anytime in the <a href={useCaseUrl('uc-3')}>Use-Case &amp; Slice Explorer</a>.
+</Step>
+
+<Step id="uc-act-1-machine" title="Machines and sensors are first-class actors" scene="scene: big-picture; focus: machine">
+A common myth from the 1990s is that use cases only describe human UI clicks. Look at `UC-2: Track Maritime Traffic`: its primary actor is <Id ref="cs-03" />, a coastal sensor feeding position observations that update <Id ref="t-204" /> and unidentified <Id ref="t-311" />.
+
+Likewise, <Id ref="cam-e2" /> participates as a machine actor in visual surveillance (`UC-4`) and equipment health (`UC-7`). Use-Case 2.0 handles sensor-driven and event-driven systems just as naturally as operator screens.
+</Step>
