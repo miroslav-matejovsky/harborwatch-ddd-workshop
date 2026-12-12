@@ -1,0 +1,13 @@
+# Enforce LF line endings for all text files across all platforms,
+# matching .editorconfig and Prettier regardless of user core.autocrlf.
+* text=auto eol=lf
+
+# Binary files
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
